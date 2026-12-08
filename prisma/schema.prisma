@@ -140,21 +140,23 @@ model User {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  userRoles              UserRole[]
-  domSalesCreated        DomSale[]                 @relation("DomSalesCreatedBy")
-  domSalesUpdated        DomSale[]                 @relation("DomSalesUpdatedBy")
-  domSalesAsFieldStaff   DomSale[]                 @relation("DomSalesFieldStaff")
-  arbSalesCreated        ArbSale[]                 @relation("ArbSalesCreatedBy")
-  arbSalesUpdated        ArbSale[]                 @relation("ArbSalesUpdatedBy")
-  commercialSalesCreated CommercialSale[]          @relation("CommercialSalesCreatedBy")
-  commercialSalesUpdated CommercialSale[]          @relation("CommercialSalesUpdatedBy")
-  purchasesCreated       Purchase[]                @relation("PurchasesCreatedBy")
-  purchasesUpdated       Purchase[]                @relation("PurchasesUpdatedBy")
-  expensesCreated        Expense[]                 @relation("ExpensesCreatedBy")
-  adjustmentsCreated     StockAdjustment[]         @relation("StockAdjustmentsCreatedBy")
-  priceCorrections       PurchasePriceCorrection[]
-  paymentsCreated        CustomerPaymentLedger[]   @relation("PaymentsCreatedBy")
-  rbacAuditEntries       RbacAuditLog[]            @relation("RbacAuditActor")
+  userRoles                   UserRole[]
+  domSalesCreated             DomSale[]                 @relation("DomSalesCreatedBy")
+  domSalesUpdated             DomSale[]                 @relation("DomSalesUpdatedBy")
+  domSalesAsFieldStaff        DomSale[]                 @relation("DomSalesFieldStaff")
+  arbSalesCreated             ArbSale[]                 @relation("ArbSalesCreatedBy")
+  arbSalesUpdated             ArbSale[]                 @relation("ArbSalesUpdatedBy")
+  commercialSalesCreated      CommercialSale[]          @relation("CommercialSalesCreatedBy")
+  commercialSalesAsFieldStaff CommercialSale[]          @relation("CommercialSalesFieldStaff")
+  activityLogs                ActivityLog[]             @relation("ActivityLogActor")
+  commercialSalesUpdated      CommercialSale[]          @relation("CommercialSalesUpdatedBy")
+  purchasesCreated            Purchase[]                @relation("PurchasesCreatedBy")
+  purchasesUpdated            Purchase[]                @relation("PurchasesUpdatedBy")
+  expensesCreated             Expense[]                 @relation("ExpensesCreatedBy")
+  adjustmentsCreated          StockAdjustment[]         @relation("StockAdjustmentsCreatedBy")
+  priceCorrections            PurchasePriceCorrection[]
+  paymentsCreated             CustomerPaymentLedger[]   @relation("PaymentsCreatedBy")
+  rbacAuditEntries            RbacAuditLog[]            @relation("RbacAuditActor")
 
   @@map("users")
 }
@@ -223,6 +225,47 @@ enum RbacAuditAction {
 /// Names are denormalised on purpose: a role's own row is gone by the time
 /// anyone reads the entry describing its deletion, and a foreign key would take
 /// the audit entry with it.
+/// What an activity log entry records. Special operations (a cylinder return,
+/// a price correction, a payment reversal) are an UPDATE or CREATE whose
+/// summary says which.
+enum ActivityAction {
+  CREATE
+  UPDATE
+  DELETE
+  SIGN_IN
+  SIGN_IN_FAILED
+
+  @@map("activity_action")
+}
+
+/// Who did what, and when — the owner's activity log. Append-only: never
+/// updated, never deleted. Written in the same transaction as the change it
+/// describes (`writeActivity`), and denormalised (actor name, document
+/// reference) so an entry outlives what it describes.
+model ActivityLog {
+  id        Int            @id @default(autoincrement())
+  action    ActivityAction
+  /// The module, as an `ACTIVITY_MODULES` key — "COMMERCIAL_SALE", "CUSTOMER"…
+  module    String         @db.VarChar(40)
+  entityId  Int?           @map("entity_id")
+  /// What a person would call it: an invoice number, a customer's name.
+  reference String?        @db.VarChar(200)
+  /// A short account of what changed, e.g. "Total ₹4,500.00 → ₹4,200.00".
+  summary   String?
+
+  actorId   Int?    @map("actor_id")
+  actor     User?   @relation("ActivityLogActor", fields: [actorId], references: [id], onDelete: SetNull)
+  /// The actor's name at the time — or, for a failed sign-in, the username tried.
+  actorName String? @map("actor_name") @db.VarChar(200)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([module, createdAt])
+  @@map("activity_logs")
+}
+
 model RbacAuditLog {
   id     Int             @id @default(autoincrement())
   action RbacAuditAction
@@ -695,11 +738,12 @@ model CommercialSale {
   customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   totalAmount  Decimal?    @map("total_amount") @db.Decimal(10, 2)
   paidAmount   Decimal     @default(0) @map("paid_amount") @db.Decimal(10, 2)
-  /// Rupees off each cylinder on this invoice; `discount` is what it came to
-  /// (unitDiscount × cylinders). Null on invoices from before 2026-11-27,
-  /// whose `discount` was a flat amount.
+  /// Superseded: the rate now lives on each line (CommercialSaleItem
+  /// .unitDiscount), so one product can differ. Only invoices written on
+  /// 2026-11-27 carry it; nothing writes it any more.
   unitDiscount Decimal?    @map("unit_discount") @db.Decimal(10, 2)
-  /// The rupees taken off this invoice's total.
+  /// The rupees taken off this invoice's total — the sum of its lines'
+  /// quantity × unitDiscount (a flat amount on invoices before 2026-11-27).
   discount     Decimal?    @db.Decimal(10, 2)
   paymentType  PaymentType @default(CASH) @map("payment_type")
   invoiceDate  DateTime    @map("invoice_date") @db.Date
@@ -707,6 +751,12 @@ model CommercialSale {
   isDeleted    Boolean     @default(false) @map("is_deleted")
   createdById  Int?        @map("created_by_id")
   createdBy    User?       @relation("CommercialSalesCreatedBy", fields: [createdById], references: [id])
+  /// Whose round it was — the field staff who delivered and collected. The
+  /// office may enter it for them (`commercial_sale.record_for_others`);
+  /// anyone else is recorded as themselves. Invoices before 2026-12-08 were
+  /// backfilled with their author.
+  fieldStaffId Int?        @map("field_staff_id")
+  fieldStaff   User?       @relation("CommercialSalesFieldStaff", fields: [fieldStaffId], references: [id])
   updatedById  Int?        @map("updated_by_id")
   updatedBy    User?       @relation("CommercialSalesUpdatedBy", fields: [updatedById], references: [id])
   createdAt    DateTime    @default(now()) @map("created_at")
@@ -717,6 +767,7 @@ model CommercialSale {
 
   @@index([customerId])
   @@index([invoiceDate])
+  @@index([fieldStaffId, invoiceDate])
   @@map("commercial_sales")
 }
 
@@ -753,6 +804,11 @@ model CommercialSaleItem {
   saleType            CommercialSaleType @map("sale_type")
   quantity            Int                @default(0)
   salePrice           Decimal?           @map("sale_price") @db.Decimal(10, 2)
+  /// Rupees off each cylinder on this line. Pre-filled from the customer's
+  /// unit discount and changeable per line. Null before 2026-11-28.
+  unitDiscount        Decimal?           @map("unit_discount") @db.Decimal(10, 2)
+  /// quantity × (salePrice − unitDiscount): what this line sold for. Lines
+  /// written before 2026-11-28 hold quantity × salePrice, before discount.
   netTotal            Decimal?           @map("net_total") @db.Decimal(10, 2)
   /// For RENT lines: how many cylinders left the godown on this invoice.
   cylindersDispatched Int                @default(0) @map("cylinders_dispatched")

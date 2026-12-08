@@ -42,6 +42,7 @@ import {
   Warehouse,
   ShieldCheck,
   FileBarChart,
+  History,
 } from "lucide-react";
 import { Permission, PERMISSIONS } from "@/lib/permissions";
 import { APP_NAME, BrandLockup } from "@/components/brand-mark";
@@ -165,7 +166,12 @@ export const navSections: NavSection[] = [
         title: "Reports",
         href: "/reports",
         icon: FileBarChart,
-        requiredPermissions: [PERMISSIONS.REPORT_READ],
+        // Field staff hold only their own report, not report.read
+        requiredPermissions: [
+          PERMISSIONS.REPORT_READ,
+          PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+          PERMISSIONS.REPORT_FIELD_STAFF_OWN,
+        ],
         sub: [
           {
             title: "Commercial Sale Report",
@@ -181,6 +187,14 @@ export const navSections: NavSection[] = [
             title: "Arb Sale Report",
             href: "/reports/arb-sale",
             requiredPermissions: [PERMISSIONS.REPORT_READ],
+          },
+          {
+            title: "Field Staff Report",
+            href: "/reports/field-staff",
+            requiredPermissions: [
+              PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+              PERMISSIONS.REPORT_FIELD_STAFF_OWN,
+            ],
           },
           // Agency-wide, so each has a permission of its own
           {
@@ -226,6 +240,12 @@ export const navSections: NavSection[] = [
         href: "/roles",
         icon: ShieldCheck,
         requiredPermissions: [PERMISSIONS.ROLE_READ],
+      },
+      {
+        title: "Activity Log",
+        href: "/activity-log",
+        icon: History,
+        requiredPermissions: [PERMISSIONS.ACTIVITY_LOG_READ],
       },
     ],
   },

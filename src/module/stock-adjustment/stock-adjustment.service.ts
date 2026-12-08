@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma, RefType, TxnType } from "@/generated/client";
 import { BadRequestError, NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import { describeFields } from "@/module/activity/activity.summary";
 import type {
   CreateStockAdjustmentInput,
   StockAdjustmentQuery,
@@ -124,7 +126,26 @@ export async function createStockAdjustment(
   input: CreateStockAdjustmentInput,
   userId: number,
 ) {
-  return prisma.$transaction((tx) => writeStockAdjustment(tx, input, userId));
+  return prisma.$transaction(async (tx) => {
+    const adjustment = await writeStockAdjustment(tx, input, userId);
+
+    // Logged here, not in writeStockAdjustment: a stock batch write posts its
+    // adjustment through that helper and logs itself as STOCK
+    const signed = (n: number) => (n > 0 ? `+${n}` : n === 0 ? null : String(n));
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "STOCK_ADJUSTMENT",
+      entityId: adjustment.id,
+      reference: `${adjustment.product.name} — ${input.reason}`.slice(0, 200),
+      summary: describeFields([
+        ["Filled", signed(input.filledDelta)],
+        ["Empty", signed(input.emptyDelta)],
+      ]),
+    });
+
+    return adjustment;
+  });
 }
 
 // =============================================================================

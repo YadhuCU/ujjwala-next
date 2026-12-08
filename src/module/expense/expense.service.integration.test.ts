@@ -184,3 +184,23 @@ describe("date filtering", () => {
     expect(data.map((e) => e.expense)).toEqual(["August"]);
   });
 });
+
+describe("expense activity log", () => {
+  it("records an amount change and the delete", async () => {
+    const created = await ExpenseService.createExpense(expenseInput("Staff fuel"), staffId);
+    await ExpenseService.updateExpense(
+      created.id,
+      expenseInput("Staff fuel", 650),
+      staff(),
+    );
+    await ExpenseService.deleteExpense(created.id, staff());
+
+    const logs = await prisma.activityLog.findMany({
+      where: { module: "EXPENSE" },
+      orderBy: { id: "asc" },
+    });
+    expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE", "DELETE"]);
+    expect(logs.every((l) => l.actorId === staffId && l.reference === "Staff fuel")).toBe(true);
+    expect(logs[1].summary).toBe("Amount ₹500.00 → ₹650.00");
+  });
+});

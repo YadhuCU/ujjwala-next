@@ -1,5 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  count,
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 import {
   CommercialSaleType,
   LedgerEntryType,
@@ -40,6 +47,14 @@ const domSaleInclude = {
     },
   },
 } as const;
+
+
+// What the activity log calls a round and its field staff
+const domSaleReference = (sale: { id: number; trNo: string | null }) =>
+  sale.trNo || `Domestic sale #${sale.id}`;
+const staffName = (sale: {
+  fieldStaff: { name: string | null; username: string } | null;
+}) => sale.fieldStaff?.name || sale.fieldStaff?.username || null;
 
 /**
  * Who can be named as the field staff on a domestic sale: an active user who is
@@ -640,10 +655,25 @@ export async function createDomSale(
     await applyGodownEmpties(tx, collected);
     await applyGodownEmpties(tx, swapped);
 
-    return tx.domSale.findUniqueOrThrow({
+    const created = await tx.domSale.findUniqueOrThrow({
       where: { id: sale.id },
       include: domSaleInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "CREATE",
+      module: "DOMESTIC_SALE",
+      entityId: created.id,
+      reference: domSaleReference(created),
+      summary: describeFields([
+        ["Field staff", staffName(created)],
+        ["Total", rupees(created.totalAmount)],
+        ["Items", count(created.items.length, "line")],
+      ]),
+    });
+
+    return created;
   });
 }
 
@@ -769,7 +799,7 @@ export async function updateDomSale(
     await applyGodownEmpties(tx, swapped);
 
     // 7. Update sale header in place (keeps original id and trNo)
-    return tx.domSale.update({
+    const updated = await tx.domSale.update({
       where: { id },
       data: {
         ...header,
@@ -781,6 +811,22 @@ export async function updateDomSale(
       },
       include: domSaleInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "UPDATE",
+      module: "DOMESTIC_SALE",
+      entityId: id,
+      reference: domSaleReference(updated),
+      summary: describeChanges([
+        ["Field staff", staffName(original), staffName(updated)],
+        ["Total", original.totalAmount, updated.totalAmount, rupees],
+        ["Discount", original.discount ?? 0, updated.discount ?? 0, rupees],
+        ["Lines", original.items.length, updated.items.length],
+      ]),
+    });
+
+    return updated;
   });
 }
 
@@ -825,6 +871,18 @@ export async function deleteDomSale(id: number, actor: DomSaleActor) {
         userId,
       );
     }
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "DOMESTIC_SALE",
+      entityId: id,
+      reference: domSaleReference(original),
+      summary: describeFields([
+        ["Field staff", staffName(original)],
+        ["Total", rupees(original.totalAmount)],
+      ]),
+    });
 
     // 5. Soft-delete (items stay for audit, sale header hidden from queries)
     return tx.domSale.update({

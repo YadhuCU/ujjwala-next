@@ -56,3 +56,28 @@ describe("deleteVendor", () => {
     expect(again.id).not.toBe(vendor.id);
   });
 });
+
+describe("vendor activity log", () => {
+  it("records who created and edited a vendor, and what changed", async () => {
+    const userId = (await makeUser("Office")).id;
+    const vendor = await VendorService.createVendor({ name: "HPCL Kochi" }, userId);
+    await VendorService.updateVendor(
+      vendor.id,
+      { name: "HPCL Kochi", phone: "9000000000" },
+      userId,
+    );
+
+    const logs = await prisma.activityLog.findMany({
+      where: { module: "VENDOR" },
+      orderBy: { id: "asc" },
+    });
+    expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(logs[1]).toMatchObject({
+      actorId: userId,
+      actorName: "Office",
+      entityId: vendor.id,
+      reference: "HPCL Kochi",
+    });
+    expect(logs[1].summary).toBe("Phone — → 9000000000");
+  });
+});

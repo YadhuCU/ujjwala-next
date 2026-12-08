@@ -10,6 +10,7 @@ export type CommercialSaleWithRelations = Prisma.CommercialSaleGetPayload<{
       };
     };
     returns: { include: { product: true } };
+    fieldStaff: { select: { id: true; name: true; username: true } };
   };
 }>;
 
@@ -19,8 +20,7 @@ export function serializeCommercialSale(sale: CommercialSaleWithRelations) {
 
     notes: sale.notes ?? undefined,
 
-    // Rupees off each cylinder; absent on invoices from before it was per
-    // cylinder, whose `discount` was a flat amount
+    // Superseded by each line's own rate; only invoices of 2026-11-27 carry it
     unitDiscount: sale.unitDiscount?.toNumber(),
 
     discount: sale.discount?.toNumber(),
@@ -31,6 +31,10 @@ export function serializeCommercialSale(sale: CommercialSaleWithRelations) {
 
     customer: sale.customer ?? undefined,
 
+    // Whose round it was
+    fieldStaffId: sale.fieldStaffId ?? undefined,
+    fieldStaff: sale.fieldStaff ?? undefined,
+
     items: sale.items.map((item) => ({
       ...item,
 
@@ -39,6 +43,9 @@ export function serializeCommercialSale(sale: CommercialSaleWithRelations) {
       stockId: item.stockId ?? undefined,
 
       salePrice: item.salePrice?.toNumber(),
+
+      // Rupees off each cylinder on this line (absent before 2026-11-28)
+      unitDiscount: item.unitDiscount?.toNumber(),
 
       netTotal: item.netTotal?.toNumber(),
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
+import { useQuery } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { FormSummary } from "@/components/form-summary";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,27 +31,46 @@ import {
   sortStockOldestFirst,
   stockOptionLabel,
 } from "@/module/stock/stock.display";
-import { useQuery } from "@tanstack/react-query";
-import { customerTxnOptions } from "@/lib/query-options";
-import { useStocks, useCustomers } from "@/hooks/use-api";
-import { Cylinder, Plus, Trash2 } from "lucide-react";
+import {
+  commercialSaleFieldStaffOptions,
+  customerTxnOptions,
+} from "@/lib/query-options";
+import {
+  useStocks,
+  useCustomers,
+  useSuggestedRates,
+  defaultRate,
+} from "@/hooks/use-api";
+import { usePermission } from "@/hooks/use-permissions";
+import { PERMISSIONS } from "@/lib/permissions";
+import { Plus, Trash2 } from "lucide-react";
 import { CommercialSaleType, PaymentType, ProductType } from "@/generated/enums";
 import { CustomerTxnInfo } from "../../_components/customer-txn-info";
 import {
+  COLLECT,
+  ROW_TYPES,
   CommercialSaleFormSchema,
-  CommercialSaleFormValues,
+  takesEmpties,
+  toCommercialSalePayload,
+  type CommercialSaleFormValues,
+  type CommercialSalePayload,
 } from "@/module/commercial-sale/commercial-sale.form.schema";
 
 interface CommercialSaleFormProps {
   defaultValues?: CommercialSaleFormValues;
   isEditMode?: boolean;
   /**
-   * On edit: the customer and what this invoice already added to their balance
-   * (total − paid). The customer's balance includes it, so it comes off to show
-   * the due from before this invoice.
+   * On edit: the customer, what this invoice already added to their balance
+   * (total − paid) and, per product, how much its own lines changed the
+   * holding (collected − still rented out). The customer's current figures
+   * include this invoice, so these come back off to show the position before.
    */
-  original?: { customerId?: number; netCharge: number };
-  onSubmit: (values: CommercialSaleFormValues) => void;
+  original?: {
+    customerId?: number;
+    netCharge: number;
+    holdingAdjust?: Record<number, number>;
+  };
+  onSubmit: (values: CommercialSalePayload) => void;
   isPending: boolean;
 }
 
@@ -63,6 +83,17 @@ const inr = (value: number) =>
   })}`;
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
+
+const TYPE_LABELS: Record<(typeof ROW_TYPES)[number], string> = {
+  RENT: "RENT",
+  SALE: "SALE",
+  REFILL: "REFILL",
+  COLLECT: "COLLECT (empties only)",
+};
+
+// Product · type · qty · rate · unit disc · empties · total/remove (from md up)
+const ROW_GRID =
+  "grid grid-cols-2 items-start gap-3 md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto]";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -79,8 +110,23 @@ export function CommercialSaleForm({
   const availableStocks = sortStockOldestFirst(
     stocks.filter((s) => s.quantity > 0),
   );
+  const productOfStock = (stockId: number) =>
+    stocks.find((s) => s.id === stockId)?.productId ?? undefined;
 
   const { data: customers } = useCustomers();
+
+  // The office picks whose delivery this was; field staff are recorded as
+  // themselves, so they get no dropdown. The server enforces the same rule.
+  const { hasPermission } = usePermission();
+  const canPickStaff = hasPermission(
+    PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS,
+  );
+  const { data: session } = useSession();
+  const { data: fieldStaff = [] } = useQuery({
+    ...commercialSaleFieldStaffOptions,
+    enabled: canPickStaff,
+  });
+  const staffName = session?.user?.name;
 
   const form = useForm<CommercialSaleFormValues>({
     resolver: zodResolver(
@@ -89,17 +135,18 @@ export function CommercialSaleForm({
     defaultValues: defaultValues ?? {
       items: [
         {
-          stockId: "",
           saleType: CommercialSaleType.RENT,
+          stockId: "",
           quantity: "",
           salePrice: "",
+          // Controlled from the start: picking a customer fills it in
+          unitDiscount: "",
+          emptiesCollected: "",
         } as never,
       ],
       invoiceDate: new Date(),
       paidAmount: 0,
       paymentType: PaymentType.CASH,
-      // Controlled from the start: picking a customer fills it in
-      unitDiscount: "" as never,
     },
   });
 
@@ -108,96 +155,81 @@ export function CommercialSaleForm({
     name: "items",
   });
 
-  // Rows sit at 0 until something actually came back; only send the real ones.
-  const handleSubmit = (values: CommercialSaleFormValues) =>
-    onSubmit({
-      ...values,
-      returns: (values.returns ?? []).filter((row) => Number(row.quantity) > 0),
-    });
-
   // eslint-disable-next-line react-hooks/incompatible-library -- react-hook-form's watch() cannot be memoized; these values are display-only
   const watchedItems = form.watch("items");
   const selectedCustomerId = form.watch("customerId");
+  const rates = useSuggestedRates("COMMERCIAL", selectedCustomerId || undefined);
 
-  /**
-   * What the customer holds right now, so staff can record what came back on
-   * this visit instead of hunting for the invoice it went out on.
-   */
+  /** What the customer holds right now, per product. */
   const { data: customerSummary } = useQuery({
     ...customerTxnOptions(String(selectedCustomerId)),
     enabled: !!selectedCustomerId,
     select: (res) => res.data,
   });
 
-  /**
-   * One row per product the customer holds.
-   *
-   * On edit, a product this invoice already collected in full no longer shows
-   * as held — it has to be merged back in, or the recorded quantity would
-   * silently vanish from the form and be wiped on save.
-   */
-  const returnRows = useMemo(() => {
-    const held = customerSummary?.pendingCylinders ?? [];
-
-    const rows = held.map((row) => ({
-      productId: row.productId,
-      name: row.product?.name ?? `Product #${row.productId}`,
-      held: row.pendingCylinder,
+  // Held before this invoice: on edit, take this invoice's own effect back out
+  const sameCustomer =
+    !!original && original.customerId === selectedCustomerId;
+  const heldOf = (productId: number | undefined) => {
+    if (!productId) return 0;
+    const ledger = customerSummary?.allCylinderLedgers?.find(
+      (l) => l.productId === productId,
+    );
+    const adjust = sameCustomer ? (original?.holdingAdjust?.[productId] ?? 0) : 0;
+    return Math.max((ledger?.pendingCylinder ?? 0) + adjust, 0);
+  };
+  // Products a COLLECT row can name: whatever the customer holds (or held,
+  // before this invoice collected it)
+  const collectable = (customerSummary?.allCylinderLedgers ?? [])
+    .filter((l) => heldOf(l.productId) > 0)
+    .map((l) => ({
+      productId: l.productId,
+      name: l.product?.name ?? `Product #${l.productId}`,
     }));
 
-    const seen = new Set(rows.map((r) => r.productId));
-
-    for (const recorded of defaultValues?.returns ?? []) {
-      if (seen.has(recorded.productId)) continue;
-      rows.push({
-        productId: recorded.productId,
-        name: `Product #${recorded.productId}`,
-        held: 0,
-      });
-    }
-
-    return rows;
-  }, [customerSummary, defaultValues]);
-
-  // Keep the form's `returns` array lined up with the rows on screen, without
-  // discarding anything already typed.
-  useEffect(() => {
-    const current = form.getValues("returns") ?? [];
-    const byProduct = new Map(current.map((r) => [r.productId, r.quantity]));
-
-    form.setValue(
-      "returns",
-      returnRows.map((row) => ({
-        productId: row.productId,
-        quantity: byProduct.get(row.productId) ?? 0,
-      })),
-      { shouldDirty: false },
+  const rowProduct = (index: number) => {
+    const row = watchedItems?.[index];
+    if (!row) return undefined;
+    return row.saleType === COLLECT
+      ? Number(row.productId) || undefined
+      : productOfStock(Number(row.stockId));
+  };
+  // Empties typed across every row, per product — a customer can only return
+  // what they hold
+  const collectedByProduct = new Map<number, number>();
+  (watchedItems ?? []).forEach((row, index) => {
+    if (row.saleType !== COLLECT && !takesEmpties(row.saleType)) return;
+    const productId = rowProduct(index);
+    if (!productId) return;
+    collectedByProduct.set(
+      productId,
+      (collectedByProduct.get(productId) ?? 0) +
+        (Number(row.emptiesCollected) || 0),
     );
-  }, [returnRows, form]);
+  });
 
   /**
-   * Computes grand total from all line items — display only.
-   * The server recomputes the authoritative total.
+   * Computes grand total from the sale rows — display only. The server
+   * recomputes the authoritative total.
    */
-  const subtotal = watchedItems?.reduce((sum, item) => {
-    const qty = Number(item.quantity) || 0;
-    const price = Number(item.salePrice) || 0;
-    return sum + qty * price;
-  }, 0);
-  // The discount is per cylinder, across every line
-  const cylinders = (watchedItems ?? []).reduce(
-    (sum, item) => sum + (Number(item.quantity) || 0),
+  const saleRows = (watchedItems ?? []).filter((r) => r.saleType !== COLLECT);
+  const subtotal = saleRows.reduce(
+    (sum, item) =>
+      sum + (Number(item.quantity) || 0) * (Number(item.salePrice) || 0),
     0,
   );
-  const unitDiscount = Number(form.watch("unitDiscount")) || 0;
-  const discountAmount = round2(unitDiscount * cylinders);
-  const grandTotal = round2(subtotal - discountAmount);
-  const cheapestPrice = Math.min(
-    ...(watchedItems ?? [])
-      .map((item) => Number(item.salePrice))
-      .filter((price) => Number.isFinite(price) && price > 0),
+  // Each line's own unit discount × its quantity
+  const discountAmount = round2(
+    saleRows.reduce(
+      (sum, item) =>
+        sum + (Number(item.quantity) || 0) * (Number(item.unitDiscount) || 0),
+      0,
+    ),
   );
-  const discountTooLarge = unitDiscount > 0 && unitDiscount > cheapestPrice;
+  const grandTotal = round2(subtotal - discountAmount);
+  // What a new line starts with: the selected customer's agreed rate
+  const customerRate = customers.find((c) => c.id === selectedCustomerId)
+    ?.discount;
 
   // Where the customer's account stands. A payment may cover part of this
   // invoice, all of it, or more — the rest settles an earlier due.
@@ -205,9 +237,7 @@ export function CommercialSaleForm({
   const previousDue = customerSummary
     ? round2(
         Number(customerSummary.pendingAmount ?? 0) -
-          (original && original.customerId === selectedCustomerId
-            ? original.netCharge
-            : 0),
+          (sameCustomer ? original!.netCharge : 0),
       )
     : undefined;
   const balanceAfter =
@@ -215,6 +245,32 @@ export function CommercialSaleForm({
       ? undefined
       : round2(previousDue + grandTotal - paidNow);
   const beyondInvoice = round2(Math.max(paidNow - grandTotal, 0));
+
+  const handleSubmit = (values: CommercialSaleFormValues) => {
+    if (canPickStaff && !values.fieldStaffId) {
+      form.setError("fieldStaffId", {
+        message: "Select the field staff who made this delivery",
+      });
+      return;
+    }
+    const payload = toCommercialSalePayload(values, productOfStock);
+    // Someone recording their own round never names a field staff
+    onSubmit({
+      ...payload,
+      fieldStaffId: canPickStaff ? values.fieldStaffId : undefined,
+    });
+  };
+
+  const addRow = (saleType: (typeof ROW_TYPES)[number]) =>
+    append({
+      saleType,
+      stockId: "",
+      productId: "",
+      quantity: "",
+      salePrice: "",
+      unitDiscount: saleType === COLLECT ? "" : (customerRate ?? ""),
+      emptiesCollected: "",
+    } as never);
 
   if (
     process.env.NODE_ENV !== "production" &&
@@ -242,6 +298,43 @@ export function CommercialSaleForm({
             )}
 
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 place-content-stretch">
+              {canPickStaff ? (
+                <FormField
+                  control={form.control}
+                  name="fieldStaffId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Field staff</FormLabel>
+                      <Select
+                        onValueChange={(v) => field.onChange(Number(v))}
+                        value={field.value ? String(field.value) : ""}
+                      >
+                        <FormControl>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Who made this delivery?" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {fieldStaff.map((staff) => (
+                            <SelectItem key={staff.id} value={String(staff.id)}>
+                              {staff.name || staff.username}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Field staff</p>
+                  <p className="bg-muted/50 flex h-10 items-center rounded-md border px-3 text-sm md:h-9">
+                    {staffName ?? "You"}
+                  </p>
+                </div>
+              )}
+
               <FormField
                 control={form.control}
                 name="customerId"
@@ -252,14 +345,18 @@ export function CommercialSaleForm({
                       onValueChange={(v) => {
                         field.onChange(Number(v));
                         // The customer's agreed unit discount (₹ per
-                        // cylinder) as a starting point — editable here
-                        const discount = customers.find(
+                        // cylinder) on every line as a starting point —
+                        // each line can then be changed on its own
+                        const rate = customers.find(
                           (c) => c.id === Number(v),
                         )?.discount;
-                        form.setValue("unitDiscount", discount ?? ("" as never), {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        });
+                        (form.getValues("items") ?? []).forEach((_, i) =>
+                          form.setValue(
+                            `items.${i}.unitDiscount`,
+                            rate ?? ("" as never),
+                            { shouldDirty: true },
+                          ),
+                        );
                       }}
                       value={field.value ? String(field.value) : ""}
                     >
@@ -290,43 +387,6 @@ export function CommercialSaleForm({
                     <FormControl>
                       <DatePicker date={field.value} setDate={field.onChange} />
                     </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="unitDiscount"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Unit Discount (₹ per cylinder)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        step="0.01"
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(e.target.valueAsNumber || 0)
-                        }
-                        placeholder="₹ off each cylinder"
-                      />
-                    </FormControl>
-                    {discountTooLarge ? (
-                      <p className="text-destructive text-xs">
-                        More than the price of a cylinder on this invoice (
-                        {inr(cheapestPrice)})
-                      </p>
-                    ) : unitDiscount > 0 ? (
-                      <p className="text-muted-foreground text-xs tabular-nums">
-                        {inr(unitDiscount)} × {cylinders}{" "}
-                        {cylinders === 1 ? "cylinder" : "cylinders"} ={" "}
-                        <span className="text-foreground font-medium">
-                          {inr(discountAmount)}
-                        </span>{" "}
-                        off this invoice
-                      </p>
-                    ) : null}
                     <FormMessage />
                   </FormItem>
                 )}
@@ -399,94 +459,166 @@ export function CommercialSaleForm({
               />
             </div>
 
-            {/* ─── Items Section ──────────────────── */}
+            {/* ─── Rows: what was sold, and what came back ──────────── */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-semibold">Items</h3>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    append({
-                      stockId: "",
-                      saleType: CommercialSaleType.RENT,
-                      quantity: "",
-                      salePrice: "",
-                    } as never)
-                  }
-                >
-                  <Plus className="w-4 h-4 mr-2" /> Add Item
-                </Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-semibold">Items</h3>
+                  <p className="text-muted-foreground text-xs">
+                    Enter the empties the customer handed back on the row of the
+                    same product. Nothing sold? Add a collect row.
+                  </p>
+                </div>
+                <div className="flex gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => addRow(COLLECT)}
+                    disabled={!selectedCustomerId}
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Collect empties
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => addRow(CommercialSaleType.RENT)}
+                  >
+                    <Plus className="mr-2 h-4 w-4" /> Add Item
+                  </Button>
+                </div>
               </div>
 
               {fields.length === 0 && (
-                <p className="text-sm text-muted-foreground">
-                  No items added. Click &quot;Add Item&quot; to begin.
+                <p className="text-muted-foreground text-sm">
+                  No rows yet. Add an item, or collect empties.
+                </p>
+              )}
+              {form.formState.errors.items?.root?.message && (
+                <p className="text-destructive text-sm">
+                  {form.formState.errors.items.root.message}
+                </p>
+              )}
+              {form.formState.errors.items?.message && (
+                <p className="text-destructive text-sm">
+                  {form.formState.errors.items.message}
                 </p>
               )}
 
               {fields.map((field, index) => {
-                const qty = Number(watchedItems[index]?.quantity) || 0;
-                const price = Number(watchedItems[index]?.salePrice) || 0;
-                const lineTotal = qty * price;
+                const row = watchedItems?.[index];
+                const isCollect = row?.saleType === COLLECT;
+                const showEmpties = isCollect || takesEmpties(row?.saleType);
+                const qty = Number(row?.quantity) || 0;
+                const price = Number(row?.salePrice) || 0;
+                const lineDiscount = Number(row?.unitDiscount) || 0;
+                const lineTotal = qty * (price - lineDiscount);
+                const discountTooLarge = lineDiscount > 0 && lineDiscount > price;
+
+                const productId = rowProduct(index);
+                const held = heldOf(productId);
+                const overCollected =
+                  !!productId && (collectedByProduct.get(productId) ?? 0) > held;
 
                 return (
                   <Card key={field.id} className="p-3 sm:p-4">
-                    <div className="grid grid-cols-2 gap-3 [&>*:first-child]:col-span-2 [&>*:last-child]:col-span-2 md:[&>*:first-child]:col-span-1 md:[&>*:last-child]:col-span-1 md:grid-cols-[minmax(0,2.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] items-start">
-                      {/* Stock Selection */}
-                      <FormField
-                        control={form.control}
-                        name={`items.${index}.stockId`}
-                        render={({ field: formField }) => {
-                          // Searched in the full list so a batch that is no longer on hand
-                          // still labels itself.
-                          const selectedStock = stocks.find(
-                            (s) => s.id === Number(formField.value),
-                          );
-                          return (
-                            <FormItem>
-                              <FormLabel>Stock / Product</FormLabel>
+                    <div className={ROW_GRID}>
+                      {/* Stock (or, for a collect row, the product) */}
+                      {isCollect ? (
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.productId`}
+                          render={({ field: formField }) => (
+                            <FormItem className="col-span-2 md:col-span-1">
+                              <FormLabel>Product collected</FormLabel>
                               <Select
-                                onValueChange={(val) => {
-                                  formField.onChange(Number(val));
-                                  // Auto-fill default sale price for the batch
-                                  const stock = stocks.find(
-                                    (s) => s.id === Number(val),
-                                  );
-                                  if (stock?.product?.salePrice) {
-                                    form.setValue(
-                                      `items.${index}.salePrice`,
-                                      Number(stock.product.salePrice),
-                                    );
-                                  }
-                                }}
-                                value={
-                                  formField.value ? String(formField.value) : ""
-                                }
+                                onValueChange={(v) => formField.onChange(Number(v))}
+                                value={formField.value ? String(formField.value) : ""}
                               >
                                 <FormControl>
                                   <SelectTrigger className="w-full">
-                                    <SelectValue placeholder="Select Stock">
-                                      {selectedStock ? stockOptionLabel(selectedStock) : undefined}
-                                    </SelectValue>
+                                    <SelectValue
+                                      placeholder={
+                                        collectable.length
+                                          ? "Select product"
+                                          : "Customer holds no cylinders"
+                                      }
+                                    />
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent>
-                                  {availableStocks.map((s) => (
-                                    <SelectItem key={s.id} value={String(s.id)}>
-                                      {stockOptionLabel(s)}
+                                  {collectable.map((p) => (
+                                    <SelectItem key={p.productId} value={String(p.productId)}>
+                                      {p.name}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
                               </Select>
                               <FormMessage />
                             </FormItem>
-                          );
-                        }}
-                      />
+                          )}
+                        />
+                      ) : (
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.stockId`}
+                          render={({ field: formField }) => {
+                            // Searched in the full list so a batch that is no
+                            // longer on hand still labels itself.
+                            const selectedStock = stocks.find(
+                              (s) => s.id === Number(formField.value),
+                            );
+                            return (
+                              <FormItem className="col-span-2 md:col-span-1">
+                                <FormLabel>Stock / Product</FormLabel>
+                                <Select
+                                  onValueChange={(val) => {
+                                    formField.onChange(Number(val));
+                                    // Auto-fill the rate: the product's sale
+                                    // price, else the last rate this customer
+                                    // (or anyone) was charged
+                                    const stock = stocks.find(
+                                      (s) => s.id === Number(val),
+                                    );
+                                    const rate = defaultRate(
+                                      stock?.product?.salePrice,
+                                      stock?.productId,
+                                      rates,
+                                    );
+                                    if (rate !== undefined) {
+                                      form.setValue(
+                                        `items.${index}.salePrice`,
+                                        rate,
+                                        { shouldValidate: true },
+                                      );
+                                    }
+                                  }}
+                                  value={formField.value ? String(formField.value) : ""}
+                                >
+                                  <FormControl>
+                                    <SelectTrigger className="w-full">
+                                      <SelectValue placeholder="Select Stock">
+                                        {selectedStock ? stockOptionLabel(selectedStock) : undefined}
+                                      </SelectValue>
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {availableStocks.map((s) => (
+                                      <SelectItem key={s.id} value={String(s.id)}>
+                                        {stockOptionLabel(s)}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            );
+                          }}
+                        />
+                      )}
 
-                      {/* Rent or outright sale — decided per line */}
+                      {/* Rent, sale, refill — or empties only */}
                       <FormField
                         control={form.control}
                         name={`items.${index}.saleType`}
@@ -494,18 +626,24 @@ export function CommercialSaleForm({
                           <FormItem>
                             <FormLabel>Type</FormLabel>
                             <Select
-                              onValueChange={formField.onChange}
+                              onValueChange={(v) => {
+                                formField.onChange(v);
+                                // A refill swaps the empty itself — nothing
+                                // more to count on that row
+                                if (!takesEmpties(v as never) && v !== COLLECT)
+                                  form.setValue(`items.${index}.emptiesCollected`, "" as never);
+                              }}
                               value={formField.value}
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Sale type" />
+                                  <SelectValue placeholder="Type" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {Object.values(CommercialSaleType).map((t) => (
+                                {ROW_TYPES.map((t) => (
                                   <SelectItem key={t} value={t}>
-                                    {t}
+                                    {TYPE_LABELS[t]}
                                   </SelectItem>
                                 ))}
                               </SelectContent>
@@ -515,59 +653,146 @@ export function CommercialSaleForm({
                         )}
                       />
 
-                      {/* Quantity */}
-                      <FormField
-                        control={form.control}
-                        name={`items.${index}.quantity`}
-                        render={({ field: f }) => (
-                          <FormItem>
-                            <FormLabel>Quantity</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                {...f}
-                                onChange={(e) =>
-                                  f.onChange(e.target.valueAsNumber || 0)
-                                }
-                                placeholder="Enter quantity"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                      {isCollect ? (
+                        // Keeps the columns lined up with the sale rows
+                        <div className="hidden md:col-span-3 md:block" />
+                      ) : (
+                        <>
+                          {/* Quantity */}
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.quantity`}
+                            render={({ field: f }) => (
+                              <FormItem>
+                                <FormLabel>Qty</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    min={1}
+                                    {...f}
+                                    value={f.value ?? ""}
+                                    onChange={(e) =>
+                                      f.onChange(e.target.valueAsNumber || "")
+                                    }
+                                    placeholder="Qty"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                      {/* Sale Price */}
-                      <FormField
-                        control={form.control}
-                        name={`items.${index}.salePrice`}
-                        render={({ field: formField }) => (
-                          <FormItem className="max-md:col-span-2">
-                            <FormLabel>Rate (₹)</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                step="0.01"
-                                {...formField}
-                                onChange={(e) =>
-                                  formField.onChange(e.target.valueAsNumber || 0)
-                                }
-                                placeholder="Enter rate"
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
+                          {/* Rate */}
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.salePrice`}
+                            render={({ field: formField }) => (
+                              <FormItem>
+                                <FormLabel>Rate (₹)</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    step="0.01"
+                                    {...formField}
+                                    value={formField.value ?? ""}
+                                    onChange={(e) =>
+                                      formField.onChange(
+                                        Number.isNaN(e.target.valueAsNumber)
+                                          ? ""
+                                          : e.target.valueAsNumber,
+                                      )
+                                    }
+                                    placeholder="Rate"
+                                  />
+                                </FormControl>
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
 
-                      {/* Net Total (readonly calculation) */}
-                      <div className="flex items-end justify-between gap-2 border-t pt-2 md:justify-start md:border-0 md:pt-0">
-                        <div className="md:mx-auto">
-                          <p className="text-xs text-muted-foreground mb-1">
-                            Total
+                          {/* Unit discount — the customer's rate, changeable per line */}
+                          <FormField
+                            control={form.control}
+                            name={`items.${index}.unitDiscount`}
+                            render={({ field: formField }) => (
+                              <FormItem>
+                                <FormLabel>Unit Disc. (₹)</FormLabel>
+                                <FormControl>
+                                  <Input
+                                    type="number"
+                                    step="0.01"
+                                    min={0}
+                                    {...formField}
+                                    value={formField.value ?? ""}
+                                    onChange={(e) =>
+                                      formField.onChange(e.target.valueAsNumber || 0)
+                                    }
+                                    placeholder="₹ off each"
+                                  />
+                                </FormControl>
+                                {discountTooLarge && (
+                                  <p className="text-destructive text-xs">
+                                    More than the rate
+                                  </p>
+                                )}
+                                <FormMessage />
+                              </FormItem>
+                            )}
+                          />
+                        </>
+                      )}
+
+                      {/* Empties collected of this row's product */}
+                      {showEmpties ? (
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.emptiesCollected`}
+                          render={({ field: formField }) => (
+                            <FormItem>
+                              <FormLabel>Empties in</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  min={0}
+                                  inputMode="numeric"
+                                  {...formField}
+                                  value={formField.value ?? ""}
+                                  onChange={(e) =>
+                                    formField.onChange(e.target.valueAsNumber || "")
+                                  }
+                                  placeholder="0"
+                                />
+                              </FormControl>
+                              {productId && selectedCustomerId ? (
+                                <p
+                                  className={
+                                    overCollected
+                                      ? "text-destructive text-xs"
+                                      : "text-muted-foreground text-xs"
+                                  }
+                                >
+                                  {overCollected ? `Only ${held} held` : `${held} held`}
+                                </p>
+                              ) : null}
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      ) : (
+                        <div className="hidden md:block">
+                          <p className="text-muted-foreground mb-1 text-xs">Empties in</p>
+                          <p className="text-muted-foreground flex h-9 items-center text-xs">
+                            Swapped
                           </p>
-                          <p className="text-sm font-medium h-9 flex items-center">
-                            ₹{lineTotal.toFixed(2)}
+                        </div>
+                      )}
+
+                      {/* Line total and remove */}
+                      <div className="col-span-2 flex items-end justify-between gap-2 border-t pt-2 md:col-span-1 md:justify-start md:border-0 md:pt-0">
+                        <div className="md:mx-auto">
+                          <p className="text-muted-foreground mb-1 text-xs">Total</p>
+                          <p className="flex h-9 items-center text-sm font-medium tabular-nums">
+                            {isCollect ? "—" : `₹${lineTotal.toFixed(2)}`}
                           </p>
                         </div>
                         <Button
@@ -575,8 +800,9 @@ export function CommercialSaleForm({
                           variant="ghost"
                           size="icon"
                           onClick={() => remove(index)}
+                          aria-label="Remove row"
                         >
-                          <Trash2 className="w-4 h-4 text-destructive" />
+                          <Trash2 className="text-destructive h-4 w-4" />
                         </Button>
                       </div>
                     </div>
@@ -584,61 +810,6 @@ export function CommercialSaleForm({
                 );
               })}
             </div>
-
-            {/* ─── Cylinders collected on this visit ──────────────── */}
-            {selectedCustomerId ? (
-              <div className="pt-2">
-                <div className="mb-3 flex items-center gap-2">
-                  <Cylinder className="text-muted-foreground h-4 w-4" />
-                  <h3 className="font-semibold">Cylinders collected</h3>
-                </div>
-
-                {returnRows.length === 0 ? (
-                  <p className="text-muted-foreground rounded-lg border border-dashed p-4 text-sm">
-                    This customer is not holding any cylinders, so there is
-                    nothing to collect.
-                  </p>
-                ) : (
-                  <div className="space-y-2 rounded-lg border p-3">
-                    <p className="text-muted-foreground text-xs">
-                      Enter what came back on this visit. Leave a row at 0 if
-                      nothing was collected for that product.
-                    </p>
-
-                    {returnRows.map((row, index) => (
-                      <FormField
-                        key={row.productId}
-                        control={form.control}
-                        name={`returns.${index}.quantity`}
-                        render={({ field }) => (
-                          <FormItem className="grid grid-cols-[minmax(0,1fr)_auto_5rem] items-center gap-3 space-y-0 sm:grid-cols-[minmax(0,1fr)_auto_7rem]">
-                            <FormLabel className="font-normal leading-snug sm:truncate">
-                              {row.name}
-                            </FormLabel>
-                            <span className="text-muted-foreground text-xs tabular-nums">
-                              {row.held} held
-                            </span>
-                            <FormControl>
-                              <Input
-                                type="number"
-                                min={0}
-                                max={row.held}
-                                inputMode="numeric"
-                                {...field}
-                                value={field.value ?? 0}
-                              />
-                            </FormControl>
-                            <div className="col-span-3">
-                              <FormMessage />
-                            </div>
-                          </FormItem>
-                        )}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : null}
 
             {previousDue !== undefined && balanceAfter !== undefined && (
               <div className="space-y-2 rounded-xl border p-4">
@@ -685,7 +856,7 @@ export function CommercialSaleForm({
               amount={grandTotal}
               detail={
                 discountAmount > 0
-                  ? `${inr(subtotal)} less ${inr(discountAmount)} discount (${inr(unitDiscount)} × ${cylinders})`
+                  ? `${inr(subtotal)} less ${inr(discountAmount)} discount`
                   : undefined
               }
             >

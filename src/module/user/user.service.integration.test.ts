@@ -90,6 +90,33 @@ describe("updateUser", () => {
     );
   });
 
+  it("logs that the password changed, never the password", async () => {
+    const created = await UserService.createUser(userInput([staffRoleId]), adminId);
+
+    await UserService.updateUser(created.id, {
+      name: "Renamed",
+      password: "a-different-one",
+      email: undefined,
+      mobile: undefined,
+      userRoles: [staffRoleId],
+    }, admin());
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "USER", entityId: created.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(entries[1]).toMatchObject({
+      actorId: adminId,
+      reference: "Renamed",
+      summary: "Name New User → Renamed; Password changed",
+    });
+    for (const entry of entries) {
+      expect(entry.summary).not.toContain("a-different-one");
+      expect(entry.summary).not.toContain("supersecret");
+    }
+  });
+
   it("replaces roles rather than accumulating them", async () => {
     const created = await UserService.createUser(userInput([staffRoleId]));
 

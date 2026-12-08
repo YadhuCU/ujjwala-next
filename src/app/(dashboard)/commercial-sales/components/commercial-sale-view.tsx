@@ -65,16 +65,30 @@ export function CommercialSalesViewComponent() {
         new Date(row.original.invoiceDate).toLocaleDateString("en-IN"),
     },
     {
+      id: "fieldStaff",
+      header: "Field staff",
+      cell: ({ row }) =>
+        row.original.fieldStaff?.name || row.original.fieldStaff?.username || "—",
+    },
+    {
       accessorKey: "items",
       header: "Items",
       cell: ({ row }) => {
         const items = row.original.items;
-        return items?.length > 0 ? (
+        const collected = row.original.returns ?? [];
+        return items?.length > 0 || collected.length > 0 ? (
           <div className="text-sm">
             {items.map((item, idx) => (
               <div key={idx}>
                 {item.product?.name} x {item.quantity}{" "}
                 <Badge variant="outline">{item.saleType}</Badge>
+              </div>
+            ))}
+            {/* Empties brought back on this visit */}
+            {collected.map((r) => (
+              <div key={`r${r.id}`} className="text-muted-foreground">
+                {r.product?.name} x {r.quantity}{" "}
+                <Badge variant="secondary">EMPTIES IN</Badge>
               </div>
             ))}
           </div>
@@ -204,6 +218,10 @@ export function CommercialSaleDetailsDialog({
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <InfoField label="Customer" value={sale.customer?.name ?? "—"} />
               <InfoField
+                label="Field staff"
+                value={sale.fieldStaff?.name || sale.fieldStaff?.username || "—"}
+              />
+              <InfoField
                 label="Invoice Date"
                 value={new Date(sale.invoiceDate).toLocaleDateString("en-IN")}
               />
@@ -219,11 +237,7 @@ export function CommercialSaleDetailsDialog({
               />
               <InfoField
                 label="Discount"
-                value={
-                  sale.unitDiscount && Number(sale.discount ?? 0) > 0
-                    ? `₹${Number(sale.discount).toFixed(2)} (₹${sale.unitDiscount.toFixed(2)} × ${totalQty})`
-                    : `₹${Number(sale.discount ?? 0).toFixed(2)}`
-                }
+                value={`₹${Number(sale.discount ?? 0).toFixed(2)}`}
               />
               <InfoField
                 label="Balance"
@@ -260,6 +274,7 @@ export function CommercialSaleDetailsDialog({
                     <th className="p-3 text-right">Dispatched</th>
                     <th className="p-3 text-right">Returned</th>
                     <th className="p-3 text-right">Rate</th>
+                    <th className="p-3 text-right">Unit Disc.</th>
                     <th className="p-3 text-right">Net Total</th>
                   </tr>
                 </thead>
@@ -280,6 +295,11 @@ export function CommercialSaleDetailsDialog({
                       <td className="p-3 text-right">
                         ₹{Number(item.salePrice).toFixed(2)}
                       </td>
+                      <td className="p-3 text-right">
+                        {item.unitDiscount
+                          ? `₹${item.unitDiscount.toFixed(2)}`
+                          : "—"}
+                      </td>
                       <td className="p-3 text-right font-medium">
                         ₹{Number(item.netTotal).toFixed(2)}
                       </td>
@@ -293,7 +313,7 @@ export function CommercialSaleDetailsDialog({
                       Total
                     </td>
                     <td className="p-3 text-right">{totalQty}</td>
-                    <td colSpan={3} />
+                    <td colSpan={4} />
                     <td className="p-3 text-right">
                       ₹{Number(sale.totalAmount).toFixed(2)}
                     </td>

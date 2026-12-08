@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 import { invalidateRbac } from "@/lib/rbac";
 import { Prisma, RbacAuditAction } from "@/generated/client";
 import { diffCodes, writeRbacAudit } from "@/module/role/rbac-audit.service";
+import { writeActivity } from "@/module/activity/activity.service";
+import { describeChanges, describeFields } from "@/module/activity/activity.summary";
 import {
   BadRequestError,
   ConflictError,
@@ -174,11 +176,11 @@ async function replaceUserRoles(
 // CREATE
 // =============================================================================
 
-export async function createUser(input: CreateUserInput) {
+export async function createUser(input: CreateUserInput, actorId?: number) {
   const { userRoles, password, ...rest } = input;
 
   return prisma.$transaction(async (tx) => {
-    await assertRolesExist(tx, userRoles);
+    const roles = await assertRolesExist(tx, userRoles);
 
     const user = await tx.user.create({
       data: {
@@ -188,6 +190,19 @@ export async function createUser(input: CreateUserInput) {
     });
 
     await replaceUserRoles(tx, user.id, userRoles);
+
+    // Never the password, not even its hash
+    await writeActivity(tx, {
+      actorId,
+      action: "CREATE",
+      module: "USER",
+      entityId: user.id,
+      reference: user.name || user.username,
+      summary: describeFields([
+        ["Username", user.username],
+        ["Roles", roles.map((role) => role.name).join(", ")],
+      ]),
+    });
 
     return tx.user.findUniqueOrThrow({
       where: { id: user.id },
@@ -265,7 +280,7 @@ export async function updateUser(
     const keepsOwner = roles.some((role) => role.isSystem);
     if (!keepsOwner) await assertNotLastOwner(tx, id, "demote");
 
-    await tx.user.update({
+    const updated = await tx.user.update({
       where: { id },
       data: {
         ...rest,
@@ -297,6 +312,26 @@ export async function updateUser(
       });
     }
 
+    // That the password changed, never what it is
+    const changes = [
+      describeChanges([
+        ["Name", existing.name, updated.name],
+        ["Email", existing.email, updated.email],
+        ["Mobile", existing.mobile, updated.mobile],
+        ["Roles", [...before].sort().join(", "), [...after].sort().join(", ")],
+      ]),
+      password ? "Password changed" : null,
+    ].filter(Boolean);
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "UPDATE",
+      module: "USER",
+      entityId: id,
+      reference: updated.name || updated.username,
+      summary: changes.length ? changes.join("; ") : null,
+    });
+
     return tx.user.findUniqueOrThrow({ where: { id }, include: userInclude });
   });
 }
@@ -311,7 +346,7 @@ export async function setUserActive(
   actorId: number,
 ) {
   return prisma.$transaction(async (tx) => {
-    await assertUserExists(tx, id);
+    const existing = await assertUserExists(tx, id);
 
     if (!isActive) {
       assertNotSelf(id, actorId, "deactivate");
@@ -319,6 +354,16 @@ export async function setUserActive(
     }
 
     await tx.user.update({ where: { id }, data: { isActive } });
+
+    const state = (active: unknown) => (active ? "Active" : "Inactive");
+    await writeActivity(tx, {
+      actorId,
+      action: "UPDATE",
+      module: "USER",
+      entityId: id,
+      reference: existing.name || existing.username,
+      summary: describeChanges([["Status", existing.isActive, isActive, state]]),
+    });
 
     // Deactivation has to bite now, not in thirty seconds.
     invalidateRbac(id);
@@ -333,7 +378,7 @@ export async function setUserActive(
 
 export async function deleteUser(id: number, actorId: number) {
   return prisma.$transaction(async (tx) => {
-    await assertUserExists(tx, id);
+    const existing = await assertUserExists(tx, id);
 
     assertNotSelf(id, actorId, "delete");
     await assertNotLastOwner(tx, id, "delete");
@@ -341,6 +386,14 @@ export async function deleteUser(id: number, actorId: number) {
     const deleted = await tx.user.update({
       where: { id },
       data: { isDeleted: true, isActive: false },
+    });
+
+    await writeActivity(tx, {
+      actorId,
+      action: "DELETE",
+      module: "USER",
+      entityId: id,
+      reference: existing.name || existing.username,
     });
 
     // End their session now rather than at the end of the TTL.

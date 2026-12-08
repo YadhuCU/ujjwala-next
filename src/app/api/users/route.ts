@@ -26,9 +26,9 @@ export async function GET(req: NextRequest) {
 
 export async function POST(request: Request) {
   return withAuth(
-    async () => {
+    async ({ id }) => {
       const data = CreateUserSchema.parse(await request.json());
-      const user = await UserService.createUser(data);
+      const user = await UserService.createUser(data, Number(id));
 
       return formatResponse({
         data: serializeUser(user),

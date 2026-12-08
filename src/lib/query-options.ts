@@ -1,5 +1,10 @@
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
-import { api, type ProfitReportParams } from "@/lib/api-client";
+import {
+  api,
+  type ActivityLogParams,
+  type FieldStaffReportParams,
+  type ProfitReportParams,
+} from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
 import { ProductType } from "@/generated/enums";
 
@@ -14,6 +19,12 @@ export const domSalesOptions = queryOptions({
 export const domSaleFieldStaffOptions = queryOptions({
   queryKey: queryKeys.domSales.fieldStaff(),
   queryFn: api.getDomSaleFieldStaff,
+  select: (res) => res.data,
+});
+
+export const commercialSaleFieldStaffOptions = queryOptions({
+  queryKey: queryKeys.commercialSales.fieldStaff(),
+  queryFn: api.getCommercialSaleFieldStaff,
   select: (res) => res.data,
 });
 
@@ -211,6 +222,32 @@ export const profitReportOptions = (params: ProfitReportParams) =>
   queryOptions({
     queryKey: queryKeys.profitReport.list(params),
     queryFn: () => api.getProfitReport(params),
+  });
+
+export const activityLogsOptions = (params: ActivityLogParams) =>
+  queryOptions({
+    queryKey: queryKeys.activityLogs.list(params),
+    queryFn: () => api.getActivityLogs(params),
+    placeholderData: keepPreviousData,
+  });
+
+export const activityActorsOptions = () =>
+  queryOptions({
+    queryKey: queryKeys.activityLogs.actors(),
+    queryFn: () => api.getActivityActors(),
+  });
+
+export const fieldStaffReportOptions = (params: FieldStaffReportParams) =>
+  queryOptions({
+    queryKey: queryKeys.fieldStaffReport.list(params),
+    queryFn: () => api.getFieldStaffReport(params),
+  });
+
+export const fieldStaffReportStaffOptions = () =>
+  queryOptions({
+    queryKey: queryKeys.fieldStaffReport.staff(),
+    queryFn: () => api.getFieldStaffReportStaff(),
+    staleTime: 5 * 60 * 1000,
   });
 
 export const customerWiseReportOptions = (params: {

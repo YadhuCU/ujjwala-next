@@ -10,6 +10,8 @@ import { PERMISSION_REGISTRY, type Permission } from "@/lib/permissions";
 import { invalidateRbac } from "@/lib/rbac";
 import { RbacAuditAction } from "@/generated/client";
 import { diffCodes, writeRbacAudit } from "./rbac-audit.service";
+import { writeActivity } from "@/module/activity/activity.service";
+import { count, describeChanges } from "@/module/activity/activity.summary";
 import type {
   CreateRoleInput,
   RoleQuery,
@@ -166,6 +168,19 @@ async function invalidateHolders(tx: Prisma.TransactionClient, roleId: number) {
 }
 
 // =============================================================================
+// PURE HELPERS
+// =============================================================================
+
+/** "+3 permissions, −1 permission" — the activity log's account of a grant change. */
+function describePermissionChange(change: { added: string[]; removed: string[] }) {
+  const parts = [
+    change.added.length ? `+${count(change.added.length, "permission")}` : null,
+    change.removed.length ? `−${count(change.removed.length, "permission")}` : null,
+  ].filter(Boolean);
+  return parts.length ? parts.join(", ") : null;
+}
+
+// =============================================================================
 // CREATE
 // =============================================================================
 
@@ -187,6 +202,15 @@ export async function createRole(input: CreateRoleInput, actor: RoleActor) {
       roleId: role.id,
       roleName: role.name,
       added: [...input.permissionCodes].sort(),
+    });
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "CREATE",
+      module: "ROLE",
+      entityId: role.id,
+      reference: role.name,
+      summary: count(input.permissionCodes.length, "permission"),
     });
 
     return tx.role.findUniqueOrThrow({
@@ -283,12 +307,31 @@ export async function updateRole(
     await replaceRolePermissions(tx, id, input.permissionCodes);
     await invalidateHolders(tx, id);
 
+    const change = diffCodes(before, input.permissionCodes);
+
     await writeRbacAudit(tx, {
       action: RbacAuditAction.ROLE_UPDATED,
       actor,
       roleId: id,
       roleName: input.name,
-      ...diffCodes(before, input.permissionCodes),
+      ...change,
+    });
+
+    const summary = [
+      describeChanges([
+        ["Name", existing.name, input.name],
+        ["Description", existing.description, input.description],
+      ]),
+      describePermissionChange(change),
+    ].filter(Boolean);
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "UPDATE",
+      module: "ROLE",
+      entityId: id,
+      reference: input.name,
+      summary: summary.length ? summary.join("; ") : null,
     });
 
     return tx.role.findUniqueOrThrow({ where: { id }, include: roleInclude });
@@ -315,6 +358,14 @@ export async function deleteRole(id: number, actor: RoleActor) {
       roleId: id,
       roleName: role.name,
       removed: role.rolePermissions.map((rp) => rp.permission.code).sort(),
+    });
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "DELETE",
+      module: "ROLE",
+      entityId: id,
+      reference: role.name,
     });
 
     await tx.role.delete({ where: { id } });

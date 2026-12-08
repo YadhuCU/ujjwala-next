@@ -53,7 +53,10 @@ import {
   ProfitReportResponse,
   SaleReportResponse,
 } from "@/module/report/report.serializer";
+import type { FieldStaffReportResponse } from "@/module/report/report.field-staff";
+import type { ActivityLogResponse } from "@/module/activity/activity.serializer";
 import { format } from "date-fns";
+import type { SaleRateModule } from "@/module/sale-rate/sale-rate.payload.schema";
 
 // ─── Prisma Payload Types ───────────────────────────────────────────────────
 // These types match exactly what the server endpoints return, including joined relations.
@@ -124,6 +127,24 @@ async function downloadReport(
   URL.revokeObjectURL(url);
 }
 
+export type ActivityLogParams = {
+  actorId?: string;
+  module?: string;
+  action?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type FieldStaffReportParams = { from: string; to: string; staffId?: string };
+
+function fieldStaffReportParams(params: FieldStaffReportParams) {
+  const sp = new URLSearchParams({ from: params.from, to: params.to });
+  if (params.staffId) sp.set("staffId", params.staffId);
+  return sp;
+}
+
 export type ProfitReportParams = {
   from: string;
   to: string;
@@ -155,6 +176,10 @@ export const api = {
     apiClient
       .get<ApiResponse<DomSaleFieldStaff[]>>("/api/dom-sales/field-staff")
       .then((r) => r.data),
+  getCommercialSaleFieldStaff: () =>
+    apiClient
+      .get<ApiResponse<DomSaleFieldStaff[]>>("/api/commercial-sales/field-staff")
+      .then((r) => r.data),
   getArbSales: () =>
     apiClient
       .get<ApiResponse<ArbSaleResponse[]>>("/api/arb-sales")
@@ -170,6 +195,12 @@ export const api = {
   getCustomers: () =>
     apiClient
       .get<ApiResponse<CustomerResponse[]>>("/api/customers")
+      .then((r) => r.data),
+  getSaleRates: (module: SaleRateModule, customerId?: number) =>
+    apiClient
+      .get<ApiResponse<Record<number, number>>>("/api/sale-rates", {
+        params: { module, customerId },
+      })
       .then((r) => r.data),
   getStocks: (params?: { type?: ProductType; includeEmpty?: boolean }) =>
     apiClient
@@ -596,6 +627,43 @@ export const api = {
       params.format,
     );
   },
+
+  getActivityLogs: (params: ActivityLogParams) =>
+    apiClient
+      .get<ApiResponse<ActivityLogResponse[]>>("/api/activity-logs", { params })
+      .then((r) => r.data),
+
+  getActivityActors: () =>
+    apiClient
+      .get<ApiResponse<{ id: number; name: string }[]>>("/api/activity-logs/actors")
+      .then((r) => r.data.data),
+
+  getFieldStaffReport: (params: FieldStaffReportParams) =>
+    apiClient
+      .get<FieldStaffReportResponse>(
+        `/api/reports/field-staff?${fieldStaffReportParams(params).toString()}`,
+      )
+      .then((r) => r.data),
+
+  exportFieldStaffReport: (
+    params: FieldStaffReportParams & { format: "excel" | "pdf" },
+  ) => {
+    const sp = fieldStaffReportParams(params);
+    sp.set("format", params.format);
+    return downloadReport(
+      "/api/reports/field-staff/export",
+      sp,
+      "field_staff_report",
+      params.format,
+    );
+  },
+
+  getFieldStaffReportStaff: () =>
+    apiClient
+      .get<ApiResponse<{ id: number; name: string }[]>>(
+        "/api/reports/field-staff/staff",
+      )
+      .then((r) => r.data.data),
 
   // ─── Mutations ──────────────────────────────────────────
   create: <T>(url: string, data: T) =>

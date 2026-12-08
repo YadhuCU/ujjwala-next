@@ -53,21 +53,27 @@ export async function makeUserWithRoles(roleIds: number[], name = "Staff") {
 }
 
 /**
- * A user who can make domestic sales — the only people a domestic sale can be
- * recorded against. Through a role, as in the app: eligibility is read from
- * the role's permissions, never from its name.
+ * A user who can make domestic and commercial sales — the only people a sale
+ * can be recorded against. Through a role, as in the app: eligibility is read
+ * from the role's permissions, never from its name.
  */
 export async function makeFieldStaff(name = "Field Staff") {
   await syncPermissionCatalogue();
-  const permission = await prisma.permission.findUniqueOrThrow({
-    where: { code: PERMISSIONS.DOMESTIC_SALE_CREATE },
+  const permissions = await prisma.permission.findMany({
+    where: {
+      code: {
+        in: [PERMISSIONS.DOMESTIC_SALE_CREATE, PERMISSIONS.COMMERCIAL_SALE_CREATE],
+      },
+    },
   });
   const role = await prisma.role.upsert({
     where: { name: "TEST_FIELD_STAFF" },
     update: {},
     create: {
       name: "TEST_FIELD_STAFF",
-      rolePermissions: { create: { permissionId: permission.id } },
+      rolePermissions: {
+        create: permissions.map((p) => ({ permissionId: p.id })),
+      },
     },
   });
   return makeUserWithRoles([role.id], name);

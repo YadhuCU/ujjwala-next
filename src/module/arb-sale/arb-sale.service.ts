@@ -8,6 +8,13 @@ import {
 import { NotFoundError, ConflictError } from "@/lib/errors";
 import { ArbSaleQuery, CreateArbSaleInput, UpdateArbSaleInput } from "./arb-sale.payload.schema";
 import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  count,
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 
 // =============================================================================
 // CONSTANTS
@@ -22,6 +29,11 @@ const arbSaleInclude = {
     },
   },
 } as const;
+
+
+// What the activity log calls an invoice
+const arbSaleReference = (sale: { id: number; trNo: string | null }) =>
+  sale.trNo || `ARB sale #${sale.id}`;
 
 // =============================================================================
 // INTERNAL TYPES
@@ -298,10 +310,26 @@ export async function createArbSale(input: CreateArbSaleInput, userId: number) {
       header.paymentType,
     );
 
-    return tx.arbSale.findUniqueOrThrow({
+    const created = await tx.arbSale.findUniqueOrThrow({
       where: { id: sale.id },
       include: arbSaleInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "ARB_SALE",
+      entityId: created.id,
+      reference: arbSaleReference(created),
+      summary: describeFields([
+        ["Customer", created.customer?.name],
+        ["Total", rupees(created.totalAmount)],
+        ["Paid", rupees(created.paidAmount)],
+        ["Items", count(created.items.length, "line")],
+      ]),
+    });
+
+    return created;
   });
 }
 
@@ -413,7 +441,7 @@ export async function updateArbSale(
     );
 
     // 8. Update sale header in place (keeps original id and trNo)
-    return tx.arbSale.update({
+    const updated = await tx.arbSale.update({
       where: { id },
       data: {
         ...header,
@@ -425,6 +453,23 @@ export async function updateArbSale(
       },
       include: arbSaleInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "ARB_SALE",
+      entityId: id,
+      reference: arbSaleReference(updated),
+      summary: describeChanges([
+        ["Customer", original.customer?.name, updated.customer?.name],
+        ["Total", original.totalAmount, updated.totalAmount, rupees],
+        ["Paid", original.paidAmount, updated.paidAmount, rupees],
+        ["Discount", original.discount ?? 0, updated.discount ?? 0, rupees],
+        ["Lines", original.items.length, updated.items.length],
+      ]),
+    });
+
+    return updated;
   });
 }
 
@@ -449,6 +494,19 @@ export async function deleteArbSale(id: number, userId: number) {
       Number(original.paidAmount),
       userId,
     );
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "ARB_SALE",
+      entityId: id,
+      reference: arbSaleReference(original),
+      summary: describeFields([
+        ["Customer", original.customer?.name],
+        ["Total", rupees(original.totalAmount)],
+        ["Paid", rupees(original.paidAmount)],
+      ]),
+    });
 
     // 3. Soft-delete (items stay for audit, sale header hidden from queries)
     return tx.arbSale.update({

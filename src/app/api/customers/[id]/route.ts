@@ -19,11 +19,11 @@ export async function GET(_request: Request, { params }: Props) {
 }
 
 export async function PUT(req: NextRequest, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
     const data = UpdateCustomerSchema.parse(await req.json());
 
-    const customer = await CustomerService.updateCustomer(Number(id), data);
+    const customer = await CustomerService.updateCustomer(Number(id), data, Number(actor.id));
 
     return formatResponse({
       data: serializeCustomerWithDetails(customer),
@@ -33,10 +33,10 @@ export async function PUT(req: NextRequest, { params }: Props) {
 }
 
 export async function DELETE(_request: Request, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
 
-    await CustomerService.deleteCustomer(Number(id));
+    await CustomerService.deleteCustomer(Number(id), Number(actor.id));
 
     return formatResponse({
       data: null,

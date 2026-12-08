@@ -15,6 +15,13 @@ import {
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
 import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  count,
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 
 // =============================================================================
 // CONSTANTS
@@ -324,6 +331,11 @@ async function voidStockBatches(
   }
 }
 
+
+/** What the activity log calls a purchase: its invoice number, else its id. */
+const purchaseReference = (purchase: { id: number; invoiceNo: string | null }) =>
+  purchase.invoiceNo || `Purchase #${purchase.id}`;
+
 // =============================================================================
 // CREATE
 // =============================================================================
@@ -359,10 +371,25 @@ export async function createPurchase(
     // 5. Godown cache
     await applyGodownDelta(tx, items, 1);
 
-    return tx.purchase.findUniqueOrThrow({
+    const created = await tx.purchase.findUniqueOrThrow({
       where: { id: purchase.id },
       include: purchaseInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "PURCHASE",
+      entityId: created.id,
+      reference: purchaseReference(created),
+      summary: describeFields([
+        ["Vendor", created.vendor?.name],
+        ["Total", rupees(created.totalCost)],
+        ["Items", count(created.items.length, "line")],
+      ]),
+    });
+
+    return created;
   });
 }
 
@@ -473,11 +500,27 @@ export async function updatePurchase(
     await applyGodownDelta(tx, items, 1);
 
     // 11. Update Purchase header in place (keeps original id)
-    return tx.purchase.update({
+    const updated = await tx.purchase.update({
       where: { id },
       data: { ...header, totalCost, updatedById: userId },
       include: purchaseInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "PURCHASE",
+      entityId: id,
+      reference: purchaseReference(updated),
+      summary: describeChanges([
+        ["Invoice No", original.invoiceNo, updated.invoiceNo],
+        ["Vendor", original.vendor?.name, updated.vendor?.name],
+        ["Total", original.totalCost, updated.totalCost, rupees],
+        ["Lines", original.items.length, updated.items.length],
+      ]),
+    });
+
+    return updated;
   });
 }
 
@@ -562,7 +605,7 @@ export async function correctPurchasePrices(
       _sum: { totalCost: true },
     });
 
-    return tx.purchase.update({
+    const updated = await tx.purchase.update({
       where: { id },
       data: {
         invoiceNo,
@@ -572,6 +615,35 @@ export async function correctPurchasePrices(
       },
       include: purchaseInclude,
     });
+
+    // One entry for the correction: each repriced line, then the total
+    const repriced = changed.map(
+      ({ line, before, unitCost }) =>
+        `${line.product?.name ?? `Product #${line.productId}`} ${
+          before === null ? "—" : rupees(before)
+        } → ${rupees(unitCost)}`,
+    );
+    const headerChanges = describeChanges([
+      ["Invoice No", original.invoiceNo, updated.invoiceNo],
+      ["Total", original.totalCost, updated.totalCost, rupees],
+    ]);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "PURCHASE",
+      entityId: id,
+      reference: purchaseReference(updated),
+      summary: [
+        repriced.length ? `Price corrected: ${repriced.join(", ")}` : null,
+        headerChanges,
+        `Reason: ${input.reason}`,
+      ]
+        .filter(Boolean)
+        .join("; "),
+    });
+
+    return updated;
   });
 }
 
@@ -604,6 +676,18 @@ export async function deletePurchase(id: number, userId: number) {
 
     // 5. Soft-delete stock batches
     await voidStockBatches(tx, id);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "PURCHASE",
+      entityId: id,
+      reference: purchaseReference(original),
+      summary: describeFields([
+        ["Vendor", original.vendor?.name],
+        ["Total", rupees(original.totalCost)],
+      ]),
+    });
 
     // 6. Soft-delete purchase header
     return tx.purchase.update({

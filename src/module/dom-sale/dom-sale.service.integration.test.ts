@@ -739,3 +739,28 @@ describe("ARB versus domestic", () => {
     expect(await balanceOf(customer.id)).toBe(500);
   });
 });
+
+describe("domestic sale activity log", () => {
+  it("logs an edit under the round's number with what changed", async () => {
+    const { stock } = await domesticStock();
+    const sale = await DomSaleService.createDomSale(
+      round([line(stock.id, 1)], { fieldStaffId: staffId }),
+      office(),
+    );
+
+    await DomSaleService.updateDomSale(
+      sale.id,
+      round([line(stock.id, 2)], { fieldStaffId: staffId }),
+      office(),
+    );
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "DOMESTIC_SALE", entityId: sale.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(entries[1].reference).toBe(sale.trNo);
+    expect(entries[1].actorName).toBe("Office");
+    expect(entries[1].summary).toBe("Total ₹900.00 → ₹1,800.00");
+  });
+});

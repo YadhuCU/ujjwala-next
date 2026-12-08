@@ -22,9 +22,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const data = CreateProductSchema.parse(await request.json());
-    const product = await ProductService.createProduct(data);
+    const product = await ProductService.createProduct(data, Number(actor.id));
 
     return formatResponse({
       data: serializeProduct(product),

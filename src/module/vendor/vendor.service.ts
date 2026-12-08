@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/client";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import { describeChanges } from "@/module/activity/activity.summary";
 import type {
   CreateVendorInput,
   UpdateVendorInput,
@@ -43,8 +45,20 @@ async function assertVendorHasNoHistory(
 // CREATE
 // =============================================================================
 
-export async function createVendor(input: CreateVendorInput) {
-  return prisma.vendor.create({ data: input });
+export async function createVendor(input: CreateVendorInput, userId?: number) {
+  return prisma.$transaction(async (tx) => {
+    const vendor = await tx.vendor.create({ data: input });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "VENDOR",
+      entityId: vendor.id,
+      reference: vendor.name,
+    });
+
+    return vendor;
+  });
 }
 
 // =============================================================================
@@ -80,11 +94,15 @@ export async function getVendorById(id: number) {
 // UPDATE
 // =============================================================================
 
-export async function updateVendor(id: number, input: UpdateVendorInput) {
+export async function updateVendor(
+  id: number,
+  input: UpdateVendorInput,
+  userId?: number,
+) {
   return prisma.$transaction(async (tx) => {
-    await assertVendorExists(tx, id);
+    const before = await assertVendorExists(tx, id);
 
-    return tx.vendor.update({
+    const vendor = await tx.vendor.update({
       where: { id },
       data: {
         name: input.name,
@@ -93,6 +111,22 @@ export async function updateVendor(id: number, input: UpdateVendorInput) {
         gstNumber: input.gstNumber ?? null,
       },
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "VENDOR",
+      entityId: id,
+      reference: vendor.name,
+      summary: describeChanges([
+        ["Name", before.name, vendor.name],
+        ["Phone", before.phone, vendor.phone],
+        ["Address", before.address, vendor.address],
+        ["GST", before.gstNumber, vendor.gstNumber],
+      ]),
+    });
+
+    return vendor;
   });
 }
 
@@ -100,10 +134,18 @@ export async function updateVendor(id: number, input: UpdateVendorInput) {
 // DELETE
 // =============================================================================
 
-export async function deleteVendor(id: number) {
+export async function deleteVendor(id: number, userId?: number) {
   return prisma.$transaction(async (tx) => {
     const vendor = await assertVendorExists(tx, id);
     await assertVendorHasNoHistory(tx, id);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "VENDOR",
+      entityId: id,
+      reference: vendor.name,
+    });
 
     // Frees the name so the vendor can be added again (soft-delete.ts)
     return tx.vendor.update({

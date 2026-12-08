@@ -1,6 +1,13 @@
 import { prisma } from "@/lib/prisma";
 import { LedgerEntryType, Prisma, ProductType, RefType } from "@/generated/client";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  count,
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 import type {
   CreateCustomerInput,
   CustomerQuery,
@@ -154,6 +161,22 @@ export async function createCustomer(
       data: { customerId: customer.id, pendingAmount: initialPendingAmount },
     });
 
+    const openingCylinders = initialCylinderBalances.reduce(
+      (sum, b) => sum + b.qty,
+      0,
+    );
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "CUSTOMER",
+      entityId: customer.id,
+      reference: customer.name,
+      summary: describeFields([
+        ["Opening balance", initialPendingAmount > 0 ? rupees(initialPendingAmount) : null],
+        ["Opening cylinders", openingCylinders > 0 ? count(openingCylinders, "cylinder") : null],
+      ]),
+    });
+
     return tx.customer.findUniqueOrThrow({
       where: { id: customer.id },
       include: customerInclude,
@@ -211,11 +234,15 @@ export async function getCustomerById(id: number) {
 // Header only — opening balances are migration data and are never rewritten.
 // =============================================================================
 
-export async function updateCustomer(id: number, input: UpdateCustomerInput) {
+export async function updateCustomer(
+  id: number,
+  input: UpdateCustomerInput,
+  userId?: number,
+) {
   return prisma.$transaction(async (tx) => {
-    await assertCustomerExists(tx, id);
+    const before = await assertCustomerExists(tx, id);
 
-    return tx.customer.update({
+    const customer = await tx.customer.update({
       where: { id },
       data: {
         name: input.name,
@@ -229,6 +256,27 @@ export async function updateCustomer(id: number, input: UpdateCustomerInput) {
       },
       include: customerInclude,
     });
+
+    const money = (v: unknown) => (v == null ? "—" : rupees(v as number));
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "CUSTOMER",
+      entityId: id,
+      reference: customer.name,
+      summary: describeChanges([
+        ["Name", before.name, customer.name],
+        ["Phone", before.phone, customer.phone],
+        ["Address", before.address, customer.address],
+        ["Location", before.location?.name, customer.location?.name],
+        ["Unit discount", before.discount, customer.discount, money],
+        ["Contact", before.concernedPerson, customer.concernedPerson],
+        ["Contact mobile", before.concernedPersonMobile, customer.concernedPersonMobile],
+        ["GST", before.gstNumber, customer.gstNumber],
+      ]),
+    });
+
+    return customer;
   });
 }
 
@@ -236,10 +284,18 @@ export async function updateCustomer(id: number, input: UpdateCustomerInput) {
 // DELETE
 // =============================================================================
 
-export async function deleteCustomer(id: number) {
+export async function deleteCustomer(id: number, userId?: number) {
   return prisma.$transaction(async (tx) => {
     const customer = await assertCustomerExists(tx, id);
     await assertCustomerSettled(tx, id);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "CUSTOMER",
+      entityId: id,
+      reference: customer.name,
+    });
 
     // Frees the name so the customer can be registered again (soft-delete.ts)
     return tx.customer.update({

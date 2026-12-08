@@ -19,7 +19,8 @@ const REPORTS: {
   title: string;
   href: string;
   description: string;
-  permission?: Permission;
+  /** Any one of these shows it */
+  permission?: Permission | Permission[];
 }[] = [
   {
     title: "Commercial Sale Report",
@@ -35,6 +36,16 @@ const REPORTS: {
     title: "ARB Sale Report",
     href: "/reports/arb-sale",
     description: "Bulk gas and accessories.",
+  },
+  {
+    title: "Field Staff Report",
+    href: "/reports/field-staff",
+    description:
+      "Each field staff member's day: cylinders out, empties back, cash and cheques collected.",
+    permission: [
+      PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+      PERMISSIONS.REPORT_FIELD_STAFF_OWN,
+    ],
   },
   {
     title: "Product Wise Report",
@@ -69,14 +80,26 @@ const REPORTS: {
   },
 ];
 
+// Anyone who can open at least one report
+const REPORTS_PAGE_PERMISSIONS: Permission[] = [
+  PERMISSIONS.REPORT_READ,
+  PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+  PERMISSIONS.REPORT_FIELD_STAFF_OWN,
+];
+
 export default function ReportsPage() {
-  const { hasPermission } = usePermission();
+  const { hasPermission, hasAnyPermission } = usePermission();
   const visible = REPORTS.filter(
-    (report) => !report.permission || hasPermission(report.permission),
+    (report) =>
+      // The general reports need report.read; one with its own permission
+      // needs only that — field staff see their report without the rest
+      report.permission
+        ? hasAnyPermission([report.permission].flat())
+        : hasPermission(PERMISSIONS.REPORT_READ),
   );
 
   return (
-    <ProtectedPage requiredPermission={PERMISSIONS.REPORT_READ}>
+    <ProtectedPage requiredPermission={REPORTS_PAGE_PERMISSIONS}>
       <PageWrapper
         title="Reports"
         description="Each report covers a date range and can be exported to Excel or PDF."

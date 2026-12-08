@@ -8,6 +8,9 @@ export const CommercialSaleItemPayloadSchema = z.object({
   saleType: z.enum(CommercialSaleType),
   quantity: z.number().int().min(1),
   salePrice: z.number().min(0),
+  // Rupees off each cylinder on this line. The amount it comes to is worked
+  // out by the service — never sent.
+  unitDiscount: z.preprocess(emptyToUndefined, z.number().min(0).optional()),
 });
 
 /**
@@ -27,9 +30,9 @@ const CommercialSalePayloadSchema = z.object({
   invoiceDate: z.coerce.date(),
   paymentType: z.enum(PaymentType),
   paidAmount: z.number().min(0),
-  // Rupees off every cylinder on the invoice. The amount it comes to is
-  // worked out by the service from the quantities — never sent.
-  unitDiscount: z.preprocess(emptyToUndefined, z.number().min(0).optional()),
+  // Whose round it was. Only someone allowed to record for others may name
+  // another user; left out, it is whoever records it (or, on edit, unchanged).
+  fieldStaffId: z.preprocess(emptyToUndefined, z.number().int().optional()),
   notes: z.preprocess(emptyToUndefined, z.string().optional()),
   // May be empty when the visit was a collection only — see the refinement below
   items: z.array(CommercialSaleItemPayloadSchema),
@@ -39,13 +42,12 @@ const CommercialSalePayloadSchema = z.object({
 const roundItems = (data: z.infer<typeof CommercialSalePayloadSchema>) => ({
   ...data,
   paidAmount: Math.round(data.paidAmount * 100) / 100,
-  unitDiscount:
-    data.unitDiscount !== undefined
-      ? Math.round(data.unitDiscount * 100) / 100
-      : undefined,
   items: data.items.map((item) => ({
     ...item,
     salePrice: Math.round(item.salePrice * 100) / 100,
+    ...(item.unitDiscount !== undefined && {
+      unitDiscount: Math.round(item.unitDiscount * 100) / 100,
+    }),
   })),
 });
 

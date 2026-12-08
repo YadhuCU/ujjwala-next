@@ -119,6 +119,8 @@ clean — keep it that way.
 |---|---|---|
 | location, product, vendor, customer | done | done |
 | role (RBAC administration) | done | done (`/roles`, permission matrix) |
+| activity (owner's log) | done | done (`/activity-log`) |
+| sale-rate (suggested rates) | done | used by the sale forms |
 | purchase | done | done |
 | dom-sale | done | done |
 | arb-sale | done (reference module) | done |
@@ -313,13 +315,15 @@ Other module-specific rules:
   refused if those cylinders have since come back.
 - **Commercial sale** — per-line `RENT`, `SALE` or `REFILL` (swap: one
   `REFILL` row, filled out and the customer's empty in, no custody). Picking
-  the customer pre-fills the invoice's **unit discount** from
-  `Customer.discount` — ₹ off **every cylinder** on the invoice, all line
-  types (a % until 2026-11-20, a flat ₹ per invoice until 2026-11-27). The
-  invoice stores the rate (`unitDiscount`) and what it came to (`discount`),
-  which the service computes; a rate above the cheapest line's price is
-  refused. Older invoices have a null rate and a flat `discount`; their edit
-  form spreads it over their cylinders. Both draw a filled cylinder
+  the customer pre-fills **each line's unit discount**
+  (`CommercialSaleItem.unitDiscount`) from `Customer.discount` — ₹ off every
+  cylinder on that line, changeable per line so one product can differ (a %
+  until 2026-11-20, a flat ₹ per invoice until 2026-11-27, one rate per
+  invoice on 2026-11-27). The line's `netTotal` is `qty × (price − unit
+  discount)` and the invoice's `discount` is the sum, both computed by the
+  service; a rate above the line's price is refused. Older invoices have no
+  line rates; their edit form fills the lines from the invoice rate or spreads
+  the flat `discount` over their cylinders. Both draw a filled cylinder
   from a `Stock` batch and out of the godown (`RENT_DELIVERY` / `SALE_OUT`);
   `RENT` additionally tracks custody (`cylindersDispatched` /
   `cylindersReturned`, mirrored in `CustomerCylinderLedger.pendingCylinder`).
@@ -334,6 +338,18 @@ Other module-specific rules:
   updated, and one with cylinders still outstanding cannot be deleted. Its
   reverse phase reads the invoice's own `CylinderTransaction` rows and undoes
   exactly the movement each caused, so dispatches and returns both unwind.
+  **Field staff** (since 2026-12-08): `CommercialSale.fieldStaffId` is whose
+  round it was, `createdById` who typed it in. A recorder holding
+  `commercial_sale.record_for_others` (the office) names any active user who
+  can make commercial sales; anyone else is always recorded as themselves and
+  naming someone else is refused (`resolveFieldStaff`). **The form is one row
+  grid**: RENT / SALE / REFILL rows, plus a form-only **COLLECT** row (product
+  + empties, no stock, no charge). RENT and SALE rows carry an "Empties in"
+  count; `toCommercialSalePayload` sums every row's empties per product into
+  `returns`, so the payload shape is unchanged. A line's rate auto-fills from
+  the product's sale price, else the last rate this customer was charged for
+  it, else anyone's (`GET /api/sale-rates`, `src/module/sale-rate/`, used by
+  the domestic and ARB forms too).
 - **Customer txn** — `GET :id/balance`, `GET :id/transactions`,
   `POST :id/payments`, `DELETE :id/payments/:paymentId`. A payment reversal is an
   `ADJUSTMENT` row, never a delete, and it carries `voidedEntryId` back to the
@@ -369,6 +385,22 @@ Other module-specific rules:
   state); dom / arb / commercial are one `SaleReportView`, differing by a
   custody column (commercial) and a Type column (not ARB). The dashboard's client type is the service's own
   `DashboardResponse`, so the payload has one definition.
+  **Field staff report** (`report.field-staff.ts`, `/reports/field-staff`): one
+  row per field staff per India day — cylinders out by product (rent / sale /
+  refill, commercial and domestic apart), empties back (collected, the swap's
+  empty, domestic empties), and cash / cheque collected (invoice payments plus
+  payments taken on a customer's account, reversed ones excluded). Commercial
+  and domestic key on `fieldStaffId`; ARB invoices and account payments on
+  their author. Its own scope pair, `SCOPES.FIELD_STAFF_REPORT`
+  (`report.field_staff.all` / `.own`), separate from `report.read`, so field
+  staff can see their day without the other reports.
+- **Activity log** (`src/module/activity/`, `/activity-log`, owner only via
+  `activity_log.read`) — append-only `ActivityLog`: every create / edit /
+  delete with the document's reference and a summary of what changed (`Total
+  ₹4,500.00 → ₹4,200.00`), plus `SIGN_IN` / `SIGN_IN_FAILED`.
+  `writeActivity(tx, …)` takes the transaction client first, so the entry
+  commits with the change; every service write calls it. Never log a
+  password. Recording starts at go-live.
 
 ## RBAC
 
@@ -392,8 +424,9 @@ structurally special because it is the way back in after a misconfiguration.
   `src/lib/access-scope.ts`: `resolveScope(actor, SCOPES.EXPENSE)` returns
   `"all" | "own" | "none"`, and `scopeFilter` turns that into a `where` fragment.
   `"none"` throws rather than returning a filter that matches nothing — an empty
-  list would look like an answer. Applies to expense, report, dashboard and
-  domestic sale (which keys on `fieldStaffId` — `scopeFilter`'s `column`).
+  list would look like an answer. Applies to expense, report, dashboard,
+  domestic sale (which keys on `fieldStaffId` — `scopeFilter`'s `column`) and
+  the field staff report.
 - **`withAuth` re-reads permissions from the database**, through the per-instance
   promise cache in `src/lib/rbac.ts` (~30s TTL, single-flight). It does *not*
   trust the cookie: `auth()` with no arguments takes Auth.js's RSC branch, which

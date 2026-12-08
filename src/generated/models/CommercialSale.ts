@@ -34,6 +34,7 @@ export type CommercialSaleAvgAggregateOutputType = {
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
   createdById: number | null
+  fieldStaffId: number | null
   updatedById: number | null
 }
 
@@ -45,6 +46,7 @@ export type CommercialSaleSumAggregateOutputType = {
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
   createdById: number | null
+  fieldStaffId: number | null
   updatedById: number | null
 }
 
@@ -61,6 +63,7 @@ export type CommercialSaleMinAggregateOutputType = {
   notes: string | null
   isDeleted: boolean | null
   createdById: number | null
+  fieldStaffId: number | null
   updatedById: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -79,6 +82,7 @@ export type CommercialSaleMaxAggregateOutputType = {
   notes: string | null
   isDeleted: boolean | null
   createdById: number | null
+  fieldStaffId: number | null
   updatedById: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -97,6 +101,7 @@ export type CommercialSaleCountAggregateOutputType = {
   notes: number
   isDeleted: number
   createdById: number
+  fieldStaffId: number
   updatedById: number
   createdAt: number
   updatedAt: number
@@ -112,6 +117,7 @@ export type CommercialSaleAvgAggregateInputType = {
   unitDiscount?: true
   discount?: true
   createdById?: true
+  fieldStaffId?: true
   updatedById?: true
 }
 
@@ -123,6 +129,7 @@ export type CommercialSaleSumAggregateInputType = {
   unitDiscount?: true
   discount?: true
   createdById?: true
+  fieldStaffId?: true
   updatedById?: true
 }
 
@@ -139,6 +146,7 @@ export type CommercialSaleMinAggregateInputType = {
   notes?: true
   isDeleted?: true
   createdById?: true
+  fieldStaffId?: true
   updatedById?: true
   createdAt?: true
   updatedAt?: true
@@ -157,6 +165,7 @@ export type CommercialSaleMaxAggregateInputType = {
   notes?: true
   isDeleted?: true
   createdById?: true
+  fieldStaffId?: true
   updatedById?: true
   createdAt?: true
   updatedAt?: true
@@ -175,6 +184,7 @@ export type CommercialSaleCountAggregateInputType = {
   notes?: true
   isDeleted?: true
   createdById?: true
+  fieldStaffId?: true
   updatedById?: true
   createdAt?: true
   updatedAt?: true
@@ -280,6 +290,7 @@ export type CommercialSaleGroupByOutputType = {
   notes: string | null
   isDeleted: boolean
   createdById: number | null
+  fieldStaffId: number | null
   updatedById: number | null
   createdAt: Date
   updatedAt: Date
@@ -321,11 +332,13 @@ export type CommercialSaleWhereInput = {
   notes?: Prisma.StringNullableFilter<"CommercialSale"> | string | null
   isDeleted?: Prisma.BoolFilter<"CommercialSale"> | boolean
   createdById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
+  fieldStaffId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   updatedById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   createdAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  fieldStaff?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.CommercialSaleItemListRelationFilter
   returns?: Prisma.CommercialSaleReturnListRelationFilter
@@ -344,11 +357,13 @@ export type CommercialSaleOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   customer?: Prisma.CustomerOrderByWithRelationInput
   createdBy?: Prisma.UserOrderByWithRelationInput
+  fieldStaff?: Prisma.UserOrderByWithRelationInput
   updatedBy?: Prisma.UserOrderByWithRelationInput
   items?: Prisma.CommercialSaleItemOrderByRelationAggregateInput
   returns?: Prisma.CommercialSaleReturnOrderByRelationAggregateInput
@@ -370,11 +385,13 @@ export type CommercialSaleWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"CommercialSale"> | string | null
   isDeleted?: Prisma.BoolFilter<"CommercialSale"> | boolean
   createdById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
+  fieldStaffId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   updatedById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   createdAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
   customer?: Prisma.XOR<Prisma.CustomerNullableScalarRelationFilter, Prisma.CustomerWhereInput> | null
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
+  fieldStaff?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   updatedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   items?: Prisma.CommercialSaleItemListRelationFilter
   returns?: Prisma.CommercialSaleReturnListRelationFilter
@@ -393,6 +410,7 @@ export type CommercialSaleOrderByWithAggregationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   createdById?: Prisma.SortOrderInput | Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedById?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -419,6 +437,7 @@ export type CommercialSaleScalarWhereWithAggregatesInput = {
   notes?: Prisma.StringNullableWithAggregatesFilter<"CommercialSale"> | string | null
   isDeleted?: Prisma.BoolWithAggregatesFilter<"CommercialSale"> | boolean
   createdById?: Prisma.IntNullableWithAggregatesFilter<"CommercialSale"> | number | null
+  fieldStaffId?: Prisma.IntNullableWithAggregatesFilter<"CommercialSale"> | number | null
   updatedById?: Prisma.IntNullableWithAggregatesFilter<"CommercialSale"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CommercialSale"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CommercialSale"> | Date | string
@@ -438,6 +457,7 @@ export type CommercialSaleCreateInput = {
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
   items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
   returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
@@ -456,6 +476,7 @@ export type CommercialSaleUncheckedCreateInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -477,6 +498,7 @@ export type CommercialSaleUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
   items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
   returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
@@ -495,6 +517,7 @@ export type CommercialSaleUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -515,6 +538,7 @@ export type CommercialSaleCreateManyInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -547,6 +571,7 @@ export type CommercialSaleUncheckedUpdateManyInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -575,6 +600,7 @@ export type CommercialSaleCountOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -588,6 +614,7 @@ export type CommercialSaleAvgOrderByAggregateInput = {
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
 
@@ -604,6 +631,7 @@ export type CommercialSaleMaxOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -622,6 +650,7 @@ export type CommercialSaleMinOrderByAggregateInput = {
   notes?: Prisma.SortOrder
   isDeleted?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -635,6 +664,7 @@ export type CommercialSaleSumOrderByAggregateInput = {
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
+  fieldStaffId?: Prisma.SortOrder
   updatedById?: Prisma.SortOrder
 }
 
@@ -650,6 +680,13 @@ export type CommercialSaleCreateNestedManyWithoutCreatedByInput = {
   connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
 }
 
+export type CommercialSaleCreateNestedManyWithoutFieldStaffInput = {
+  create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput> | Prisma.CommercialSaleCreateWithoutFieldStaffInput[] | Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput[]
+  connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput | Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput[]
+  createMany?: Prisma.CommercialSaleCreateManyFieldStaffInputEnvelope
+  connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+}
+
 export type CommercialSaleCreateNestedManyWithoutUpdatedByInput = {
   create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutUpdatedByInput, Prisma.CommercialSaleUncheckedCreateWithoutUpdatedByInput> | Prisma.CommercialSaleCreateWithoutUpdatedByInput[] | Prisma.CommercialSaleUncheckedCreateWithoutUpdatedByInput[]
   connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutUpdatedByInput | Prisma.CommercialSaleCreateOrConnectWithoutUpdatedByInput[]
@@ -661,6 +698,13 @@ export type CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput = {
   create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutCreatedByInput, Prisma.CommercialSaleUncheckedCreateWithoutCreatedByInput> | Prisma.CommercialSaleCreateWithoutCreatedByInput[] | Prisma.CommercialSaleUncheckedCreateWithoutCreatedByInput[]
   connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutCreatedByInput | Prisma.CommercialSaleCreateOrConnectWithoutCreatedByInput[]
   createMany?: Prisma.CommercialSaleCreateManyCreatedByInputEnvelope
+  connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+}
+
+export type CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput = {
+  create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput> | Prisma.CommercialSaleCreateWithoutFieldStaffInput[] | Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput[]
+  connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput | Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput[]
+  createMany?: Prisma.CommercialSaleCreateManyFieldStaffInputEnvelope
   connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
 }
 
@@ -682,6 +726,20 @@ export type CommercialSaleUpdateManyWithoutCreatedByNestedInput = {
   connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
   update?: Prisma.CommercialSaleUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.CommercialSaleUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.CommercialSaleUpdateManyWithWhereWithoutCreatedByInput | Prisma.CommercialSaleUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.CommercialSaleScalarWhereInput | Prisma.CommercialSaleScalarWhereInput[]
+}
+
+export type CommercialSaleUpdateManyWithoutFieldStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput> | Prisma.CommercialSaleCreateWithoutFieldStaffInput[] | Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput[]
+  connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput | Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput[]
+  upsert?: Prisma.CommercialSaleUpsertWithWhereUniqueWithoutFieldStaffInput | Prisma.CommercialSaleUpsertWithWhereUniqueWithoutFieldStaffInput[]
+  createMany?: Prisma.CommercialSaleCreateManyFieldStaffInputEnvelope
+  set?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  disconnect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  delete?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  update?: Prisma.CommercialSaleUpdateWithWhereUniqueWithoutFieldStaffInput | Prisma.CommercialSaleUpdateWithWhereUniqueWithoutFieldStaffInput[]
+  updateMany?: Prisma.CommercialSaleUpdateManyWithWhereWithoutFieldStaffInput | Prisma.CommercialSaleUpdateManyWithWhereWithoutFieldStaffInput[]
   deleteMany?: Prisma.CommercialSaleScalarWhereInput | Prisma.CommercialSaleScalarWhereInput[]
 }
 
@@ -710,6 +768,20 @@ export type CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput = {
   connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
   update?: Prisma.CommercialSaleUpdateWithWhereUniqueWithoutCreatedByInput | Prisma.CommercialSaleUpdateWithWhereUniqueWithoutCreatedByInput[]
   updateMany?: Prisma.CommercialSaleUpdateManyWithWhereWithoutCreatedByInput | Prisma.CommercialSaleUpdateManyWithWhereWithoutCreatedByInput[]
+  deleteMany?: Prisma.CommercialSaleScalarWhereInput | Prisma.CommercialSaleScalarWhereInput[]
+}
+
+export type CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput> | Prisma.CommercialSaleCreateWithoutFieldStaffInput[] | Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput[]
+  connectOrCreate?: Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput | Prisma.CommercialSaleCreateOrConnectWithoutFieldStaffInput[]
+  upsert?: Prisma.CommercialSaleUpsertWithWhereUniqueWithoutFieldStaffInput | Prisma.CommercialSaleUpsertWithWhereUniqueWithoutFieldStaffInput[]
+  createMany?: Prisma.CommercialSaleCreateManyFieldStaffInputEnvelope
+  set?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  disconnect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  delete?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  connect?: Prisma.CommercialSaleWhereUniqueInput | Prisma.CommercialSaleWhereUniqueInput[]
+  update?: Prisma.CommercialSaleUpdateWithWhereUniqueWithoutFieldStaffInput | Prisma.CommercialSaleUpdateWithWhereUniqueWithoutFieldStaffInput[]
+  updateMany?: Prisma.CommercialSaleUpdateManyWithWhereWithoutFieldStaffInput | Prisma.CommercialSaleUpdateManyWithWhereWithoutFieldStaffInput[]
   deleteMany?: Prisma.CommercialSaleScalarWhereInput | Prisma.CommercialSaleScalarWhereInput[]
 }
 
@@ -810,6 +882,7 @@ export type CommercialSaleCreateWithoutCreatedByInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
   items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
   returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
@@ -827,6 +900,7 @@ export type CommercialSaleUncheckedCreateWithoutCreatedByInput = {
   invoiceDate: Date | string
   notes?: string | null
   isDeleted?: boolean
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -844,6 +918,55 @@ export type CommercialSaleCreateManyCreatedByInputEnvelope = {
   skipDuplicates?: boolean
 }
 
+export type CommercialSaleCreateWithoutFieldStaffInput = {
+  trNo?: string | null
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: $Enums.PaymentType
+  invoiceDate: Date | string
+  notes?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
+  items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
+  returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
+}
+
+export type CommercialSaleUncheckedCreateWithoutFieldStaffInput = {
+  id?: number
+  trNo?: string | null
+  customerId?: number | null
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: $Enums.PaymentType
+  invoiceDate: Date | string
+  notes?: string | null
+  isDeleted?: boolean
+  createdById?: number | null
+  updatedById?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  items?: Prisma.CommercialSaleItemUncheckedCreateNestedManyWithoutCommercialSaleInput
+  returns?: Prisma.CommercialSaleReturnUncheckedCreateNestedManyWithoutCommercialSaleInput
+}
+
+export type CommercialSaleCreateOrConnectWithoutFieldStaffInput = {
+  where: Prisma.CommercialSaleWhereUniqueInput
+  create: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput>
+}
+
+export type CommercialSaleCreateManyFieldStaffInputEnvelope = {
+  data: Prisma.CommercialSaleCreateManyFieldStaffInput | Prisma.CommercialSaleCreateManyFieldStaffInput[]
+  skipDuplicates?: boolean
+}
+
 export type CommercialSaleCreateWithoutUpdatedByInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -858,6 +981,7 @@ export type CommercialSaleCreateWithoutUpdatedByInput = {
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
   returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
 }
@@ -875,6 +999,7 @@ export type CommercialSaleUncheckedCreateWithoutUpdatedByInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   items?: Prisma.CommercialSaleItemUncheckedCreateNestedManyWithoutCommercialSaleInput
@@ -923,9 +1048,26 @@ export type CommercialSaleScalarWhereInput = {
   notes?: Prisma.StringNullableFilter<"CommercialSale"> | string | null
   isDeleted?: Prisma.BoolFilter<"CommercialSale"> | boolean
   createdById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
+  fieldStaffId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   updatedById?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   createdAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CommercialSale"> | Date | string
+}
+
+export type CommercialSaleUpsertWithWhereUniqueWithoutFieldStaffInput = {
+  where: Prisma.CommercialSaleWhereUniqueInput
+  update: Prisma.XOR<Prisma.CommercialSaleUpdateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedUpdateWithoutFieldStaffInput>
+  create: Prisma.XOR<Prisma.CommercialSaleCreateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedCreateWithoutFieldStaffInput>
+}
+
+export type CommercialSaleUpdateWithWhereUniqueWithoutFieldStaffInput = {
+  where: Prisma.CommercialSaleWhereUniqueInput
+  data: Prisma.XOR<Prisma.CommercialSaleUpdateWithoutFieldStaffInput, Prisma.CommercialSaleUncheckedUpdateWithoutFieldStaffInput>
+}
+
+export type CommercialSaleUpdateManyWithWhereWithoutFieldStaffInput = {
+  where: Prisma.CommercialSaleScalarWhereInput
+  data: Prisma.XOR<Prisma.CommercialSaleUpdateManyMutationInput, Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffInput>
 }
 
 export type CommercialSaleUpsertWithWhereUniqueWithoutUpdatedByInput = {
@@ -957,6 +1099,7 @@ export type CommercialSaleCreateWithoutCustomerInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
   items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
   returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
@@ -974,6 +1117,7 @@ export type CommercialSaleUncheckedCreateWithoutCustomerInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1021,6 +1165,7 @@ export type CommercialSaleCreateWithoutReturnsInput = {
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
   items?: Prisma.CommercialSaleItemCreateNestedManyWithoutCommercialSaleInput
 }
@@ -1038,6 +1183,7 @@ export type CommercialSaleUncheckedCreateWithoutReturnsInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1074,6 +1220,7 @@ export type CommercialSaleUpdateWithoutReturnsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
   items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
 }
@@ -1091,6 +1238,7 @@ export type CommercialSaleUncheckedUpdateWithoutReturnsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1111,6 +1259,7 @@ export type CommercialSaleCreateWithoutItemsInput = {
   updatedAt?: Date | string
   customer?: Prisma.CustomerCreateNestedOneWithoutCommercialSalesInput
   createdBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesCreatedInput
+  fieldStaff?: Prisma.UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput
   updatedBy?: Prisma.UserCreateNestedOneWithoutCommercialSalesUpdatedInput
   returns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutCommercialSaleInput
 }
@@ -1128,6 +1277,7 @@ export type CommercialSaleUncheckedCreateWithoutItemsInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1164,6 +1314,7 @@ export type CommercialSaleUpdateWithoutItemsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
   returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
 }
@@ -1181,6 +1332,7 @@ export type CommercialSaleUncheckedUpdateWithoutItemsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1199,6 +1351,25 @@ export type CommercialSaleCreateManyCreatedByInput = {
   invoiceDate: Date | string
   notes?: string | null
   isDeleted?: boolean
+  fieldStaffId?: number | null
+  updatedById?: number | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type CommercialSaleCreateManyFieldStaffInput = {
+  id?: number
+  trNo?: string | null
+  customerId?: number | null
+  totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: $Enums.PaymentType
+  invoiceDate: Date | string
+  notes?: string | null
+  isDeleted?: boolean
+  createdById?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1217,6 +1388,7 @@ export type CommercialSaleCreateManyUpdatedByInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1234,6 +1406,7 @@ export type CommercialSaleUpdateWithoutCreatedByInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
   items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
   returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
@@ -1251,6 +1424,7 @@ export type CommercialSaleUncheckedUpdateWithoutCreatedByInput = {
   invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1270,6 +1444,64 @@ export type CommercialSaleUncheckedUpdateManyWithoutCreatedByInput = {
   invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type CommercialSaleUpdateWithoutFieldStaffInput = {
+  trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
+  items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
+  returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
+}
+
+export type CommercialSaleUncheckedUpdateWithoutFieldStaffInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  items?: Prisma.CommercialSaleItemUncheckedUpdateManyWithoutCommercialSaleNestedInput
+  returns?: Prisma.CommercialSaleReturnUncheckedUpdateManyWithoutCommercialSaleNestedInput
+}
+
+export type CommercialSaleUncheckedUpdateManyWithoutFieldStaffInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
+  invoiceDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1289,6 +1521,7 @@ export type CommercialSaleUpdateWithoutUpdatedByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   customer?: Prisma.CustomerUpdateOneWithoutCommercialSalesNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
   returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
 }
@@ -1306,6 +1539,7 @@ export type CommercialSaleUncheckedUpdateWithoutUpdatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   items?: Prisma.CommercialSaleItemUncheckedUpdateManyWithoutCommercialSaleNestedInput
@@ -1325,6 +1559,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutUpdatedByInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1341,6 +1576,7 @@ export type CommercialSaleCreateManyCustomerInput = {
   notes?: string | null
   isDeleted?: boolean
   createdById?: number | null
+  fieldStaffId?: number | null
   updatedById?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1359,6 +1595,7 @@ export type CommercialSaleUpdateWithoutCustomerInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneWithoutCommercialSalesCreatedNestedInput
+  fieldStaff?: Prisma.UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput
   updatedBy?: Prisma.UserUpdateOneWithoutCommercialSalesUpdatedNestedInput
   items?: Prisma.CommercialSaleItemUpdateManyWithoutCommercialSaleNestedInput
   returns?: Prisma.CommercialSaleReturnUpdateManyWithoutCommercialSaleNestedInput
@@ -1376,6 +1613,7 @@ export type CommercialSaleUncheckedUpdateWithoutCustomerInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1395,6 +1633,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutCustomerInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   updatedById?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1453,11 +1692,13 @@ export type CommercialSaleSelect<ExtArgs extends runtime.Types.Extensions.Intern
   notes?: boolean
   isDeleted?: boolean
   createdById?: boolean
+  fieldStaffId?: boolean
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
   items?: boolean | Prisma.CommercialSale$itemsArgs<ExtArgs>
   returns?: boolean | Prisma.CommercialSale$returnsArgs<ExtArgs>
@@ -1477,11 +1718,13 @@ export type CommercialSaleSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   notes?: boolean
   isDeleted?: boolean
   createdById?: boolean
+  fieldStaffId?: boolean
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
 }, ExtArgs["result"]["commercialSale"]>
 
@@ -1498,11 +1741,13 @@ export type CommercialSaleSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   notes?: boolean
   isDeleted?: boolean
   createdById?: boolean
+  fieldStaffId?: boolean
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
 }, ExtArgs["result"]["commercialSale"]>
 
@@ -1519,15 +1764,17 @@ export type CommercialSaleSelectScalar = {
   notes?: boolean
   isDeleted?: boolean
   createdById?: boolean
+  fieldStaffId?: boolean
   updatedById?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CommercialSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "totalAmount" | "paidAmount" | "unitDiscount" | "discount" | "paymentType" | "invoiceDate" | "notes" | "isDeleted" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commercialSale"]>
+export type CommercialSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "totalAmount" | "paidAmount" | "unitDiscount" | "discount" | "paymentType" | "invoiceDate" | "notes" | "isDeleted" | "createdById" | "fieldStaffId" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commercialSale"]>
 export type CommercialSaleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
   items?: boolean | Prisma.CommercialSale$itemsArgs<ExtArgs>
   returns?: boolean | Prisma.CommercialSale$returnsArgs<ExtArgs>
@@ -1536,11 +1783,13 @@ export type CommercialSaleInclude<ExtArgs extends runtime.Types.Extensions.Inter
 export type CommercialSaleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
 }
 export type CommercialSaleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
+  fieldStaff?: boolean | Prisma.CommercialSale$fieldStaffArgs<ExtArgs>
   updatedBy?: boolean | Prisma.CommercialSale$updatedByArgs<ExtArgs>
 }
 
@@ -1549,6 +1798,7 @@ export type $CommercialSalePayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     customer: Prisma.$CustomerPayload<ExtArgs> | null
     createdBy: Prisma.$UserPayload<ExtArgs> | null
+    fieldStaff: Prisma.$UserPayload<ExtArgs> | null
     updatedBy: Prisma.$UserPayload<ExtArgs> | null
     items: Prisma.$CommercialSaleItemPayload<ExtArgs>[]
     returns: Prisma.$CommercialSaleReturnPayload<ExtArgs>[]
@@ -1560,13 +1810,14 @@ export type $CommercialSalePayload<ExtArgs extends runtime.Types.Extensions.Inte
     totalAmount: runtime.Decimal | null
     paidAmount: runtime.Decimal
     /**
-     * Rupees off each cylinder on this invoice; `discount` is what it came to
-     * (unitDiscount × cylinders). Null on invoices from before 2026-11-27,
-     * whose `discount` was a flat amount.
+     * Superseded: the rate now lives on each line (CommercialSaleItem
+     * .unitDiscount), so one product can differ. Only invoices written on
+     * 2026-11-27 carry it; nothing writes it any more.
      */
     unitDiscount: runtime.Decimal | null
     /**
-     * The rupees taken off this invoice's total.
+     * The rupees taken off this invoice's total — the sum of its lines'
+     * quantity × unitDiscount (a flat amount on invoices before 2026-11-27).
      */
     discount: runtime.Decimal | null
     paymentType: $Enums.PaymentType
@@ -1574,6 +1825,13 @@ export type $CommercialSalePayload<ExtArgs extends runtime.Types.Extensions.Inte
     notes: string | null
     isDeleted: boolean
     createdById: number | null
+    /**
+     * Whose round it was — the field staff who delivered and collected. The
+     * office may enter it for them (`commercial_sale.record_for_others`);
+     * anyone else is recorded as themselves. Invoices before 2026-12-08 were
+     * backfilled with their author.
+     */
+    fieldStaffId: number | null
     updatedById: number | null
     createdAt: Date
     updatedAt: Date
@@ -1973,6 +2231,7 @@ export interface Prisma__CommercialSaleClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   customer<T extends Prisma.CommercialSale$customerArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$customerArgs<ExtArgs>>): Prisma.Prisma__CustomerClient<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   createdBy<T extends Prisma.CommercialSale$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  fieldStaff<T extends Prisma.CommercialSale$fieldStaffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$fieldStaffArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   updatedBy<T extends Prisma.CommercialSale$updatedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$updatedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   items<T extends Prisma.CommercialSale$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommercialSaleItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   returns<T extends Prisma.CommercialSale$returnsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CommercialSale$returnsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommercialSaleReturnPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2017,6 +2276,7 @@ export interface CommercialSaleFieldRefs {
   readonly notes: Prisma.FieldRef<"CommercialSale", 'String'>
   readonly isDeleted: Prisma.FieldRef<"CommercialSale", 'Boolean'>
   readonly createdById: Prisma.FieldRef<"CommercialSale", 'Int'>
+  readonly fieldStaffId: Prisma.FieldRef<"CommercialSale", 'Int'>
   readonly updatedById: Prisma.FieldRef<"CommercialSale", 'Int'>
   readonly createdAt: Prisma.FieldRef<"CommercialSale", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CommercialSale", 'DateTime'>
@@ -2443,6 +2703,25 @@ export type CommercialSale$customerArgs<ExtArgs extends runtime.Types.Extensions
  * CommercialSale.createdBy
  */
 export type CommercialSale$createdByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
+ * CommercialSale.fieldStaff
+ */
+export type CommercialSale$fieldStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the User
    */

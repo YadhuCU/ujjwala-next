@@ -49,10 +49,16 @@ export const ProfitReportQuerySchema = DateRangeSchema.extend({
   ),
 });
 
+// One field staff, or (all-scope only) every one. Own-scope is pinned to self.
+export const FieldStaffReportQuerySchema = DateRangeSchema.extend({
+  staffId: z.preprocess(allToUndefined, z.coerce.number().int().optional()),
+});
+
 export type SaleReportQuery = z.infer<typeof SaleReportQuerySchema>;
 export type PurchaseReportQuery = z.infer<typeof PurchaseReportQuerySchema>;
 export type ExpenseReportQuery = z.infer<typeof ExpenseReportQuerySchema>;
 export type ProductWiseQuery = z.infer<typeof ProductWiseQuerySchema>;
 export type CustomerWiseQuery = z.infer<typeof CustomerWiseQuerySchema>;
 export type ProfitReportQuery = z.infer<typeof ProfitReportQuerySchema>;
+export type FieldStaffReportQuery = z.infer<typeof FieldStaffReportQuerySchema>;
 export type ExportFormat = z.infer<typeof ExportFormatSchema>;

@@ -213,3 +213,19 @@ async function atIndiaEarlyMorning<T>(run: () => Promise<T>): Promise<T> {
     vi.useRealTimers();
   }
 }
+
+describe("ARB sale activity log", () => {
+  it("logs a delete with the total that was voided", async () => {
+    const sale = await ArbSaleService.createArbSale(saleInput(5, 300), userId);
+    await ArbSaleService.deleteArbSale(sale.id, userId);
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "ARB_SALE", entityId: sale.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "DELETE"]);
+    expect(entries[1].reference).toBe(sale.trNo);
+    expect(entries[1].summary).toContain("Total ₹1,000.00");
+    expect(entries[1].summary).toContain("Paid ₹300.00");
+  });
+});

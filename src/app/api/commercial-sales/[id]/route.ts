@@ -20,14 +20,14 @@ export async function GET(_request: Request, { params }: Props) {
 
 export async function PUT(req: NextRequest, { params }: Props) {
   return withAuth(
-    async ({ id: userId }) => {
+    async (actor) => {
       const { id } = await params;
       const data = UpdateCommercialSaleSchema.parse(await req.json());
 
       const sale = await CommercialSaleService.updateCommercialSale(
         Number(id),
         data,
-        Number(userId),
+        actor,
       );
 
       return formatResponse({

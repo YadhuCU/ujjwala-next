@@ -55,6 +55,7 @@ export const ModelName = {
   UserRole: 'UserRole',
   Role: 'Role',
   Permission: 'Permission',
+  ActivityLog: 'ActivityLog',
   RbacAuditLog: 'RbacAuditLog',
   RolePermission: 'RolePermission',
   Location: 'Location',
@@ -147,6 +148,21 @@ export const PermissionScalarFieldEnum = {
 } as const
 
 export type PermissionScalarFieldEnum = (typeof PermissionScalarFieldEnum)[keyof typeof PermissionScalarFieldEnum]
+
+
+export const ActivityLogScalarFieldEnum = {
+  id: 'id',
+  action: 'action',
+  module: 'module',
+  entityId: 'entityId',
+  reference: 'reference',
+  summary: 'summary',
+  actorId: 'actorId',
+  actorName: 'actorName',
+  createdAt: 'createdAt'
+} as const
+
+export type ActivityLogScalarFieldEnum = (typeof ActivityLogScalarFieldEnum)[keyof typeof ActivityLogScalarFieldEnum]
 
 
 export const RbacAuditLogScalarFieldEnum = {
@@ -439,6 +455,7 @@ export const CommercialSaleScalarFieldEnum = {
   notes: 'notes',
   isDeleted: 'isDeleted',
   createdById: 'createdById',
+  fieldStaffId: 'fieldStaffId',
   updatedById: 'updatedById',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -466,6 +483,7 @@ export const CommercialSaleItemScalarFieldEnum = {
   saleType: 'saleType',
   quantity: 'quantity',
   salePrice: 'salePrice',
+  unitDiscount: 'unitDiscount',
   netTotal: 'netTotal',
   cylindersDispatched: 'cylindersDispatched',
   cylindersReturned: 'cylindersReturned',

@@ -6,6 +6,12 @@ import type {
 } from "./customer-txn.payload.schema";
 import { LedgerEntryType, Prisma, RefType } from "@/generated/client";
 import { businessDayRange } from "@/lib/business-day";
+import { writeActivity } from "@/module/activity/activity.service";
+import { rupees } from "@/module/activity/activity.summary";
+
+/** "Cheque" — how a payment came in, as the activity log says it. */
+const methodLabel = (method: string | null | undefined) =>
+  method ? method.charAt(0) + method.slice(1).toLowerCase() : "Cash";
 
 // =============================================================================
 // CONSTANTS
@@ -143,7 +149,7 @@ export async function recordPayment(
   userId: number,
 ) {
   return prisma.$transaction(async (tx) => {
-    await assertCustomerExists(tx, customerId);
+    const customer = await assertCustomerExists(tx, customerId);
 
     const balance = await tx.customerBalance.findUnique({
       where: { customerId },
@@ -173,6 +179,15 @@ export async function recordPayment(
       data: { pendingAmount: { decrement: input.amount } },
     });
 
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "CUSTOMER_PAYMENT",
+      entityId: ledgerEntry.id,
+      reference: customer.name,
+      summary: `${rupees(input.amount)} by ${methodLabel(input.paymentMethod)}`,
+    });
+
     return { ledgerEntry, pendingAmount: updated.pendingAmount };
   });
 }
@@ -188,7 +203,7 @@ export async function reversePayment(
   userId: number,
 ) {
   return prisma.$transaction(async (tx) => {
-    await assertCustomerExists(tx, customerId);
+    const customer = await assertCustomerExists(tx, customerId);
 
     const payment = await assertPaymentReversible(tx, customerId, paymentId);
 
@@ -212,6 +227,15 @@ export async function reversePayment(
     const updated = await tx.customerBalance.update({
       where: { customerId },
       data: { pendingAmount: { increment: reversalAmount } },
+    });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "CUSTOMER_PAYMENT",
+      entityId: paymentId,
+      reference: customer.name,
+      summary: `Reversed ${rupees(reversalAmount)} payment`,
     });
 
     return { ledgerEntry, pendingAmount: updated.pendingAmount };

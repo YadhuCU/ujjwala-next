@@ -19,11 +19,11 @@ export async function GET(_request: Request, { params }: Props) {
 }
 
 export async function PUT(req: NextRequest, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
     const data = UpdateVendorSchema.parse(await req.json());
 
-    const vendor = await VendorService.updateVendor(Number(id), data);
+    const vendor = await VendorService.updateVendor(Number(id), data, Number(actor.id));
 
     return formatResponse({
       data: serializeVendor(vendor),
@@ -33,10 +33,10 @@ export async function PUT(req: NextRequest, { params }: Props) {
 }
 
 export async function DELETE(_request: Request, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
 
-    await VendorService.deleteVendor(Number(id));
+    await VendorService.deleteVendor(Number(id), Number(actor.id));
 
     return formatResponse({
       data: null,

@@ -22,9 +22,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const data = CreateVendorSchema.parse(await request.json());
-    const vendor = await VendorService.createVendor(data);
+    const vendor = await VendorService.createVendor(data, Number(actor.id));
 
     return formatResponse({
       data: serializeVendor(vendor),
