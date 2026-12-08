@@ -19,11 +19,11 @@ export async function GET(_request: Request, { params }: Props) {
 }
 
 export async function PUT(req: NextRequest, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
     const data = UpdateProductSchema.parse(await req.json());
 
-    const product = await ProductService.updateProduct(Number(id), data);
+    const product = await ProductService.updateProduct(Number(id), data, Number(actor.id));
 
     return formatResponse({
       data: serializeProduct(product),
@@ -33,10 +33,10 @@ export async function PUT(req: NextRequest, { params }: Props) {
 }
 
 export async function DELETE(_request: Request, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
 
-    await ProductService.deleteProduct(Number(id));
+    await ProductService.deleteProduct(Number(id), Number(actor.id));
 
     return formatResponse({
       data: null,

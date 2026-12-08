@@ -271,6 +271,8 @@ export type UserWhereInput = {
   arbSalesCreated?: Prisma.ArbSaleListRelationFilter
   arbSalesUpdated?: Prisma.ArbSaleListRelationFilter
   commercialSalesCreated?: Prisma.CommercialSaleListRelationFilter
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleListRelationFilter
+  activityLogs?: Prisma.ActivityLogListRelationFilter
   commercialSalesUpdated?: Prisma.CommercialSaleListRelationFilter
   purchasesCreated?: Prisma.PurchaseListRelationFilter
   purchasesUpdated?: Prisma.PurchaseListRelationFilter
@@ -300,6 +302,8 @@ export type UserOrderByWithRelationInput = {
   arbSalesCreated?: Prisma.ArbSaleOrderByRelationAggregateInput
   arbSalesUpdated?: Prisma.ArbSaleOrderByRelationAggregateInput
   commercialSalesCreated?: Prisma.CommercialSaleOrderByRelationAggregateInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleOrderByRelationAggregateInput
+  activityLogs?: Prisma.ActivityLogOrderByRelationAggregateInput
   commercialSalesUpdated?: Prisma.CommercialSaleOrderByRelationAggregateInput
   purchasesCreated?: Prisma.PurchaseOrderByRelationAggregateInput
   purchasesUpdated?: Prisma.PurchaseOrderByRelationAggregateInput
@@ -332,6 +336,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   arbSalesCreated?: Prisma.ArbSaleListRelationFilter
   arbSalesUpdated?: Prisma.ArbSaleListRelationFilter
   commercialSalesCreated?: Prisma.CommercialSaleListRelationFilter
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleListRelationFilter
+  activityLogs?: Prisma.ActivityLogListRelationFilter
   commercialSalesUpdated?: Prisma.CommercialSaleListRelationFilter
   purchasesCreated?: Prisma.PurchaseListRelationFilter
   purchasesUpdated?: Prisma.PurchaseListRelationFilter
@@ -396,6 +402,8 @@ export type UserCreateInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -425,6 +433,8 @@ export type UserUncheckedCreateInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -453,6 +463,8 @@ export type UserUpdateInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -482,6 +494,8 @@ export type UserUncheckedUpdateInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -629,6 +643,22 @@ export type UserUpdateOneRequiredWithoutUserRolesNestedInput = {
   upsert?: Prisma.UserUpsertWithoutUserRolesInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutUserRolesInput, Prisma.UserUpdateWithoutUserRolesInput>, Prisma.UserUncheckedUpdateWithoutUserRolesInput>
+}
+
+export type UserCreateNestedOneWithoutActivityLogsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutActivityLogsInput, Prisma.UserUncheckedCreateWithoutActivityLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivityLogsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutActivityLogsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutActivityLogsInput, Prisma.UserUncheckedCreateWithoutActivityLogsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutActivityLogsInput
+  upsert?: Prisma.UserUpsertWithoutActivityLogsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutActivityLogsInput, Prisma.UserUpdateWithoutActivityLogsInput>, Prisma.UserUncheckedUpdateWithoutActivityLogsInput>
 }
 
 export type UserCreateNestedOneWithoutRbacAuditEntriesInput = {
@@ -797,6 +827,12 @@ export type UserCreateNestedOneWithoutCommercialSalesCreatedInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
+export type UserCreateNestedOneWithoutCommercialSalesAsFieldStaffInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommercialSalesAsFieldStaffInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
 export type UserCreateNestedOneWithoutCommercialSalesUpdatedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesUpdatedInput, Prisma.UserUncheckedCreateWithoutCommercialSalesUpdatedInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommercialSalesUpdatedInput
@@ -811,6 +847,16 @@ export type UserUpdateOneWithoutCommercialSalesCreatedNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommercialSalesCreatedInput, Prisma.UserUpdateWithoutCommercialSalesCreatedInput>, Prisma.UserUncheckedUpdateWithoutCommercialSalesCreatedInput>
+}
+
+export type UserUpdateOneWithoutCommercialSalesAsFieldStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutCommercialSalesAsFieldStaffInput
+  upsert?: Prisma.UserUpsertWithoutCommercialSalesAsFieldStaffInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUpdateWithoutCommercialSalesAsFieldStaffInput>, Prisma.UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput>
 }
 
 export type UserUpdateOneWithoutCommercialSalesUpdatedNestedInput = {
@@ -872,6 +918,8 @@ export type UserCreateWithoutUserRolesInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -900,6 +948,8 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -943,6 +993,8 @@ export type UserUpdateWithoutUserRolesInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -971,6 +1023,142 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserCreateWithoutActivityLogsInput = {
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutActivityLogsInput = {
+  id?: number
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutActivityLogsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutActivityLogsInput, Prisma.UserUncheckedCreateWithoutActivityLogsInput>
+}
+
+export type UserUpsertWithoutActivityLogsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutActivityLogsInput, Prisma.UserUncheckedUpdateWithoutActivityLogsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutActivityLogsInput, Prisma.UserUncheckedCreateWithoutActivityLogsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutActivityLogsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutActivityLogsInput, Prisma.UserUncheckedUpdateWithoutActivityLogsInput>
+}
+
+export type UserUpdateWithoutActivityLogsInput = {
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutActivityLogsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -999,6 +1187,8 @@ export type UserCreateWithoutRbacAuditEntriesInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1027,6 +1217,8 @@ export type UserUncheckedCreateWithoutRbacAuditEntriesInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1070,6 +1262,8 @@ export type UserUpdateWithoutRbacAuditEntriesInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1098,6 +1292,8 @@ export type UserUncheckedUpdateWithoutRbacAuditEntriesInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -1125,6 +1321,8 @@ export type UserCreateWithoutPurchasesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
   expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
@@ -1153,6 +1351,8 @@ export type UserUncheckedCreateWithoutPurchasesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
   expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1185,6 +1385,8 @@ export type UserCreateWithoutPurchasesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
@@ -1213,6 +1415,8 @@ export type UserUncheckedCreateWithoutPurchasesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
@@ -1256,6 +1460,8 @@ export type UserUpdateWithoutPurchasesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
   expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
@@ -1284,6 +1490,8 @@ export type UserUncheckedUpdateWithoutPurchasesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
   expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1322,6 +1530,8 @@ export type UserUpdateWithoutPurchasesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
@@ -1350,6 +1560,8 @@ export type UserUncheckedUpdateWithoutPurchasesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -1377,6 +1589,8 @@ export type UserCreateWithoutPriceCorrectionsInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1405,6 +1619,8 @@ export type UserUncheckedCreateWithoutPriceCorrectionsInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1448,6 +1664,8 @@ export type UserUpdateWithoutPriceCorrectionsInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1476,6 +1694,8 @@ export type UserUncheckedUpdateWithoutPriceCorrectionsInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -1503,6 +1723,8 @@ export type UserCreateWithoutAdjustmentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1531,6 +1753,8 @@ export type UserUncheckedCreateWithoutAdjustmentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1574,6 +1798,8 @@ export type UserUpdateWithoutAdjustmentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1602,6 +1828,8 @@ export type UserUncheckedUpdateWithoutAdjustmentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -1628,6 +1856,8 @@ export type UserCreateWithoutDomSalesAsFieldStaffInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1656,6 +1886,8 @@ export type UserUncheckedCreateWithoutDomSalesAsFieldStaffInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1688,6 +1920,8 @@ export type UserCreateWithoutDomSalesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1716,6 +1950,8 @@ export type UserUncheckedCreateWithoutDomSalesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1748,6 +1984,8 @@ export type UserCreateWithoutDomSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -1776,6 +2014,8 @@ export type UserUncheckedCreateWithoutDomSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -1819,6 +2059,8 @@ export type UserUpdateWithoutDomSalesAsFieldStaffInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1847,6 +2089,8 @@ export type UserUncheckedUpdateWithoutDomSalesAsFieldStaffInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -1885,6 +2129,8 @@ export type UserUpdateWithoutDomSalesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1913,6 +2159,8 @@ export type UserUncheckedUpdateWithoutDomSalesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -1951,6 +2199,8 @@ export type UserUpdateWithoutDomSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -1979,6 +2229,8 @@ export type UserUncheckedUpdateWithoutDomSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2006,6 +2258,8 @@ export type UserCreateWithoutArbSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -2034,6 +2288,8 @@ export type UserUncheckedCreateWithoutArbSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2066,6 +2322,8 @@ export type UserCreateWithoutArbSalesUpdatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -2094,6 +2352,8 @@ export type UserUncheckedCreateWithoutArbSalesUpdatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2137,6 +2397,8 @@ export type UserUpdateWithoutArbSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -2165,6 +2427,8 @@ export type UserUncheckedUpdateWithoutArbSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2203,6 +2467,8 @@ export type UserUpdateWithoutArbSalesUpdatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -2231,6 +2497,8 @@ export type UserUncheckedUpdateWithoutArbSalesUpdatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2258,6 +2526,8 @@ export type UserCreateWithoutCommercialSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -2286,6 +2556,8 @@ export type UserUncheckedCreateWithoutCommercialSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2299,6 +2571,70 @@ export type UserUncheckedCreateWithoutCommercialSalesCreatedInput = {
 export type UserCreateOrConnectWithoutCommercialSalesCreatedInput = {
   where: Prisma.UserWhereUniqueInput
   create: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesCreatedInput, Prisma.UserUncheckedCreateWithoutCommercialSalesCreatedInput>
+}
+
+export type UserCreateWithoutCommercialSalesAsFieldStaffInput = {
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput = {
+  id?: number
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutCommercialSalesAsFieldStaffInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput>
 }
 
 export type UserCreateWithoutCommercialSalesUpdatedInput = {
@@ -2319,6 +2655,8 @@ export type UserCreateWithoutCommercialSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
   expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
@@ -2347,6 +2685,8 @@ export type UserUncheckedCreateWithoutCommercialSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
   expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
@@ -2389,6 +2729,8 @@ export type UserUpdateWithoutCommercialSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -2417,6 +2759,78 @@ export type UserUncheckedUpdateWithoutCommercialSalesCreatedInput = {
   domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+}
+
+export type UserUpsertWithoutCommercialSalesAsFieldStaffInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutCommercialSalesAsFieldStaffInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutCommercialSalesAsFieldStaffInput, Prisma.UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput>
+}
+
+export type UserUpdateWithoutCommercialSalesAsFieldStaffInput = {
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2456,6 +2870,8 @@ export type UserUpdateWithoutCommercialSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
   expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
@@ -2484,6 +2900,8 @@ export type UserUncheckedUpdateWithoutCommercialSalesUpdatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
   expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2511,6 +2929,8 @@ export type UserCreateWithoutExpensesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -2539,6 +2959,8 @@ export type UserUncheckedCreateWithoutExpensesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2582,6 +3004,8 @@ export type UserUpdateWithoutExpensesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -2610,6 +3034,8 @@ export type UserUncheckedUpdateWithoutExpensesCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2637,6 +3063,8 @@ export type UserCreateWithoutPaymentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
@@ -2665,6 +3093,8 @@ export type UserUncheckedCreateWithoutPaymentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
   purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
   purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
@@ -2708,6 +3138,8 @@ export type UserUpdateWithoutPaymentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
@@ -2736,6 +3168,8 @@ export type UserUncheckedUpdateWithoutPaymentsCreatedInput = {
   arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
   arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
   commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
   purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
   purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
@@ -2758,6 +3192,8 @@ export type UserCountOutputType = {
   arbSalesCreated: number
   arbSalesUpdated: number
   commercialSalesCreated: number
+  commercialSalesAsFieldStaff: number
+  activityLogs: number
   commercialSalesUpdated: number
   purchasesCreated: number
   purchasesUpdated: number
@@ -2776,6 +3212,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   arbSalesCreated?: boolean | UserCountOutputTypeCountArbSalesCreatedArgs
   arbSalesUpdated?: boolean | UserCountOutputTypeCountArbSalesUpdatedArgs
   commercialSalesCreated?: boolean | UserCountOutputTypeCountCommercialSalesCreatedArgs
+  commercialSalesAsFieldStaff?: boolean | UserCountOutputTypeCountCommercialSalesAsFieldStaffArgs
+  activityLogs?: boolean | UserCountOutputTypeCountActivityLogsArgs
   commercialSalesUpdated?: boolean | UserCountOutputTypeCountCommercialSalesUpdatedArgs
   purchasesCreated?: boolean | UserCountOutputTypeCountPurchasesCreatedArgs
   purchasesUpdated?: boolean | UserCountOutputTypeCountPurchasesUpdatedArgs
@@ -2843,6 +3281,20 @@ export type UserCountOutputTypeCountArbSalesUpdatedArgs<ExtArgs extends runtime.
  */
 export type UserCountOutputTypeCountCommercialSalesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.CommercialSaleWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountCommercialSalesAsFieldStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CommercialSaleWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountActivityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ActivityLogWhereInput
 }
 
 /**
@@ -2921,6 +3373,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   arbSalesCreated?: boolean | Prisma.User$arbSalesCreatedArgs<ExtArgs>
   arbSalesUpdated?: boolean | Prisma.User$arbSalesUpdatedArgs<ExtArgs>
   commercialSalesCreated?: boolean | Prisma.User$commercialSalesCreatedArgs<ExtArgs>
+  commercialSalesAsFieldStaff?: boolean | Prisma.User$commercialSalesAsFieldStaffArgs<ExtArgs>
+  activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   commercialSalesUpdated?: boolean | Prisma.User$commercialSalesUpdatedArgs<ExtArgs>
   purchasesCreated?: boolean | Prisma.User$purchasesCreatedArgs<ExtArgs>
   purchasesUpdated?: boolean | Prisma.User$purchasesUpdatedArgs<ExtArgs>
@@ -2983,6 +3437,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   arbSalesCreated?: boolean | Prisma.User$arbSalesCreatedArgs<ExtArgs>
   arbSalesUpdated?: boolean | Prisma.User$arbSalesUpdatedArgs<ExtArgs>
   commercialSalesCreated?: boolean | Prisma.User$commercialSalesCreatedArgs<ExtArgs>
+  commercialSalesAsFieldStaff?: boolean | Prisma.User$commercialSalesAsFieldStaffArgs<ExtArgs>
+  activityLogs?: boolean | Prisma.User$activityLogsArgs<ExtArgs>
   commercialSalesUpdated?: boolean | Prisma.User$commercialSalesUpdatedArgs<ExtArgs>
   purchasesCreated?: boolean | Prisma.User$purchasesCreatedArgs<ExtArgs>
   purchasesUpdated?: boolean | Prisma.User$purchasesUpdatedArgs<ExtArgs>
@@ -3006,6 +3462,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     arbSalesCreated: Prisma.$ArbSalePayload<ExtArgs>[]
     arbSalesUpdated: Prisma.$ArbSalePayload<ExtArgs>[]
     commercialSalesCreated: Prisma.$CommercialSalePayload<ExtArgs>[]
+    commercialSalesAsFieldStaff: Prisma.$CommercialSalePayload<ExtArgs>[]
+    activityLogs: Prisma.$ActivityLogPayload<ExtArgs>[]
     commercialSalesUpdated: Prisma.$CommercialSalePayload<ExtArgs>[]
     purchasesCreated: Prisma.$PurchasePayload<ExtArgs>[]
     purchasesUpdated: Prisma.$PurchasePayload<ExtArgs>[]
@@ -3428,6 +3886,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   arbSalesCreated<T extends Prisma.User$arbSalesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$arbSalesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArbSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   arbSalesUpdated<T extends Prisma.User$arbSalesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$arbSalesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ArbSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commercialSalesCreated<T extends Prisma.User$commercialSalesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commercialSalesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommercialSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  commercialSalesAsFieldStaff<T extends Prisma.User$commercialSalesAsFieldStaffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commercialSalesAsFieldStaffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommercialSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  activityLogs<T extends Prisma.User$activityLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$activityLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ActivityLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   commercialSalesUpdated<T extends Prisma.User$commercialSalesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commercialSalesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommercialSalePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchasesCreated<T extends Prisma.User$purchasesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$purchasesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   purchasesUpdated<T extends Prisma.User$purchasesUpdatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$purchasesUpdatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchasePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -4034,6 +4494,54 @@ export type User$commercialSalesCreatedArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.CommercialSaleScalarFieldEnum | Prisma.CommercialSaleScalarFieldEnum[]
+}
+
+/**
+ * User.commercialSalesAsFieldStaff
+ */
+export type User$commercialSalesAsFieldStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CommercialSale
+   */
+  select?: Prisma.CommercialSaleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CommercialSale
+   */
+  omit?: Prisma.CommercialSaleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CommercialSaleInclude<ExtArgs> | null
+  where?: Prisma.CommercialSaleWhereInput
+  orderBy?: Prisma.CommercialSaleOrderByWithRelationInput | Prisma.CommercialSaleOrderByWithRelationInput[]
+  cursor?: Prisma.CommercialSaleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CommercialSaleScalarFieldEnum | Prisma.CommercialSaleScalarFieldEnum[]
+}
+
+/**
+ * User.activityLogs
+ */
+export type User$activityLogsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ActivityLog
+   */
+  select?: Prisma.ActivityLogSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ActivityLog
+   */
+  omit?: Prisma.ActivityLogOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ActivityLogInclude<ExtArgs> | null
+  where?: Prisma.ActivityLogWhereInput
+  orderBy?: Prisma.ActivityLogOrderByWithRelationInput | Prisma.ActivityLogOrderByWithRelationInput[]
+  cursor?: Prisma.ActivityLogWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ActivityLogScalarFieldEnum | Prisma.ActivityLogScalarFieldEnum[]
 }
 
 /**

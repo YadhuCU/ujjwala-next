@@ -150,11 +150,11 @@ export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
-export type EnumRbacAuditActionFilter<$PrismaModel = never> = {
-  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
-  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel> | $Enums.RbacAuditAction
+export type EnumActivityActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityAction | Prisma.EnumActivityActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActivityActionFilter<$PrismaModel> | $Enums.ActivityAction
 }
 
 export type IntNullableFilter<$PrismaModel = never> = {
@@ -168,14 +168,14 @@ export type IntNullableFilter<$PrismaModel = never> = {
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
 }
 
-export type EnumRbacAuditActionWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
-  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel> | $Enums.RbacAuditAction
+export type EnumActivityActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityAction | Prisma.EnumActivityActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActivityActionWithAggregatesFilter<$PrismaModel> | $Enums.ActivityAction
   _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumActivityActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumActivityActionFilter<$PrismaModel>
 }
 
 export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -192,6 +192,23 @@ export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
   _sum?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _max?: Prisma.NestedIntNullableFilter<$PrismaModel>
+}
+
+export type EnumRbacAuditActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
+  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel> | $Enums.RbacAuditAction
+}
+
+export type EnumRbacAuditActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
+  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel> | $Enums.RbacAuditAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
 }
 
 export type DecimalNullableFilter<$PrismaModel = never> = {
@@ -558,21 +575,21 @@ export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDateTimeFilter<$PrismaModel>
 }
 
-export type NestedEnumRbacAuditActionFilter<$PrismaModel = never> = {
-  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
-  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel> | $Enums.RbacAuditAction
+export type NestedEnumActivityActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityAction | Prisma.EnumActivityActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActivityActionFilter<$PrismaModel> | $Enums.ActivityAction
 }
 
-export type NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel = never> = {
-  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
-  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
-  not?: Prisma.NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel> | $Enums.RbacAuditAction
+export type NestedEnumActivityActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ActivityAction | Prisma.EnumActivityActionFieldRefInput<$PrismaModel>
+  in?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ActivityAction[] | Prisma.ListEnumActivityActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumActivityActionWithAggregatesFilter<$PrismaModel> | $Enums.ActivityAction
   _count?: Prisma.NestedIntFilter<$PrismaModel>
-  _min?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
-  _max?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumActivityActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumActivityActionFilter<$PrismaModel>
 }
 
 export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -600,6 +617,23 @@ export type NestedFloatNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   gte?: number | Prisma.FloatFieldRefInput<$PrismaModel>
   not?: Prisma.NestedFloatNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumRbacAuditActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
+  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel> | $Enums.RbacAuditAction
+}
+
+export type NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RbacAuditAction | Prisma.EnumRbacAuditActionFieldRefInput<$PrismaModel>
+  in?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RbacAuditAction[] | Prisma.ListEnumRbacAuditActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRbacAuditActionWithAggregatesFilter<$PrismaModel> | $Enums.RbacAuditAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRbacAuditActionFilter<$PrismaModel>
 }
 
 export type NestedDecimalNullableFilter<$PrismaModel = never> = {

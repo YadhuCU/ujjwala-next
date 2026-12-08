@@ -437,7 +437,6 @@ describe("customer wise report", () => {
         invoiceDate: LONG_AGO(),
         paymentType: PaymentType.CASH,
         paidAmount: 0,
-        unitDiscount: undefined,
         notes: undefined,
         items: [{ stockId: stock19.id, saleType: CommercialSaleType.RENT, quantity: 5, salePrice: 1000 }],
         returns: [],
@@ -461,7 +460,6 @@ describe("customer wise report", () => {
         invoiceDate: daysAgo(2),
         paymentType: PaymentType.CHEQUE,
         paidAmount: 2000,
-        unitDiscount: undefined,
         notes: undefined,
         items: [
           { stockId: stock19.id, saleType: CommercialSaleType.RENT, quantity: 4, salePrice: 1000 },
@@ -656,11 +654,10 @@ describe("profit report", () => {
         invoiceDate: today,
         paymentType: PaymentType.CASH,
         paidAmount: 0,
-        unitDiscount: 50,
         notes: undefined,
         items: [
-          { stockId: stock19.id, saleType: CommercialSaleType.SALE, quantity: 2, salePrice: 1000 },
-          { stockId: stock47.id, saleType: CommercialSaleType.RENT, quantity: 1, salePrice: 1000 },
+          { stockId: stock19.id, saleType: CommercialSaleType.SALE, quantity: 2, salePrice: 1000, unitDiscount: 50 },
+          { stockId: stock47.id, saleType: CommercialSaleType.RENT, quantity: 1, salePrice: 1000, unitDiscount: 50 },
         ],
         returns: [],
       },
@@ -763,5 +760,147 @@ describe("profit report", () => {
     const report = await ReportService.getProfitReport({ ...profitRange, view: "category" });
     expect(report.summary.invoiceCount).toBe(0);
     expect(report.summary.sales).toBe(0);
+  });
+});
+
+describe("field staff report", () => {
+  const allScope = (userId: number) => ({
+    userId,
+    permissions: [PERMISSIONS.REPORT_FIELD_STAFF_ALL],
+  });
+  const ownScope = (userId: number) => ({
+    userId,
+    permissions: [PERMISSIONS.REPORT_FIELD_STAFF_OWN],
+  });
+  const dayRange = { from: daysAgo(1), to: today };
+
+  /** A commercial cylinder in the godown with stock to sell from. */
+  async function commercialStock() {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    await seedGodown(product.id, { filledQty: 50 });
+    const stock = await makeStock(product.id, 50);
+    return { product, stock };
+  }
+
+  // The office enters the invoices on the field staff member's behalf
+  const office = (userId: number) => ({
+    userId,
+    permissions: [
+      PERMISSIONS.COMMERCIAL_SALE_CREATE,
+      PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS,
+    ],
+  });
+
+  it("rolls up a field staff member's day: cylinders, empties and money", async () => {
+    const officeId = (await makeUser("Office")).id;
+    const ravi = await makeFieldStaff("Ravi");
+    const { product, stock } = await commercialStock();
+
+    // Rents 3 out, paid ₹1,000 in cash
+    await CommercialSaleService.createCommercialSale(
+      {
+        customerId,
+        fieldStaffId: ravi.id,
+        invoiceDate: today,
+        paymentType: PaymentType.CASH,
+        paidAmount: 1000,
+        notes: undefined,
+        items: [
+          { stockId: stock.id, saleType: CommercialSaleType.RENT, quantity: 3, salePrice: 1800 },
+        ],
+        returns: [],
+      },
+      office(officeId),
+    );
+    // Comes back for 2 empties, and a ₹500 cheque
+    await CommercialSaleService.createCommercialSale(
+      {
+        customerId,
+        fieldStaffId: ravi.id,
+        invoiceDate: today,
+        paymentType: PaymentType.CHEQUE,
+        paidAmount: 500,
+        notes: undefined,
+        items: [],
+        returns: [{ productId: product.id, quantity: 2 }],
+      },
+      office(officeId),
+    );
+    // A domestic round, ₹700 cash
+    await domSale(officeId, 700, ravi.id);
+    // And an old due collected on the customer's account
+    await CustomerTxnService.recordPayment(
+      customerId,
+      { amount: 300, paymentMethod: PaymentType.CHEQUE, notes: undefined },
+      ravi.id,
+    );
+
+    const report = await ReportService.getFieldStaffReport(dayRange, allScope(ownerId));
+
+    expect(report.data).toHaveLength(1);
+    const [day] = report.data;
+    expect(day.staffName).toBe("Ravi");
+    expect(day.invoices).toBe(3);
+    expect(day.cash).toBe(1700);
+    expect(day.cheque).toBe(800);
+    expect(day.total).toBe(2500);
+
+    const commercial = day.lines.find((l) => l.category === "COMMERCIAL")!;
+    expect(commercial).toMatchObject({ productId: product.id, rent: 3, emptiesIn: 2 });
+    const domestic = day.lines.find((l) => l.category === "DOMESTIC")!;
+    expect(domestic).toMatchObject({ sale: 1, rent: 0 });
+
+    expect(report.summary).toMatchObject({ cylindersOut: 4, emptiesIn: 2, total: 2500 });
+  });
+
+  it("shows field staff only their own day, whatever staffId they send", async () => {
+    const ravi = await makeFieldStaff("Ravi");
+    const anu = await makeFieldStaff("Anu");
+    await domSale(ravi.id, 500);
+    await domSale(anu.id, 900);
+
+    const own = await ReportService.getFieldStaffReport(
+      { ...dayRange, staffId: anu.id },
+      ownScope(ravi.id),
+    );
+    expect(own.data.map((d) => d.staffName)).toEqual(["Ravi"]);
+    expect(own.summary.total).toBe(500);
+
+    const everyone = await ReportService.getFieldStaffReport(dayRange, allScope(ownerId));
+    expect(everyone.data.map((d) => d.staffName).sort()).toEqual(["Anu", "Ravi"]);
+
+    const narrowed = await ReportService.getFieldStaffReport(
+      { ...dayRange, staffId: anu.id },
+      allScope(ownerId),
+    );
+    expect(narrowed.data.map((d) => d.staffName)).toEqual(["Anu"]);
+  });
+
+  it("refuses a user with neither half of the scope pair", async () => {
+    await expect(
+      ReportService.getFieldStaffReport(dayRange, {
+        userId: ownerId,
+        permissions: [PERMISSIONS.REPORT_READ_ALL],
+      }),
+    ).rejects.toThrow();
+  });
+
+  it("leaves out deleted invoices and reversed payments", async () => {
+    const ravi = await makeFieldStaff("Ravi");
+    const sale = await domSale(ravi.id, 600);
+    await DomSaleService.deleteDomSale(sale.id, {
+      userId: ravi.id,
+      permissions: [PERMISSIONS.DOMESTIC_SALE_DELETE, PERMISSIONS.DOMESTIC_SALE_READ_OWN],
+    });
+
+    const payment = await CustomerTxnService.recordPayment(
+      customerId,
+      { amount: 250, paymentMethod: PaymentType.CASH, notes: undefined },
+      ravi.id,
+    );
+    await CustomerTxnService.reversePayment(customerId, payment.ledgerEntry.id, ravi.id);
+
+    const report = await ReportService.getFieldStaffReport(dayRange, allScope(ownerId));
+    expect(report.data).toEqual([]);
   });
 });

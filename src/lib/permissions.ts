@@ -67,6 +67,9 @@ export const PERMISSIONS = {
   COMMERCIAL_SALE_READ: "commercial_sale.read",
   COMMERCIAL_SALE_UPDATE: "commercial_sale.update",
   COMMERCIAL_SALE_DELETE: "commercial_sale.delete",
+  // The office picks which field staff an invoice belongs to; without this a
+  // user is always recorded as the field staff on what they enter.
+  COMMERCIAL_SALE_RECORD_FOR_OTHERS: "commercial_sale.record_for_others",
 
   DOMESTIC_SALE_CREATE: "domestic_sale.create",
   DOMESTIC_SALE_READ: "domestic_sale.read",
@@ -87,6 +90,11 @@ export const PERMISSIONS = {
   REPORT_CUSTOMER_WISE: "report.customer_wise",
   REPORT_PROFIT: "report.profit",
   REPORT_EXPORT: "report.export",
+  // Field staff daily report: a scope pair of its own, so the office can see
+  // every field staff's day without gaining agency-wide sight of the others.
+  REPORT_FIELD_STAFF_ALL: "report.field_staff.all",
+  REPORT_FIELD_STAFF_OWN: "report.field_staff.own",
+  ACTIVITY_LOG_READ: "activity_log.read",
 
   DASHBOARD_READ: "dashboard.read",
   DASHBOARD_READ_ALL: "dashboard.read.all",
@@ -137,6 +145,11 @@ export const SCOPES = {
   DOMESTIC_SALE: {
     all: PERMISSIONS.DOMESTIC_SALE_READ_ALL,
     own: PERMISSIONS.DOMESTIC_SALE_READ_OWN,
+  },
+  // Keyed on the field staff, like domestic: whose day it was
+  FIELD_STAFF_REPORT: {
+    all: PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+    own: PERMISSIONS.REPORT_FIELD_STAFF_OWN,
   },
 } as const;
 
@@ -232,6 +245,13 @@ export const PERMISSION_REGISTRY: PermissionMeta[] = [
     update: PERMISSIONS.COMMERCIAL_SALE_UPDATE,
     delete: PERMISSIONS.COMMERCIAL_SALE_DELETE,
   }),
+  {
+    code: PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS,
+    module: "Commercial sales",
+    label: "Record invoices for any field staff",
+    description:
+      "For the office: picks which field staff made each invoice. Without it, a user is recorded as the field staff on every invoice they add.",
+  },
 
   ...crud("Domestic sales", "domestic sales", {
     create: PERMISSIONS.DOMESTIC_SALE_CREATE,
@@ -332,6 +352,27 @@ export const PERMISSION_REGISTRY: PermissionMeta[] = [
     label: "Profit report",
     description:
       "Sales, cost and gross profit by category and by item, agency-wide. Shows what stock cost.",
+  },
+  {
+    code: PERMISSIONS.REPORT_FIELD_STAFF_OWN,
+    module: "Reports",
+    label: "Field staff report: own day only",
+    description:
+      "For field staff: cylinders out, empties back and money collected on their own rounds.",
+  },
+  {
+    code: PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+    module: "Reports",
+    label: "Field staff report: every field staff",
+    description: "For the office and owner: every field staff's day, day by day.",
+  },
+
+  {
+    code: PERMISSIONS.ACTIVITY_LOG_READ,
+    module: "Activity log",
+    label: "View the activity log",
+    description:
+      "Who added, changed or deleted what, and every sign-in. Agency-wide.",
   },
 
   {

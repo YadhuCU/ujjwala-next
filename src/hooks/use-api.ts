@@ -18,8 +18,36 @@ import {
   commercialSalesOptions,
 } from "@/lib/query-options";
 import { ProductType } from "@/generated/enums";
+import type { SaleRateModule } from "@/module/sale-rate/sale-rate.payload.schema";
 
 // ─── Custom Query Hooks (reused in ≥2 components) ───────────────────────────
+
+/**
+ * productId → the rate a sale line starts with when the product has no sale
+ * price: the last rate this customer was charged, else anyone's last. Not
+ * suspense — the form works without it, it only saves typing.
+ */
+export function useSuggestedRates(module: SaleRateModule, customerId?: number) {
+  const { data } = useQuery({
+    queryKey: queryKeys.saleRates.list(module, customerId),
+    queryFn: () => api.getSaleRates(module, customerId),
+    select: (res) => res.data,
+    staleTime: 60_000,
+  });
+  return data ?? {};
+}
+
+/** A product's sale price if set, else the suggested rate, else nothing. */
+export function defaultRate(
+  // A Decimal on the type, a string over the wire
+  productSalePrice: { toString(): string } | number | string | null | undefined,
+  productId: number | null | undefined,
+  rates: Record<number, number>,
+): number | undefined {
+  const own = Number(productSalePrice);
+  if (productSalePrice != null && own > 0) return own;
+  return productId != null ? rates[productId] : undefined;
+}
 
 export function useStocks(type?: ProductType, includeEmpty = false) {
   return useSuspenseQuery(stocksOptions(type, includeEmpty));
@@ -74,7 +102,12 @@ interface MutationOptions {
  * it lists. Invalidation is cheap — a query only refetches if it is on screen
  * or next time it is looked at.
  */
-const ALWAYS_INVALIDATE = [queryKeys.dashboard.all, queryKeys.godown.all] as const;
+// The suggested sale rates follow the last sale, so any write may move them
+const ALWAYS_INVALIDATE = [
+  queryKeys.dashboard.all,
+  queryKeys.godown.all,
+  queryKeys.saleRates.all,
+] as const;
 
 function invalidateAfterWrite(
   queryClient: ReturnType<typeof useQueryClient>,

@@ -112,3 +112,20 @@ describe("createStockAdjustment", () => {
     expect(empty[0]).toBe(empty[1]);
   });
 });
+
+describe("stock adjustment activity log", () => {
+  it("records the product, the reason and the movement", async () => {
+    await seedGodown(productId, { filledQty: 10, emptyQty: 5 });
+    const adjustment = await StockAdjustmentService.createStockAdjustment(
+      { productId, filledDelta: -2, emptyDelta: 2, reason: "Physical count" },
+      userId,
+    );
+
+    const log = await prisma.activityLog.findFirstOrThrow({
+      where: { module: "STOCK_ADJUSTMENT", entityId: adjustment.id },
+    });
+    expect(log).toMatchObject({ action: "CREATE", actorId: userId });
+    expect(log.reference).toContain("Physical count");
+    expect(log.summary).toBe("Filled -2; Empty +2");
+  });
+});

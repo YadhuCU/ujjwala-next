@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/client";
 import { NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 import { SCOPES } from "@/lib/permissions";
 import {
   assertCanAccessRecord,
@@ -65,9 +71,25 @@ export async function createExpense(
   input: CreateExpenseInput,
   userId: number,
 ) {
-  return prisma.expense.create({
-    data: { ...input, createdById: userId },
-    include: expenseInclude,
+  return prisma.$transaction(async (tx) => {
+    const expense = await tx.expense.create({
+      data: { ...input, createdById: userId },
+      include: expenseInclude,
+    });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "EXPENSE",
+      entityId: expense.id,
+      reference: expense.expense ?? `Expense #${expense.id}`,
+      summary: describeFields([
+        ["Amount", rupees(expense.amount)],
+        ["Date", expense.date?.toISOString().slice(0, 10)],
+      ]),
+    });
+
+    return expense;
   });
 }
 
@@ -127,13 +149,28 @@ export async function updateExpense(
   actor: ExpenseActor,
 ) {
   return prisma.$transaction(async (tx) => {
-    await assertExpenseExists(tx, id, actor);
+    const before = await assertExpenseExists(tx, id, actor);
 
-    return tx.expense.update({
+    const expense = await tx.expense.update({
       where: { id },
       data: input,
       include: expenseInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "UPDATE",
+      module: "EXPENSE",
+      entityId: id,
+      reference: expense.expense ?? `Expense #${id}`,
+      summary: describeChanges([
+        ["Expense", before.expense, expense.expense],
+        ["Date", before.date, expense.date],
+        ["Amount", before.amount, expense.amount, (v) => rupees(v as number)],
+      ]),
+    });
+
+    return expense;
   });
 }
 
@@ -143,7 +180,16 @@ export async function updateExpense(
 
 export async function deleteExpense(id: number, actor: ExpenseActor) {
   return prisma.$transaction(async (tx) => {
-    await assertExpenseExists(tx, id, actor);
+    const expense = await assertExpenseExists(tx, id, actor);
+
+    await writeActivity(tx, {
+      actorId: actor.userId,
+      action: "DELETE",
+      module: "EXPENSE",
+      entityId: id,
+      reference: expense.expense ?? `Expense #${id}`,
+      summary: describeFields([["Amount", rupees(expense.amount)]]),
+    });
 
     return tx.expense.update({
       where: { id },

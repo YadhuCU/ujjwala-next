@@ -19,11 +19,15 @@ export async function GET(_request: Request, { params }: Props) {
 }
 
 export async function PUT(req: NextRequest, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
     const data = UpdateLocationSchema.parse(await req.json());
 
-    const location = await LocationService.updateLocation(Number(id), data);
+    const location = await LocationService.updateLocation(
+      Number(id),
+      data,
+      Number(actor.id),
+    );
 
     return formatResponse({
       data: serializeLocation(location),
@@ -33,10 +37,10 @@ export async function PUT(req: NextRequest, { params }: Props) {
 }
 
 export async function DELETE(_request: Request, { params }: Props) {
-  return withAuth(async () => {
+  return withAuth(async (actor) => {
     const { id } = await params;
 
-    await LocationService.deleteLocation(Number(id));
+    await LocationService.deleteLocation(Number(id), Number(actor.id));
 
     return formatResponse({
       data: null,

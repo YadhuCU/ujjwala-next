@@ -47,6 +47,22 @@ due settled, since 2026-11-27) shows in "Paid Toward Earlier Due" instead.
 own scope and the staff filter key on whose round it was rather than who
 entered it. The customer filter does not apply to domestic (the UI hides it).
 
+**Field staff** (`getFieldStaffReport`, rollup in `report.field-staff.ts`,
+since 2026-12-08). One row per field staff per India day, with a line per
+product: Rent / Sale / Refill counts (commercial and domestic kept apart),
+Empties In (collected on a commercial invoice, the empty a refill swap brings
+back, a domestic rent line's empties), then the day's Invoices, Cash, Cheque
+and Total Collected. Commercial is dated by `invoiceDate` and keyed on
+`fieldStaffId`; domestic by `createdAt` on `fieldStaffId`; ARB invoices and
+payments taken on a customer's account (`PAYMENT`, `refType MANUAL`, not
+reversed) on their author. A payment with no method counts as cash. Scope pair
+`SCOPES.FIELD_STAFF_REPORT` — own scope pins the staff to the actor whatever
+`staffId` is sent. Every row is returned (no paging). Export through
+`toFieldStaffLines` / `fieldStaffExportColumns`: one line per product, the
+day's money on its first line only. Routes `GET /api/reports/field-staff`,
+`/export` (`report.export`; the service enforces the scope), `/staff` (the
+filter, `report.field_staff.all`).
+
 **Product wise** (`getProductWiseReport`). Per product: Opening Stock, Purchase
 Qty, Sales Qty, Adjustments, Closing Stock, Total Amount — and **Opening +
 Purchase − Sales + Adjustments = Closing** on every row (asserted in tests).
@@ -61,8 +77,9 @@ Purchase − Sales + Adjustments = Closing** on every row (asserted in tests).
   A manual batch (`purchaseId` null) counts as an adjustment at the quantity it
   started with (left + sold from it). Edits to a manual batch's quantity have no
   dated record, so they land in its creation.
-- Sales Qty for cylinders is ledger-net; Total Amount is the current sale lines
-  of undeleted sales. They agree unless a sale is edited or deleted *after* the
+- Sales Qty for cylinders is ledger-net; Total Sale Amount is the current sale
+  lines (`netTotal`) of undeleted sales — after the line's unit discount for
+  commercial lines from 2026-11-28, before any discount on older lines. They agree unless a sale is edited or deleted *after* the
   range it was made in.
 
 **Customer wise** (`getCustomerWiseReport`, pure fold in `report.rollup.ts`).

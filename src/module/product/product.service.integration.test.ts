@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ProductType } from "@/generated/client";
 import { prisma } from "@/lib/prisma";
-import { makeStock, seedGodown } from "@/test/factories";
+import { makeStock, makeUser, seedGodown } from "@/test/factories";
 import * as ProductService from "./product.service";
 
 function productInput(name = "14.2 kg Domestic") {
@@ -149,5 +149,25 @@ describe("getProducts", () => {
 
     const arb = await ProductService.getProducts({ type: ProductType.ARB });
     expect(arb.map((p) => p.name)).toEqual(["Bulk one"]);
+  });
+});
+
+describe("product activity log", () => {
+  it("records a price change as before → after", async () => {
+    const userId = (await makeUser()).id;
+    const product = await ProductService.createProduct(productInput(), userId);
+    await ProductService.updateProduct(
+      product.id,
+      { ...productInput(), salePrice: 1150 },
+      userId,
+    );
+
+    const logs = await prisma.activityLog.findMany({
+      where: { module: "PRODUCT" },
+      orderBy: { id: "asc" },
+    });
+    expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(logs[1].reference).toBe("14.2 kg Domestic");
+    expect(logs[1].summary).toContain("Sale price ₹1,100.00 → ₹1,150.00");
   });
 });

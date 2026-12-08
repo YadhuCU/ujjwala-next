@@ -286,3 +286,29 @@ describe("opening cylinder holdings", () => {
     },
   );
 });
+
+describe("customer activity log", () => {
+  it("records the opening balance on create and the changed fields on edit", async () => {
+    const created = await CustomerService.createCustomer(
+      customerInput({ initialPendingAmount: 750 }),
+      userId,
+    );
+    await CustomerService.updateCustomer(
+      created.id,
+      {
+        ...customerInput(),
+        discount: 10,
+      },
+      userId,
+    );
+
+    const logs = await prisma.activityLog.findMany({
+      where: { module: "CUSTOMER" },
+      orderBy: { id: "asc" },
+    });
+    expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(logs[0].summary).toContain("Opening balance ₹750.00");
+    expect(logs[1]).toMatchObject({ reference: "Hotel Blue", actorId: userId });
+    expect(logs[1].summary).toBe("Unit discount ₹5.00 → ₹10.00");
+  });
+});

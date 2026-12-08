@@ -314,7 +314,6 @@ describe("correctPurchasePrices", () => {
         invoiceDate: new Date(),
         paymentType: PaymentType.CASH,
         paidAmount: 0,
-        unitDiscount: undefined,
         notes: undefined,
         items: [
           {
@@ -488,3 +487,35 @@ async function atIndiaEarlyMorning<T>(run: () => Promise<T>): Promise<T> {
     vi.useRealTimers();
   }
 }
+
+describe("purchase activity log", () => {
+  it("logs a price correction with each repriced line and the reason", async () => {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    const purchase = await PurchaseService.createPurchase(
+      { ...purchaseInput(product.id), invoiceNo: "INV-7" },
+      userId,
+    );
+
+    await PurchaseService.correctPurchasePrices(
+      purchase.id,
+      {
+        items: [{ id: purchase.items[0].id, unitCost: 750 }],
+        invoiceNo: "INV-7",
+        notes: undefined,
+        reason: "Vendor credit note",
+      },
+      userId,
+    );
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "PURCHASE", entityId: purchase.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(entries[1].reference).toBe("INV-7");
+    expect(entries[1].actorId).toBe(userId);
+    expect(entries[1].summary).toContain("₹800.00 → ₹750.00");
+    expect(entries[1].summary).toContain("Total ₹8,000.00 → ₹7,500.00");
+    expect(entries[1].summary).toContain("Reason: Vendor credit note");
+  });
+});

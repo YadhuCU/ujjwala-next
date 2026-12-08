@@ -23,12 +23,10 @@ export async function GET(req: NextRequest) {
 
 export async function POST(request: Request) {
   return withAuth(
-    async ({ id }) => {
+    async (actor) => {
       const data = CreateCommercialSaleSchema.parse(await request.json());
-      const sale = await CommercialSaleService.createCommercialSale(
-        data,
-        Number(id),
-      );
+      // The actor's permissions decide whether they may name another field staff
+      const sale = await CommercialSaleService.createCommercialSale(data, actor);
 
       return formatResponse({
         data: sale,

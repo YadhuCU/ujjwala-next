@@ -57,7 +57,7 @@ Legend: **View / Add / Edit / Delete** are the four codes for that module.
 | **Purchases** | `/purchases` | `purchase.*` | No | Everyone who can view purchases sees all of them. `purchase.update` also allows correcting the prices of a purchase whose stock has been sold. |
 | **Domestic sale** | `/dom-sales` | `domestic_sale.read` + a scope, `domestic_sale.create/update/delete` | **Yes** | Scoped on the **field staff** a sale belongs to, not its author. "Every field staff's sales" (`domestic_sale.read.all`) is also what shows the Field staff dropdown — give it to the office; field staff get "Own sales only". |
 | **ARB sale** | `/arb-sales` | `arb_sale.*` | No | |
-| **Commercial sale** | `/commercial-sales` | `commercial_sale.*` | No | Recording a cylinder return needs `commercial_sale.update`. |
+| **Commercial sale** | `/commercial-sales` | `commercial_sale.*`, `commercial_sale.record_for_others` | No | Recording a cylinder return needs `commercial_sale.update`. "Record for other field staff" (`commercial_sale.record_for_others`) shows the Field staff picker — give it to the office; without it an invoice is always recorded as its author's round. |
 | **Customers** | `/customers` | `customer.*` | No | |
 | **Customer transactions** | `/customer-txn/[id]` | View: `customer.read`, Payments: `customer.update` | No | Recording and reversing payments both need `customer.update`. |
 | **Expenses** | `/expenses` | `expense.read` + a scope, `expense.create/update/delete` | **Yes** | Editing and deleting are limited to what the user can see. |
@@ -65,6 +65,8 @@ Legend: **View / Add / Edit / Delete** are the four codes for that module.
 | **Vendors** | `/vendors` | `vendor.*` | No | |
 | **Locations** | `/locations` | `location.*` | No | |
 | **Reports** | `/reports/*` | `report.read` + a scope, `report.export` | **Yes** | Agency-wide scope also unlocks the "Staff" filter. **Product wise**, **Customer wise** and **Profit** need `report.product_wise` / `report.customer_wise` / `report.profit` instead of a scope — they show agency-wide stock, balances and what stock cost. No starter role holds them, so they are owner-only until granted. |
+| **Field staff report** | `/reports/field-staff` | `report.field_staff.all` or `report.field_staff.own`, plus `report.export` to download | **Yes** | Its own pair, separate from `report.read`: field staff can see their own day without the other reports. "All" also shows the Field staff filter. |
+| **Activity log** | `/activity-log` | `activity_log.read` | No | Every create, edit and delete, and every sign-in. No starter role holds it, so it is owner-only until granted. |
 | **Users** | `/users` | `user.*` | No | Extra guards in §5. |
 | **Roles & permissions** | `/roles` | `role.*` | No | Changes are recorded — see §6. |
 
@@ -162,7 +164,7 @@ seed will not undo your changes to them.
 
 | | Owner | Office staff | Field staff |
 |---|---|---|---|
-| Permissions held | all 58 | 19 | 15 |
+| Permissions held | all 74 | 26 | 20 |
 | Record sales (all three kinds) | ✅ | ✅ | ✅ |
 | Record expenses | ✅ | ✅ | ✅ |
 | See others' expenses | ✅ | ❌ own only | ❌ own only |
@@ -173,6 +175,9 @@ seed will not undo your changes to them.
 | Cylinder returns, payments, stock adjustments | ✅ | ❌ | ❌ |
 | Edit or delete anything posted | ✅ | ❌ | ❌ |
 | Reports | ✅ whole agency | ⚠️ own records only | ❌ |
+| Field staff report | ✅ everyone | ✅ everyone, can export | ⚠️ own day only |
+| Record a commercial invoice for another field staff | ✅ | ✅ | ❌ always themselves |
+| Activity log | ✅ | ❌ | ❌ |
 | Dashboard money cards | ✅ | ❌ | ❌ |
 | Users, roles | ✅ | ❌ | ❌ |
 

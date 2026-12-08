@@ -57,6 +57,8 @@ const STARTER_ROLES = {
 
       PERMISSIONS.COMMERCIAL_SALE_CREATE,
       PERMISSIONS.COMMERCIAL_SALE_READ,
+      // The office enters invoices for the field staff who made them
+      PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS,
 
       PERMISSIONS.DOMESTIC_SALE_CREATE,
       PERMISSIONS.DOMESTIC_SALE_READ,
@@ -71,6 +73,9 @@ const STARTER_ROLES = {
 
       PERMISSIONS.REPORT_READ,
       PERMISSIONS.REPORT_READ_OWN,
+      // Closing time: every field staff's day, printable
+      PERMISSIONS.REPORT_FIELD_STAFF_ALL,
+      PERMISSIONS.REPORT_EXPORT,
     ],
   },
 
@@ -107,6 +112,9 @@ const STARTER_ROLES = {
       PERMISSIONS.STOCK_READ,
 
       PERMISSIONS.LOCATION_READ,
+
+      // Their own day: cylinders out, empties back, money collected
+      PERMISSIONS.REPORT_FIELD_STAFF_OWN,
     ],
   },
 };

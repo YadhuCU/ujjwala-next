@@ -1,5 +1,10 @@
 import { prisma } from "@/lib/prisma";
-import { endOfBusinessDay, startOfBusinessDay } from "@/lib/business-day";
+import {
+  businessDayKey,
+  businessDayRange,
+  endOfBusinessDay,
+  startOfBusinessDay,
+} from "@/lib/business-day";
 import { BadRequestError } from "@/lib/errors";
 import { SCOPES } from "@/lib/permissions";
 import { resolveScope, scopeFilter, type Actor } from "@/lib/access-scope";
@@ -24,7 +29,12 @@ import {
   type ProfitCategory,
   type ProfitInvoice,
 } from "./report.profit";
+import {
+  buildFieldStaffDays,
+  summarizeFieldStaffDays,
+} from "./report.field-staff";
 import type {
+  FieldStaffReportQuery,
   ProfitReportQuery,
   ExpenseReportQuery,
   PurchaseReportQuery,
@@ -959,4 +969,184 @@ export async function getProfitReport(query: ProfitReportQuery) {
     data,
     pagination: paginate(1, data.length || 1, data.length),
   };
+}
+
+// =============================================================================
+// FIELD STAFF
+// One row per field staff per day: cylinders out by product (rent / sale /
+// refill), empties back, and money collected in cash and by cheque — invoices
+// paid on the spot and payments taken against an old due alike. Scoped on its
+// own pair (`report.field_staff.all` / `.own`): own-scope users see only their
+// own day. The roll-up is `report.field-staff.ts`.
+// =============================================================================
+
+export async function getFieldStaffReport(
+  query: FieldStaffReportQuery,
+  actor: ReportActor,
+) {
+  const { fromDate, toDate } = assertAndNormalizeRange(query.from, query.to);
+
+  // Own-scope is pinned to self; a staffId sent by hand is ignored. "none"
+  // throws rather than reading as agency-wide.
+  const scope = resolveScope(actor, SCOPES.FIELD_STAFF_REPORT);
+  const staffId =
+    scope === "all"
+      ? query.staffId
+      : (scopeFilter(actor, scope, "fieldStaffId").fieldStaffId as number);
+
+  const byStaff = staffId ? { fieldStaffId: staffId } : { fieldStaffId: { not: null } };
+  const byAuthor = staffId ? { createdById: staffId } : { createdById: { not: null } };
+  const created = { gte: fromDate, lte: toDate };
+  const person = { select: { id: true, name: true, username: true } } as const;
+  const nameOf = (u: { name: string | null; username: string } | null) =>
+    u?.name || u?.username || "Unknown";
+
+  const [commercial, domestic, arb, payments] = await Promise.all([
+    prisma.commercialSale.findMany({
+      where: {
+        isDeleted: false,
+        ...byStaff,
+        // An invoice is dated by its invoice date, a whole India day
+        invoiceDate: businessDayRange(query.from, query.to),
+      },
+      select: {
+        invoiceDate: true,
+        paidAmount: true,
+        paymentType: true,
+        fieldStaffId: true,
+        fieldStaff: person,
+        items: {
+          select: {
+            productId: true,
+            saleType: true,
+            quantity: true,
+            product: { select: { name: true } },
+          },
+        },
+        returns: {
+          select: { productId: true, quantity: true, product: { select: { name: true } } },
+        },
+      },
+    }),
+    prisma.domSale.findMany({
+      where: { isDeleted: false, ...byStaff, createdAt: created },
+      select: {
+        createdAt: true,
+        paidAmount: true,
+        paymentType: true,
+        fieldStaffId: true,
+        fieldStaff: person,
+        items: {
+          select: {
+            productId: true,
+            saleType: true,
+            quantity: true,
+            emptiesCollected: true,
+            product: { select: { name: true } },
+          },
+        },
+      },
+    }),
+    prisma.arbSale.findMany({
+      where: { isDeleted: false, ...byAuthor, createdAt: created },
+      select: {
+        createdAt: true,
+        paidAmount: true,
+        paymentType: true,
+        createdById: true,
+        createdBy: person,
+      },
+    }),
+    // Payments on a customer's account — not on an invoice, and not since
+    // reversed (a reversal points back at the payment it undoes)
+    prisma.customerPaymentLedger.findMany({
+      where: {
+        entryType: LedgerEntryType.PAYMENT,
+        refType: RefType.MANUAL,
+        voidedBy: { none: {} },
+        ...byAuthor,
+        createdAt: created,
+      },
+      select: {
+        createdAt: true,
+        amount: true,
+        paymentMethod: true,
+        createdById: true,
+        createdBy: person,
+      },
+    }),
+  ]);
+
+  const data = buildFieldStaffDays({
+    sales: [
+      ...commercial.map((sale) => ({
+        category: "COMMERCIAL" as const,
+        day: businessDayKey(sale.invoiceDate),
+        staffId: sale.fieldStaffId!,
+        staffName: nameOf(sale.fieldStaff),
+        paidAmount: Number(sale.paidAmount),
+        paymentType: sale.paymentType,
+        items: sale.items
+          .filter((item) => item.productId !== null)
+          .map((item) => ({
+            productId: item.productId!,
+            productName: item.product?.name ?? `Product #${item.productId}`,
+            saleType: item.saleType,
+            quantity: item.quantity,
+          })),
+        returns: sale.returns.map((row) => ({
+          productId: row.productId,
+          productName: row.product?.name ?? `Product #${row.productId}`,
+          quantity: row.quantity,
+        })),
+      })),
+      ...domestic.map((sale) => ({
+        category: "DOMESTIC" as const,
+        day: businessDayKey(sale.createdAt),
+        staffId: sale.fieldStaffId!,
+        staffName: nameOf(sale.fieldStaff),
+        paidAmount: Number(sale.paidAmount),
+        paymentType: sale.paymentType,
+        items: sale.items.map((item) => ({
+          productId: item.productId,
+          productName: item.product?.name ?? `Product #${item.productId}`,
+          saleType: item.saleType,
+          quantity: item.quantity,
+          emptiesCollected:
+            item.saleType === CommercialSaleType.RENT ? item.emptiesCollected : 0,
+        })),
+      })),
+    ],
+    arbSales: arb.map((sale) => ({
+      day: businessDayKey(sale.createdAt),
+      staffId: sale.createdById!,
+      staffName: nameOf(sale.createdBy),
+      paidAmount: Number(sale.paidAmount),
+      paymentType: sale.paymentType,
+    })),
+    payments: payments.map((payment) => ({
+      day: businessDayKey(payment.createdAt),
+      staffId: payment.createdById!,
+      staffName: nameOf(payment.createdBy),
+      // Stored negative — money off what the customer owes
+      amount: -Number(payment.amount),
+      paymentMethod: payment.paymentMethod,
+    })),
+  });
+
+  return {
+    summary: summarizeFieldStaffDays(data),
+    data,
+    pagination: paginate(1, data.length || 1, data.length),
+  };
+}
+
+/** Who the staff filter offers: everyone who could have had a round. */
+export async function getFieldStaffOptions() {
+  const users = await prisma.user.findMany({
+    where: { isDeleted: false },
+    select: { id: true, name: true, username: true },
+    orderBy: [{ name: "asc" }, { username: "asc" }],
+  });
+  return users.map((u) => ({ id: u.id, name: u.name || u.username }));
 }

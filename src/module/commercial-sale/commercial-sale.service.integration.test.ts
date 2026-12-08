@@ -49,7 +49,6 @@ function saleInput(
     invoiceDate: new Date("2026-08-14"),
     paymentType: PaymentType.CASH,
     paidAmount,
-    unitDiscount: undefined,
     notes: undefined,
     items: [{ stockId, saleType, quantity, salePrice: 100 }],
     returns: [],
@@ -708,57 +707,84 @@ describe("a domestic sale carrying the same number", () => {
   });
 });
 
-// The customer's discount is per cylinder: the rate times every cylinder on
-// the invoice, whatever the line type.
+// Each line carries its own unit discount: pre-filled from the customer, but
+// one product's rate can differ from the rest.
 describe("commercial sale — unit discount", () => {
-  function discountedInput(unitDiscount?: number) {
+  let otherStockId: number;
+
+  beforeEach(async () => {
+    const other = await makeProduct(ProductType.COMMERCIAL);
+    await seedGodown(other.id, { filledQty: 100 });
+    otherStockId = (await makeStock(other.id, 100)).id;
+  });
+
+  function discountedInput(rate: number, otherRate = rate) {
     return {
-      ...saleInput(CommercialSaleType.RENT, 4),
-      unitDiscount,
+      ...saleInput(CommercialSaleType.RENT),
       items: [
-        { stockId, saleType: CommercialSaleType.RENT, quantity: 4, salePrice: 100 },
-        { stockId, saleType: CommercialSaleType.SALE, quantity: 2, salePrice: 100 },
-        { stockId, saleType: CommercialSaleType.REFILL, quantity: 1, salePrice: 100 },
+        { stockId, saleType: CommercialSaleType.RENT, quantity: 4, salePrice: 100, unitDiscount: rate },
+        { stockId, saleType: CommercialSaleType.REFILL, quantity: 1, salePrice: 100, unitDiscount: rate },
+        { stockId: otherStockId, saleType: CommercialSaleType.SALE, quantity: 2, salePrice: 500, unitDiscount: otherRate },
       ],
     };
   }
 
-  it("takes the rate off every cylinder and stores both the rate and the amount", async () => {
+  it("takes each line's own rate off its cylinders", async () => {
     const sale = await CommercialSaleService.createCommercialSale(
-      discountedInput(10),
+      discountedInput(10, 40),
       userId,
     );
 
-    // 7 cylinders × 100 = 700, less 7 × 10
-    const stored = await prisma.commercialSale.findUniqueOrThrow({ where: { id: sale.id } });
-    expect(Number(stored.unitDiscount)).toBe(10);
-    expect(Number(stored.discount)).toBe(70);
-    expect(Number(stored.totalAmount)).toBe(630);
-    expect(await balanceOf(customerId)).toBe(630);
+    // 5 × (100 − 10) + 2 × (500 − 40) = 450 + 920
+    const stored = await prisma.commercialSale.findUniqueOrThrow({
+      where: { id: sale.id },
+      include: { items: { orderBy: { id: "asc" } } },
+    });
+    expect(Number(stored.discount)).toBe(130);
+    expect(Number(stored.totalAmount)).toBe(1370);
+    expect(stored.items.map((i) => [Number(i.unitDiscount), Number(i.netTotal)])).toEqual([
+      [10, 360],
+      [10, 90],
+      [40, 920],
+    ]);
+    expect(await balanceOf(customerId)).toBe(1370);
   });
 
-  it("recomputes the amount when an edit changes the quantities", async () => {
+  it("recomputes from the corrected lines on edit", async () => {
     const sale = await CommercialSaleService.createCommercialSale(
-      discountedInput(10),
+      discountedInput(10, 40),
       userId,
     );
     await CommercialSaleService.updateCommercialSale(
       sale.id,
-      { ...saleInput(CommercialSaleType.SALE, 3), unitDiscount: 10 },
+      {
+        ...saleInput(CommercialSaleType.SALE),
+        items: [{ stockId, saleType: CommercialSaleType.SALE, quantity: 3, salePrice: 100, unitDiscount: 20 }],
+      },
       userId,
     );
 
     const stored = await prisma.commercialSale.findUniqueOrThrow({ where: { id: sale.id } });
-    expect(Number(stored.discount)).toBe(30);
-    expect(Number(stored.totalAmount)).toBe(270);
-    expect(await balanceOf(customerId)).toBe(270);
+    expect(Number(stored.discount)).toBe(60);
+    expect(Number(stored.totalAmount)).toBe(240);
+    expect(await balanceOf(customerId)).toBe(240);
     await assertBalanceMatchesLedger(customerId);
   });
 
-  it("refuses a rate above the price of a cylinder on the invoice", async () => {
+  it("has no discount on a line without a rate", async () => {
+    const sale = await CommercialSaleService.createCommercialSale(
+      saleInput(CommercialSaleType.SALE, 2),
+      userId,
+    );
+    const stored = await prisma.commercialSale.findUniqueOrThrow({ where: { id: sale.id } });
+    expect(stored.discount).toBeNull();
+    expect(Number(stored.totalAmount)).toBe(200);
+  });
+
+  it("refuses a rate above the line's price", async () => {
     await expect(
-      CommercialSaleService.createCommercialSale(discountedInput(150), userId),
-    ).rejects.toThrow(/more than the price of a cylinder/i);
+      CommercialSaleService.createCommercialSale(discountedInput(10, 600), userId),
+    ).rejects.toThrow(/more than the line's price/i);
   });
 });
 
@@ -815,5 +841,99 @@ describe("commercial sale — paid amount", () => {
     await CommercialSaleService.deleteCommercialSale(sale.id, userId);
     expect(await balanceOf(customerId)).toBe(0);
     await assertBalanceMatchesLedger(customerId);
+  });
+});
+
+// Whose round an invoice is: the office names the field staff; anyone else is
+// recorded as themselves.
+describe("commercial sale — field staff", () => {
+  const office = (userId: number) => ({
+    userId,
+    permissions: [
+      PERMISSIONS.COMMERCIAL_SALE_CREATE,
+      PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS,
+    ],
+  });
+  const fieldUser = (userId: number) => ({
+    userId,
+    permissions: [PERMISSIONS.COMMERCIAL_SALE_CREATE],
+  });
+
+  it("records whoever enters it when nobody is named", async () => {
+    const sale = await CommercialSaleService.createCommercialSale(
+      saleInput(CommercialSaleType.SALE, 1),
+      userId,
+    );
+    expect(sale.fieldStaffId).toBe(userId);
+  });
+
+  it("lets the office record an invoice for a field staff member", async () => {
+    const staff = await makeFieldStaff();
+    const sale = await CommercialSaleService.createCommercialSale(
+      { ...saleInput(CommercialSaleType.SALE, 1), fieldStaffId: staff.id },
+      office(userId),
+    );
+    expect(sale.fieldStaffId).toBe(staff.id);
+    expect(sale.createdById).toBe(userId);
+  });
+
+  it("refuses a field staff member booking a round under a colleague's name", async () => {
+    const me = await makeFieldStaff("Me");
+    const colleague = await makeFieldStaff("Colleague");
+    await expect(
+      CommercialSaleService.createCommercialSale(
+        { ...saleInput(CommercialSaleType.SALE, 1), fieldStaffId: colleague.id },
+        fieldUser(me.id),
+      ),
+    ).rejects.toThrow(/made yourself/i);
+  });
+
+  it("refuses naming someone who cannot make commercial sales", async () => {
+    const outsider = await makeUser("No role");
+    await expect(
+      CommercialSaleService.createCommercialSale(
+        { ...saleInput(CommercialSaleType.SALE, 1), fieldStaffId: outsider.id },
+        office(userId),
+      ),
+    ).rejects.toThrow(/cannot make commercial sales/i);
+  });
+
+  it("keeps the field staff when an edit names nobody", async () => {
+    const staff = await makeFieldStaff();
+    const sale = await CommercialSaleService.createCommercialSale(
+      { ...saleInput(CommercialSaleType.SALE, 1), fieldStaffId: staff.id },
+      office(userId),
+    );
+    const updated = await CommercialSaleService.updateCommercialSale(
+      sale.id,
+      saleInput(CommercialSaleType.SALE, 2),
+      office(userId),
+    );
+    expect(updated.fieldStaffId).toBe(staff.id);
+  });
+});
+
+describe("commercial sale activity log", () => {
+  it("logs a return against a line as an edit of the invoice", async () => {
+    const sale = await CommercialSaleService.createCommercialSale(
+      saleInput(CommercialSaleType.RENT, 10),
+      userId,
+    );
+    const product = await prisma.product.findUniqueOrThrow({ where: { id: productId } });
+
+    await CommercialSaleService.returnCylinders(
+      sale.id,
+      { items: [{ itemId: sale.items[0].id, returnQty: 2 }] },
+      userId,
+    );
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "COMMERCIAL_SALE", entityId: sale.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(entries[0].summary).toContain("Total ₹1,000.00");
+    expect(entries[1].reference).toBe(sale.trNo);
+    expect(entries[1].summary).toBe(`2 × ${product.name} empties returned`);
   });
 });

@@ -45,6 +45,8 @@ Vercel. Users are in India; the server is not (Vercel runs in UTC).
 | dashboard | Read-only aggregate. | [dashboard](dashboard.md) |
 | user | Accounts, multi-role, escalation guards. | [user](user.md) |
 | role | Roles, permission matrix, audit log. | [role](role.md) |
+| activity | Owner's activity log: every create / edit / delete, and sign-ins. | [activity](activity.md) |
+| sale-rate | Suggested rate for a sale line: the customer's last, else anyone's. | [commercial-sale](commercial-sale.md) |
 
 ## The invariants — never break these
 
@@ -108,9 +110,14 @@ product cannot move across the cylinder line once it has history
 3. **Customer payments are not capped.** `recordPayment` accepts more than the
    customer owes, leaving a negative balance (a credit). Intended or not has
    never been decided.
-4. **Most products have no sale price.** The sale forms auto-fill price from
-   `Product.salePrice`; without one staff type it every time. `TODO.md` wants
-   `Product.salePrice` dropped in favour of batch pricing.
+4. **Most products have no sale price.** Since 2026-12-08 the sale forms fall
+   back to the last rate charged — this customer's, else anyone's
+   (`GET /api/sale-rates`) — so only a product never sold before is typed by
+   hand. `TODO.md` wants `Product.salePrice` dropped in favour of batch pricing.
+5. **The activity log starts at go-live.** Nothing before the
+   `20261208090100_activity_log` migration was recorded, and stock postings
+   made by another module's write (a purchase's batches) are logged once, as
+   that document, not again as stock.
 
 ## Environments
 

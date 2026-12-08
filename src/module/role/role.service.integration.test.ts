@@ -94,6 +94,36 @@ describe("updateRole", () => {
     );
   });
 
+  it("records the change on the activity log, alongside the RBAC audit", async () => {
+    const role = await RoleService.createRole(
+      input({
+        permissionCodes: [PERMISSIONS.EXPENSE_READ, PERMISSIONS.EXPENSE_CREATE],
+      }),
+      owner(),
+    );
+
+    await RoleService.updateRole(
+      role.id,
+      input({
+        name: "Bookkeeper",
+        permissionCodes: [PERMISSIONS.EXPENSE_READ, PERMISSIONS.STOCK_READ, PERMISSIONS.STOCK_CREATE],
+      }),
+      owner(),
+    );
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "ROLE", entityId: role.id },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => e.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(entries[1]).toMatchObject({
+      actorId: ownerId,
+      actorName: "Owner",
+      reference: "Bookkeeper",
+      summary: "Name Accountant → Bookkeeper; +2 permissions, −1 permission",
+    });
+  });
+
   it("can revoke every permission", async () => {
     const role = await RoleService.createRole(
       input({ permissionCodes: [PERMISSIONS.EXPENSE_READ] }),

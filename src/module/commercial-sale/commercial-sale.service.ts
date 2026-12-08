@@ -7,7 +7,13 @@ import {
   RefType,
   TxnType,
 } from "@/generated/client";
-import { NotFoundError, BadRequestError, ConflictError } from "@/lib/errors";
+import {
+  NotFoundError,
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+} from "@/lib/errors";
+import { PERMISSIONS, type Permission } from "@/lib/permissions";
 import type {
   CommercialSaleQuery,
   CreateCommercialSaleInput,
@@ -15,6 +21,13 @@ import type {
   UpdateCommercialSaleInput,
 } from "./commercial-sale.payload.schema";
 import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  count,
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 
 // =============================================================================
 // CONSTANTS
@@ -29,11 +42,56 @@ const commercialSaleInclude = {
     },
   },
   returns: { include: { product: true } },
+  fieldStaff: { select: { id: true, name: true, username: true } },
 } as const;
+
+// What the activity log calls an invoice, its field staff and its money
+const commercialSaleReference = (sale: { id: number; trNo: string | null }) =>
+  sale.trNo || `Commercial sale #${sale.id}`;
+const fieldStaffName = (sale: {
+  fieldStaff: { name: string | null; username: string } | null;
+}) => sale.fieldStaff?.name || sale.fieldStaff?.username || null;
+const emptiesIn = (sale: { returns: { quantity: number }[] }) =>
+  sale.returns.reduce((sum, r) => sum + r.quantity, 0);
+
+/**
+ * Who can be named as the field staff on a commercial invoice: an active user
+ * allowed to make one. Shared by the guard and the dropdown, so the form never
+ * offers someone the server would refuse. A system role holds every
+ * permission without a row for it, so it is matched on the flag.
+ */
+const fieldStaffWhere = {
+  isActive: true,
+  isDeleted: false,
+  userRoles: {
+    some: {
+      role: {
+        OR: [
+          { isSystem: true },
+          {
+            rolePermissions: {
+              some: {
+                permission: { code: PERMISSIONS.COMMERCIAL_SALE_CREATE },
+              },
+            },
+          },
+        ],
+      },
+    },
+  },
+} satisfies Prisma.UserWhereInput;
 
 // =============================================================================
 // INTERNAL TYPES
 // =============================================================================
+
+/**
+ * Who is recording the invoice. A bare user id is someone recording their own
+ * round — the shape every caller had before field staff were named.
+ */
+export type CommercialSaleRecorder =
+  | number
+  | { userId: number; permissions: Permission[]; isOwner?: boolean };
 
 type StockInfo = { productId: number; batchNo: string; quantity: number };
 
@@ -53,22 +111,26 @@ type OriginalSaleItem = {
 // PURE HELPERS
 // =============================================================================
 
-// The discount is per cylinder: the customer's unit discount times every
-// cylinder on the invoice — rent, sale and refill lines alike. A
-// collection-only invoice has no cylinders going out, so no discount.
-function computeTotals(
-  items: CreateCommercialSaleInput["items"],
-  unitDiscount = 0,
-): { subtotal: number; cylinders: number; discount: number; totalAmount: number } {
-  const subtotal = items.reduce(
-    (sum, item) => sum + Math.round(item.quantity * item.salePrice * 100) / 100,
-    0,
-  );
-  const cylinders = items.reduce((sum, item) => sum + item.quantity, 0);
-  const discount = Math.round(unitDiscount * cylinders * 100) / 100;
+// Each line carries its own unit discount (pre-filled from the customer,
+// changeable per product): it sells for quantity × (salePrice − unitDiscount).
+// The invoice's discount is the sum over its lines.
+function lineAmounts(item: CreateCommercialSaleInput["items"][number]) {
+  const gross = Math.round(item.quantity * item.salePrice * 100) / 100;
+  const discount =
+    Math.round(item.quantity * (item.unitDiscount ?? 0) * 100) / 100;
+  return { gross, discount, net: Math.round((gross - discount) * 100) / 100 };
+}
+
+function computeTotals(items: CreateCommercialSaleInput["items"]): {
+  subtotal: number;
+  discount: number;
+  totalAmount: number;
+} {
+  const lines = items.map(lineAmounts);
+  const subtotal = lines.reduce((sum, l) => sum + l.gross, 0);
+  const discount = Math.round(lines.reduce((sum, l) => sum + l.discount, 0) * 100) / 100;
   return {
     subtotal,
-    cylinders,
     discount,
     totalAmount: Math.round((subtotal - discount) * 100) / 100,
   };
@@ -103,18 +165,70 @@ function resolveProductQtys(
 // GUARDS
 // =============================================================================
 
-// A unit discount larger than a cylinder's price would sell that line below
-// nothing. Checked against the cheapest line, since the rate applies to all.
-function assertUnitDiscountFits(
-  items: CreateCommercialSaleInput["items"],
-  unitDiscount = 0,
+// A unit discount larger than the line's price would sell it below nothing.
+function assertUnitDiscountsFit(items: CreateCommercialSaleInput["items"]) {
+  for (const item of items) {
+    const unitDiscount = item.unitDiscount ?? 0;
+    if (unitDiscount > item.salePrice)
+      throw new BadRequestError(
+        `Unit discount ₹${unitDiscount.toFixed(2)} is more than the line's price of ₹${item.salePrice.toFixed(2)}`,
+      );
+  }
+}
+
+function recorderId(recorder: CommercialSaleRecorder): number {
+  return typeof recorder === "number" ? recorder : recorder.userId;
+}
+
+function canRecordForOthers(recorder: CommercialSaleRecorder): boolean {
+  if (typeof recorder === "number") return false;
+  return (
+    !!recorder.isOwner ||
+    recorder.permissions.includes(PERMISSIONS.COMMERCIAL_SALE_RECORD_FOR_OTHERS)
+  );
+}
+
+/**
+ * The field staff an invoice is recorded against. Someone allowed to record
+ * for others names one (themselves when they name nobody); everyone else is
+ * recorded as themselves, and naming somebody else is refused rather than
+ * quietly overridden — a field staff member must not book a round under a
+ * colleague's name. `fallback` is who an edit keeps when nobody is named.
+ */
+async function resolveFieldStaff(
+  tx: Prisma.TransactionClient,
+  recorder: CommercialSaleRecorder,
+  requested: number | undefined,
+  fallback?: number | null,
+): Promise<number> {
+  const self = recorderId(recorder);
+
+  if (!canRecordForOthers(recorder)) {
+    if (requested !== undefined && requested !== self)
+      throw new ForbiddenError(
+        "You can only record commercial invoices you made yourself",
+      );
+    return fallback ?? self;
+  }
+
+  const staffId = requested ?? fallback ?? self;
+  if (staffId !== self) await assertIsFieldStaff(tx, staffId);
+  return staffId;
+}
+
+async function assertIsFieldStaff(
+  tx: Prisma.TransactionClient,
+  userId: number,
 ) {
-  if (unitDiscount <= 0 || items.length === 0) return;
-  const cheapest = Math.min(...items.map((item) => item.salePrice));
-  if (unitDiscount > cheapest)
+  const user = await tx.user.findFirst({
+    where: { id: userId, ...fieldStaffWhere },
+    select: { id: true, name: true },
+  });
+  if (!user)
     throw new BadRequestError(
-      `Unit discount ₹${unitDiscount.toFixed(2)} is more than the price of a cylinder on this invoice (₹${cheapest.toFixed(2)})`,
+      "That user cannot make commercial sales — pick an active field staff member",
     );
+  return user;
 }
 
 async function assertCommercialSaleExists(
@@ -313,7 +427,8 @@ async function writeSaleItems(
       saleType: item.saleType,
       quantity: item.quantity,
       salePrice: item.salePrice,
-      netTotal: Math.round(item.quantity * item.salePrice * 100) / 100,
+      unitDiscount: item.unitDiscount ?? null,
+      netTotal: lineAmounts(item).net,
       cylindersDispatched:
         item.saleType === CommercialSaleType.RENT ? item.quantity : 0,
       cylindersReturned: 0,
@@ -647,15 +762,22 @@ function outstandingCylinderQtys(items: OriginalSaleItem[]): ProductQty[] {
 
 export async function createCommercialSale(
   input: CreateCommercialSaleInput,
-  userId: number,
+  recorder: CommercialSaleRecorder,
 ) {
-  const { items, returns, customerId, paidAmount, unitDiscount, ...header } =
-    input;
+  const userId = recorderId(recorder);
+  const {
+    items,
+    returns,
+    customerId,
+    paidAmount,
+    fieldStaffId: requestedStaff,
+    ...header
+  } = input;
   // No cap on paidAmount: a customer may pay part of this invoice now, or more
   // than it comes to — the excess settles what they already owed (the ledger
   // records the payment in full; see applyCustomerLedger).
-  assertUnitDiscountFits(items, unitDiscount);
-  const { totalAmount, discount } = computeTotals(items, unitDiscount ?? 0);
+  assertUnitDiscountsFit(items);
+  const { totalAmount, discount } = computeTotals(items);
 
   return prisma.$transaction(async (tx) => {
     // 0. Collected cylinders must be ones the customer already held — checked
@@ -669,14 +791,15 @@ export async function createCommercialSale(
     const productQtys = resolveProductQtys(items, stockMap);
     await assertGodownHasFilled(tx, productQtys);
 
-    // 3. Create sale header
+    // 3. Create sale header — against the field staff whose round it was
+    const fieldStaffId = await resolveFieldStaff(tx, recorder, requestedStaff);
     const sale = await tx.commercialSale.create({
       data: {
         ...header,
         customerId,
+        fieldStaffId,
         totalAmount,
         paidAmount,
-        unitDiscount: unitDiscount ?? null,
         discount: discount > 0 ? discount : null,
         createdById: userId,
         updatedById: userId,
@@ -718,10 +841,38 @@ export async function createCommercialSale(
       header.paymentType,
     );
 
-    return tx.commercialSale.findUniqueOrThrow({
+    const created = await tx.commercialSale.findUniqueOrThrow({
       where: { id: sale.id },
       include: commercialSaleInclude,
     });
+
+    const collected = emptiesIn(created);
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "COMMERCIAL_SALE",
+      entityId: created.id,
+      reference: commercialSaleReference(created),
+      summary: describeFields([
+        ["Customer", created.customer?.name],
+        ["Field staff", fieldStaffName(created)],
+        ["Total", rupees(created.totalAmount)],
+        ["Paid", rupees(created.paidAmount)],
+        ["Items", created.items.length ? count(created.items.length, "line") : null],
+        ["Empties in", collected || null],
+      ]),
+    });
+
+    return created;
+  });
+}
+
+/** The people the office can record an invoice for — the form's dropdown. */
+export async function getFieldStaff() {
+  return prisma.user.findMany({
+    where: fieldStaffWhere,
+    select: { id: true, name: true, username: true },
+    orderBy: [{ name: "asc" }, { username: "asc" }],
   });
 }
 
@@ -781,15 +932,22 @@ export async function getCommercialSaleById(id: number) {
 export async function updateCommercialSale(
   id: number,
   input: UpdateCommercialSaleInput,
-  userId: number,
+  recorder: CommercialSaleRecorder,
 ) {
-  const { items, returns, customerId, paidAmount, unitDiscount, ...header } =
-    input;
+  const userId = recorderId(recorder);
+  const {
+    items,
+    returns,
+    customerId,
+    paidAmount,
+    fieldStaffId: requestedStaff,
+    ...header
+  } = input;
   // No cap on paidAmount: a customer may pay part of this invoice now, or more
   // than it comes to — the excess settles what they already owed (the ledger
   // records the payment in full; see applyCustomerLedger).
-  assertUnitDiscountFits(items, unitDiscount);
-  const { totalAmount, discount } = computeTotals(items, unitDiscount ?? 0);
+  assertUnitDiscountsFit(items);
+  const { totalAmount, discount } = computeTotals(items);
 
   return prisma.$transaction(async (tx) => {
     const original = await assertCommercialSaleExists(tx, id);
@@ -798,6 +956,14 @@ export async function updateCommercialSale(
     // cannot be rewritten. Cylinders collected on the invoice itself are part
     // of it, and are reversed and reposted like everything else below.
     assertNoReturnsRecorded(original.items);
+
+    // Whose round it was — kept as it was unless someone allowed to names another
+    const fieldStaffId = await resolveFieldStaff(
+      tx,
+      recorder,
+      requestedStaff,
+      original.fieldStaffId ?? original.createdById,
+    );
 
     // ── REVERSE PHASE ────────────────────────────────────────────────────────
 
@@ -876,19 +1042,41 @@ export async function updateCommercialSale(
       );
 
     // 10. Update sale header in place (keeps original id and trNo)
-    return tx.commercialSale.update({
+    const updated = await tx.commercialSale.update({
       where: { id },
       data: {
         ...header,
         customerId,
         totalAmount,
         paidAmount,
-        unitDiscount: unitDiscount ?? null,
         discount: discount > 0 ? discount : null,
+        // The rate now lives on the lines; clear the invoice-level one an
+        // invoice of 2026-11-27 carried, so the two can never disagree
+        unitDiscount: null,
+        fieldStaffId,
         updatedById: userId,
       },
       include: commercialSaleInclude,
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "COMMERCIAL_SALE",
+      entityId: id,
+      reference: commercialSaleReference(updated),
+      summary: describeChanges([
+        ["Customer", original.customer?.name, updated.customer?.name],
+        ["Field staff", fieldStaffName(original), fieldStaffName(updated)],
+        ["Total", original.totalAmount, updated.totalAmount, rupees],
+        ["Paid", original.paidAmount, updated.paidAmount, rupees],
+        ["Discount", original.discount ?? 0, updated.discount ?? 0, rupees],
+        ["Lines", original.items.length, updated.items.length],
+        ["Empties in", emptiesIn(original), emptiesIn(updated)],
+      ]),
+    });
+
+    return updated;
   });
 }
 
@@ -972,6 +1160,21 @@ export async function returnCylinders(
       data: { updatedById: userId },
     });
 
+    // "2 × 19 kg empties returned" — one phrase per line returned against
+    const returned = returns.map(({ itemId, returnQty }) => {
+      const item = itemMap.get(itemId)!;
+      const name = item.product?.name ?? `Product #${item.productId}`;
+      return `${returnQty} × ${name}`;
+    });
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "COMMERCIAL_SALE",
+      entityId: id,
+      reference: commercialSaleReference(sale),
+      summary: `${returned.join(", ")} empties returned`,
+    });
+
     return tx.commercialSale.findUniqueOrThrow({
       where: { id },
       include: commercialSaleInclude,
@@ -1009,6 +1212,19 @@ export async function deleteCommercialSale(id: number, userId: number) {
       Number(original.paidAmount),
       userId,
     );
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "COMMERCIAL_SALE",
+      entityId: id,
+      reference: commercialSaleReference(original),
+      summary: describeFields([
+        ["Customer", original.customer?.name],
+        ["Total", rupees(original.totalAmount)],
+        ["Paid", rupees(original.paidAmount)],
+      ]),
+    });
 
     // 4. Soft-delete (items stay for audit, header hidden from queries)
     return tx.commercialSale.update({

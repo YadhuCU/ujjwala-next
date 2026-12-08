@@ -61,7 +61,6 @@ describe("getGodownStatus", () => {
         invoiceDate: new Date(),
         paymentType: PaymentType.CASH,
         paidAmount: 0,
-        unitDiscount: undefined,
         notes: undefined,
         items: [
           {

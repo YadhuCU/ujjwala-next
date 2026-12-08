@@ -22,9 +22,9 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(request: Request) {
-  return withAuth(async () => {
+  return withAuth(async ({ id }) => {
     const data = CreateLocationSchema.parse(await request.json());
-    const location = await LocationService.createLocation(data);
+    const location = await LocationService.createLocation(data, Number(id));
 
     return formatResponse({
       data: serializeLocation(location),

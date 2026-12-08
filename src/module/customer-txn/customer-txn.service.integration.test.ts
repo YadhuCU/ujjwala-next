@@ -254,3 +254,26 @@ describe("customer deletion", () => {
     expect(deleted.isDeleted).toBe(true);
   });
 });
+
+describe("customer payment activity log", () => {
+  it("logs a payment and its reversal under the customer's name", async () => {
+    const customer = await CustomerService.createCustomer(customerInput(1000), userId);
+
+    const { ledgerEntry } = await CustomerTxnService.recordPayment(
+      customer.id,
+      { amount: 400, paymentMethod: PaymentType.CHEQUE, notes: undefined },
+      userId,
+    );
+    await CustomerTxnService.reversePayment(customer.id, ledgerEntry.id, userId);
+
+    const entries = await prisma.activityLog.findMany({
+      where: { module: "CUSTOMER_PAYMENT" },
+      orderBy: { id: "asc" },
+    });
+    expect(entries.map((e) => [e.action, e.reference, e.summary])).toEqual([
+      ["CREATE", "Hotel Blue", "₹400.00 by Cheque"],
+      ["DELETE", "Hotel Blue", "Reversed ₹400.00 payment"],
+    ]);
+    expect(entries.every((e) => e.entityId === ledgerEntry.id)).toBe(true);
+  });
+});

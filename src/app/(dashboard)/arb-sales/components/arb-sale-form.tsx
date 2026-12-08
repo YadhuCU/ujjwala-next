@@ -28,7 +28,12 @@ import {
   sortStockOldestFirst,
   stockOptionLabel,
 } from "@/module/stock/stock.display";
-import { useStocks, useCustomers } from "@/hooks/use-api";
+import {
+  useStocks,
+  useCustomers,
+  useSuggestedRates,
+  defaultRate,
+} from "@/hooks/use-api";
 import { Plus, Trash2 } from "lucide-react";
 import { PaymentType, ProductType } from "@/generated/enums";
 import { CustomerTxnInfo } from "../../_components/customer-txn-info";
@@ -83,6 +88,7 @@ export function ARBSaleForm({
   const watchedItems = form.watch("items");
 
   const selectedCustomerId = form.watch("customerId");
+  const rates = useSuggestedRates("ARB", selectedCustomerId || undefined);
 
   /**
    * Computes grand total from all line items.
@@ -295,14 +301,21 @@ export function ARBSaleForm({
                               <Select
                                 onValueChange={(val) => {
                                   formField.onChange(Number(val));
-                                  // Auto-fill default sale price when stock is selected
+                                  // Auto-fill the rate: the product's sale
+                                  // price, else the last rate charged
                                   const stock = stocks.find(
                                     (s) => s.id === Number(val),
                                   );
-                                  if (stock && stock.product?.salePrice) {
+                                  const rate = defaultRate(
+                                    stock?.product?.salePrice,
+                                    stock?.productId,
+                                    rates,
+                                  );
+                                  if (rate !== undefined) {
                                     form.setValue(
                                       `items.${index}.salePrice`,
-                                      Number(stock.product.salePrice),
+                                      rate,
+                                      { shouldValidate: true },
                                     );
                                   }
                                 }}

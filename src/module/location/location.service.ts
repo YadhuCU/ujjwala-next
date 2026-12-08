@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@/generated/client";
 import { NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import { describeChanges } from "@/module/activity/activity.summary";
 import type {
   CreateLocationInput,
   LocationQuery,
@@ -25,8 +27,20 @@ async function assertLocationExists(
 // CREATE
 // =============================================================================
 
-export async function createLocation(input: CreateLocationInput) {
-  return prisma.location.create({ data: input });
+export async function createLocation(input: CreateLocationInput, userId?: number) {
+  return prisma.$transaction(async (tx) => {
+    const location = await tx.location.create({ data: input });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "LOCATION",
+      entityId: location.id,
+      reference: location.name,
+    });
+
+    return location;
+  });
 }
 
 // =============================================================================
@@ -62,11 +76,15 @@ export async function getLocationById(id: number) {
 // UPDATE
 // =============================================================================
 
-export async function updateLocation(id: number, input: UpdateLocationInput) {
+export async function updateLocation(
+  id: number,
+  input: UpdateLocationInput,
+  userId?: number,
+) {
   return prisma.$transaction(async (tx) => {
-    await assertLocationExists(tx, id);
+    const before = await assertLocationExists(tx, id);
 
-    return tx.location.update({
+    const location = await tx.location.update({
       where: { id },
       data: {
         name: input.name,
@@ -75,6 +93,22 @@ export async function updateLocation(id: number, input: UpdateLocationInput) {
         pincode: input.pincode ?? null,
       },
     });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "LOCATION",
+      entityId: id,
+      reference: location.name,
+      summary: describeChanges([
+        ["Name", before.name, location.name],
+        ["District", before.district, location.district],
+        ["Locality", before.locality, location.locality],
+        ["Pincode", before.pincode, location.pincode],
+      ]),
+    });
+
+    return location;
   });
 }
 
@@ -85,9 +119,17 @@ export async function updateLocation(id: number, input: UpdateLocationInput) {
 // their records and simply lose the grouping.
 // =============================================================================
 
-export async function deleteLocation(id: number) {
+export async function deleteLocation(id: number, userId?: number) {
   return prisma.$transaction(async (tx) => {
-    await assertLocationExists(tx, id);
+    const location = await assertLocationExists(tx, id);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "LOCATION",
+      entityId: id,
+      reference: location.name,
+    });
 
     return tx.location.delete({ where: { id } });
   });

@@ -3,6 +3,12 @@ import { Prisma, ProductType } from "@/generated/client";
 import { ConflictError, NotFoundError } from "@/lib/errors";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
 import { writeStockAdjustment } from "@/module/stock-adjustment/stock-adjustment.service";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 import type {
   CreateStockInput,
   DeleteStockInput,
@@ -59,7 +65,7 @@ async function assertProductExists(
 ) {
   const product = await tx.product.findFirst({
     where: { id: productId, isDeleted: false },
-    select: { id: true, type: true },
+    select: { id: true, type: true, name: true },
   });
 
   if (!product) throw new NotFoundError(`Product #${productId} not found`);
@@ -119,6 +125,19 @@ export async function createStock(input: CreateStockInput, userId: number) {
       `${reason} (manual batch ${stock.batchNo})`,
       userId,
     );
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "STOCK",
+      entityId: stock.id,
+      reference: stock.batchNo,
+      summary: describeFields([
+        ["Product", product.name],
+        ["Quantity", stock.quantity],
+        ["Reason", reason],
+      ]),
+    });
 
     return tx.stock.findUniqueOrThrow({
       where: { id: stock.id },
@@ -211,7 +230,7 @@ export async function updateStock(
       );
     }
 
-    return tx.stock.update({
+    const updated = await tx.stock.update({
       where: { id },
       data: {
         batchNo: batch.batchNo,
@@ -222,6 +241,31 @@ export async function updateStock(
       },
       include: stockInclude,
     });
+
+    const money = (v: unknown) => (v == null ? "—" : rupees(v as number));
+    const changes = describeChanges([
+      ["Batch", original.batchNo, updated.batchNo],
+      ["Product", original.productId, updated.productId, () => null],
+      ["Invoice", original.invoiceNo, updated.invoiceNo],
+      ["Quantity", original.quantity, updated.quantity],
+      ["Cost", original.productCost, updated.productCost, money],
+    ]);
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "STOCK",
+      entityId: id,
+      reference: updated.batchNo,
+      summary: [
+        original.productId !== updated.productId ? `Product → ${product.name}` : null,
+        changes,
+        `Reason: ${reason}`,
+      ]
+        .filter(Boolean)
+        .join("; "),
+    });
+
+    return updated;
   });
 }
 
@@ -254,6 +298,18 @@ export async function deleteStock(
         userId,
       );
     }
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "STOCK",
+      entityId: id,
+      reference: original.batchNo,
+      summary: describeFields([
+        ["Quantity", original.quantity],
+        ["Reason", input.reason],
+      ]),
+    });
 
     return tx.stock.update({
       where: { id },

@@ -21,6 +21,7 @@ export const queryKeys = {
     all: ["commercial-sales"] as const,
     lists: () => ["commercial-sales"] as const,
     detail: (id: string) => ["commercial-sales", id] as const,
+    fieldStaff: () => ["commercial-sales", "field-staff"] as const,
   },
   expenses: {
     all: ["expenses"] as const,
@@ -135,5 +136,20 @@ export const queryKeys = {
   permissions: {
     all: ["permissions"] as const,
     catalogue: () => ["permissions", "catalogue"] as const,
+  },
+  saleRates: {
+    all: ["sale-rates"] as const,
+    list: (module: string, customerId?: number) =>
+      ["sale-rates", module, customerId] as const,
+  },
+  fieldStaffReport: {
+    all: ["field-staff-report"] as const,
+    list: (params: object) => ["field-staff-report", params] as const,
+    staff: () => ["field-staff-report", "staff"] as const,
+  },
+  activityLogs: {
+    all: ["activity-logs"] as const,
+    list: (params: object) => ["activity-logs", params] as const,
+    actors: () => ["activity-logs", "actors"] as const,
   },
 };

@@ -3,6 +3,10 @@ import type { SaleLine } from "./report.lines";
 import { receiptTypeLabel, type CustomerWiseLine } from "./report.rollup";
 import { businessDayKey } from "@/lib/business-day";
 import { invoiceBalance } from "@/lib/invoice-balance";
+import {
+  FIELD_STAFF_CATEGORY_LABEL,
+  type FieldStaffDay,
+} from "./report.field-staff";
 import type { ProfitRow } from "./report.profit";
 
 // =============================================================================
@@ -224,6 +228,47 @@ export function customerWiseExportColumns(): ExportColumn<CustomerWiseLine>[] {
     { header: "Receipt", value: (l) => money(l, l.row.receipts.toFixed(2)) },
     { header: "Receipt Type", value: (l) => money(l, receiptTypeLabel(l.row.receiptTypes)) },
     { header: "Outstanding Balance", value: (l) => money(l, l.row.outstanding.toFixed(2)) },
+  ];
+}
+
+// ─── Field staff export ──────────────────────────────────────────────────────
+// One row per product a field staff handled that day, with the day's money on
+// its first line only, so the money columns still sum correctly. A day with
+// money but no cylinders (an ARB sale, an old due collected) is one line.
+
+export type FieldStaffExportLine = {
+  day: FieldStaffDay;
+  line?: FieldStaffDay["lines"][number];
+  first: boolean;
+};
+
+export function toFieldStaffLines(days: FieldStaffDay[]): FieldStaffExportLine[] {
+  return days.flatMap((day): FieldStaffExportLine[] =>
+    day.lines.length === 0
+      ? [{ day, first: true }]
+      : day.lines.map((line, index) => ({ day, line, first: index === 0 })),
+  );
+}
+
+export function fieldStaffExportColumns(): ExportColumn<FieldStaffExportLine>[] {
+  const onFirst = (l: FieldStaffExportLine, value: number) =>
+    l.first ? value.toFixed(2) : "";
+  return [
+    { header: "Date", value: (l) => l.day.day },
+    { header: "Field Staff", value: (l) => l.day.staffName },
+    { header: "Product", value: (l) => l.line?.productName ?? "" },
+    {
+      header: "Category",
+      value: (l) => (l.line ? FIELD_STAFF_CATEGORY_LABEL[l.line.category] : ""),
+    },
+    { header: "Rent", value: (l) => l.line?.rent ?? "" },
+    { header: "Sale", value: (l) => l.line?.sale ?? "" },
+    { header: "Refill", value: (l) => l.line?.refill ?? "" },
+    { header: "Empties In", value: (l) => l.line?.emptiesIn ?? "" },
+    { header: "Invoices", value: (l) => (l.first ? l.day.invoices : "") },
+    { header: "Cash", value: (l) => onFirst(l, l.day.cash) },
+    { header: "Cheque", value: (l) => onFirst(l, l.day.cheque) },
+    { header: "Total Collected", value: (l) => onFirst(l, l.day.total) },
   ];
 }
 

@@ -86,3 +86,14 @@ export const RbacAuditAction = {
 } as const
 
 export type RbacAuditAction = (typeof RbacAuditAction)[keyof typeof RbacAuditAction]
+
+
+export const ActivityAction = {
+  CREATE: 'CREATE',
+  UPDATE: 'UPDATE',
+  DELETE: 'DELETE',
+  SIGN_IN: 'SIGN_IN',
+  SIGN_IN_FAILED: 'SIGN_IN_FAILED'
+} as const
+
+export type ActivityAction = (typeof ActivityAction)[keyof typeof ActivityAction]

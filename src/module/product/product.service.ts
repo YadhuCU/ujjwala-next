@@ -1,6 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { Prisma, ProductType } from "@/generated/client";
 import { ConflictError, NotFoundError } from "@/lib/errors";
+import { writeActivity } from "@/module/activity/activity.service";
+import {
+  describeChanges,
+  describeFields,
+  rupees,
+} from "@/module/activity/activity.summary";
 import type {
   CreateProductInput,
   ProductQuery,
@@ -92,12 +98,24 @@ async function assertTypeChangeAllowed(
 // always has somewhere to post and reads never have to handle a missing row.
 // =============================================================================
 
-export async function createProduct(input: CreateProductInput) {
+export async function createProduct(input: CreateProductInput, userId?: number) {
   return prisma.$transaction(async (tx) => {
     const product = await tx.product.create({ data: input });
 
     await tx.godownInventory.create({
       data: { productId: product.id, filledQty: 0, emptyQty: 0 },
+    });
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "CREATE",
+      module: "PRODUCT",
+      entityId: product.id,
+      reference: product.name,
+      summary: describeFields([
+        ["Type", product.type],
+        ["Sale price", product.salePrice != null ? rupees(product.salePrice) : null],
+      ]),
     });
 
     return product;
@@ -135,12 +153,16 @@ export async function getProductById(id: number) {
 // UPDATE
 // =============================================================================
 
-export async function updateProduct(id: number, input: UpdateProductInput) {
+export async function updateProduct(
+  id: number,
+  input: UpdateProductInput,
+  userId?: number,
+) {
   return prisma.$transaction(async (tx) => {
     const product = await assertProductExists(tx, id);
     await assertTypeChangeAllowed(tx, id, product.type, input.type);
 
-    return tx.product.update({
+    const updated = await tx.product.update({
       where: { id },
       data: {
         name: input.name,
@@ -149,6 +171,23 @@ export async function updateProduct(id: number, input: UpdateProductInput) {
         salePrice: input.salePrice ?? null,
       },
     });
+
+    const money = (v: unknown) => (v == null ? "—" : rupees(v as number));
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "UPDATE",
+      module: "PRODUCT",
+      entityId: id,
+      reference: updated.name,
+      summary: describeChanges([
+        ["Name", product.name, updated.name],
+        ["Type", product.type, updated.type],
+        ["Weight", product.weight, updated.weight],
+        ["Sale price", product.salePrice, updated.salePrice, money],
+      ]),
+    });
+
+    return updated;
   });
 }
 
@@ -158,11 +197,19 @@ export async function updateProduct(id: number, input: UpdateProductInput) {
 // dropdowns.
 // =============================================================================
 
-export async function deleteProduct(id: number) {
+export async function deleteProduct(id: number, userId?: number) {
   return prisma.$transaction(async (tx) => {
     const product = await assertProductExists(tx, id);
     await assertGodownEmpty(tx, id);
     await assertNoStockOnHand(tx, id);
+
+    await writeActivity(tx, {
+      actorId: userId,
+      action: "DELETE",
+      module: "PRODUCT",
+      entityId: id,
+      reference: product.name,
+    });
 
     // Frees the name so the product can be added again (soft-delete.ts)
     return tx.product.update({

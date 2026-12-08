@@ -278,3 +278,25 @@ describe("getStocks", () => {
     expect(arbOnly.map((s) => s.batchNo)).toEqual(["ARB-1"]);
   });
 });
+
+describe("stock activity log", () => {
+  it("records a manual batch and its quantity change, with the reason", async () => {
+    const product = await makeProduct(ProductType.DOMESTIC);
+    const stock = await StockService.createStock(batchInput(product.id), userId);
+    await StockService.updateStock(
+      stock.id,
+      { ...batchInput(product.id, { quantity: 30 }), reason: "recount" },
+      userId,
+    );
+
+    const logs = await prisma.activityLog.findMany({
+      where: { module: "STOCK" },
+      orderBy: { id: "asc" },
+    });
+    expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE"]);
+    expect(logs[1].reference).toBe("OPENING-1");
+    expect(logs[1].summary).toBe("Quantity 25 → 30; Reason: recount");
+    // The adjustment it posts is part of the stock write, not a log of its own
+    expect(await prisma.activityLog.count({ where: { module: "STOCK_ADJUSTMENT" } })).toBe(0);
+  });
+});

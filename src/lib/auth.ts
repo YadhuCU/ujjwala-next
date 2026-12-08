@@ -5,12 +5,31 @@ import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { authConfig } from "./auth.config";
 import { loadRbac, loadRbacCached } from "./rbac";
+import {
+  writeActivity,
+  type ActivityEntry,
+} from "@/module/activity/activity.service";
 
 // How long a token's cached copy of roles/permissions may go unchecked. This
 // only governs what the *client* sees for UI gating — every server-side decision
 // re-reads through `loadRbacCached` in `api-auth.ts`, so a stale token here can
 // never grant access it should not have.
 const RBAC_TTL_MS = 60_000;
+
+/**
+ * Records a sign-in, or a failed one, on the activity log. The one catch in
+ * the app's auth path, and deliberately so: the log is a record of sign-ins,
+ * not a gate on them — a logging failure (a migration not yet applied, a
+ * database hiccup) must never lock anyone out or turn into a sign-in error.
+ * Never pass the password.
+ */
+async function logSignIn(entry: Omit<ActivityEntry, "module">) {
+  try {
+    await writeActivity(prisma, { ...entry, module: "AUTH" });
+  } catch {
+    // Swallowed on purpose — see above
+  }
+}
 
 type JwtParams = Parameters<
   NonNullable<NonNullable<NextAuthConfig["callbacks"]>["jwt"]>
@@ -73,15 +92,36 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
           select: { id: true, name: true, email: true, password: true, isActive: true },
         });
 
-        if (!user || !user.isActive) return null;
+        // A failed attempt records the username typed — the name the person
+        // tried, which may belong to no one
+        const failed = (summary: string, actorId?: number) =>
+          logSignIn({ action: "SIGN_IN_FAILED", actorId, actorName: username, summary });
+
+        if (!user) {
+          await failed("Unknown username");
+          return null;
+        }
+        if (!user.isActive) {
+          await failed("Account inactive", user.id);
+          return null;
+        }
 
         const isValid = await bcrypt.compare(password, user.password);
-        if (!isValid) return null;
+        if (!isValid) {
+          await failed("Wrong password", user.id);
+          return null;
+        }
 
         // One definition of "what this user can do", shared with every
         // server-side check.
         const access = await loadRbac(user.id);
         if (!access) return null;
+
+        await logSignIn({
+          action: "SIGN_IN",
+          actorId: user.id,
+          reference: username,
+        });
 
         return {
           id: String(user.id),
