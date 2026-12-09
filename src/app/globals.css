@@ -129,11 +129,11 @@
   --brand-muted: #eaf2f9;
   --signal: #df1a14;
   /* The page behind the cards, and the cards' edge against it */
-  --page: #dbeafc;
+  --page: #cee2fb;
   --page-gradient:
-    radial-gradient(ellipse at 95% 0%, #b5d4f5 0%, transparent 48%),
-    linear-gradient(135deg, #ecf5ff 0%, #dbeafc 55%, #cbe0f7 100%);
-  --card-border: #ccddf0;
+    radial-gradient(ellipse at 95% 0%, #a2c8f3 0%, transparent 48%),
+    linear-gradient(135deg, #e0eeff 0%, #cee2fb 55%, #bad5f5 100%);
+  --card-border: #c0d6ef;
   --card-shadow: 0 3px 12px rgb(23 74 128 / 0.06);
   --hero-gradient: linear-gradient(110deg, #ffffff 15%, #e6f1ff 58%, #c9e1fc 100%);
   --hero-border: #c5daf0;
