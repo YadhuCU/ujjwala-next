@@ -78,6 +78,23 @@ turns local midnight into the previous day. This caused three bugs fixed
 wrong day; report ranges shifted). Two `trNo` generators still use UTC — see
 README known issues.
 
+A list or report filter picks one of two ranges, by the column's type:
+
+- `businessDayRange` for a **timestamp** (`createdAt`): first to last instant
+  of the India days.
+- `calendarDayRange` for a **date-only** `@db.Date` column (`purchaseDate`,
+  `invoiceDate`, `Expense.date`): the calendar dates themselves. Postgres
+  compares a date column against the UTC date of the bound, and the start of
+  the 6th in India is 18:30 UTC on the 5th — `businessDayRange` there let the
+  day before `from` in (fixed 2026-12-11: expense, purchase and commercial
+  lists; purchase, expense, profit and field staff reports; the dashboard's
+  expense total).
+
+Dates written into exports go through `formatBusinessDate` /
+`formatBusinessDateTime`, which format in `Asia/Kolkata`; a bare
+`toLocaleDateString("en-IN")` uses the server's zone, so on a UTC server a
+sale at 02:00 in Kochi was exported under the day before (fixed 2026-12-11).
+
 ## The Prisma client (`src/lib/prisma.ts`)
 
 - Generated into `src/generated/` (committed). Import from `@/generated/client`

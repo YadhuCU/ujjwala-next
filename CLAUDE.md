@@ -98,7 +98,9 @@ type-checking there — CI does.
 
 **Time.** The agency works in India time and the server does not (Vercel runs in
 UTC). Never use `setHours`, `getDate` or `toISOString().split("T")[0]` to find a
-day on the server — use `src/lib/business-day.ts`. On the client, send a picked
+day on the server — use `src/lib/business-day.ts`: `businessDayRange` to filter
+a timestamp, `calendarDayRange` a `@db.Date` column, `formatBusinessDate` to
+print one. On the client, send a picked
 date with date-fns `format(date, "yyyy-MM-dd")`, never `toISOString()`, which
 turns local midnight into the previous day. Tests must not pin a calendar window
 around rows stamped "now": they expire when the month changes.

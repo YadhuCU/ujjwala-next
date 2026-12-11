@@ -11,6 +11,7 @@ import {
   profitExportColumns,
 } from "@/module/report/report.export";
 import { PROFIT_CATEGORY_LABEL } from "@/module/report/report.profit";
+import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
         meta: [
           `Date Range: ${params.from} to ${params.to}`,
           `Category: ${query.category ? PROFIT_CATEGORY_LABEL[query.category] : "All"}`,
-          `Generated: ${new Date().toLocaleString("en-IN")}`,
+          `Generated: ${formatBusinessDateTime(new Date())}`,
           `Total Sales: ${summary.sales.toFixed(2)}`,
           `Total Cost: ${summary.cost.toFixed(2)}`,
           `Gross Profit: ${summary.grossProfit.toFixed(2)}`,

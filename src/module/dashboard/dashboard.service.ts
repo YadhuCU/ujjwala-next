@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { businessDayKey } from "@/lib/business-day";
+import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { PERMISSIONS, SCOPES, type Permission } from "@/lib/permissions";
 import { resolveScope, scopeFilter, type Actor } from "@/lib/access-scope";
 import { LedgerEntryType, ProductType } from "@/generated/client";
@@ -124,6 +124,8 @@ export async function getDashboard(
   const period = resolvePeriod(query.view ?? "month", query.from, query.to);
   const { view, startDate, endDate, currentKey } = period;
   const range = { gte: startDate, lte: endDate };
+  // The same days for a date-only column (Expense.date) — see calendarDayRange
+  const dateRange = calendarDayRange(startDate, endDate);
 
   // Each card is its own grant, and its data is only gathered for a holder.
   const canSeeFinancials = canSee(actor, PERMISSIONS.DASHBOARD_FINANCIALS);
@@ -189,7 +191,7 @@ export async function getDashboard(
       : [],
     needsSales
       ? prisma.expense.findMany({
-          where: { isDeleted: false, date: range, ...scope },
+          where: { isDeleted: false, date: dateRange, ...scope },
           select: { amount: true, date: true },
         })
       : [],

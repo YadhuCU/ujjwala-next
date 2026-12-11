@@ -20,7 +20,7 @@ import type {
   CylinderReturnInput,
   UpdateCommercialSaleInput,
 } from "./commercial-sale.payload.schema";
-import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
 import {
   count,
@@ -888,8 +888,8 @@ export async function getCommercialSales(query: CommercialSaleQuery) {
     isDeleted: false,
     ...(customerId && { customerId }),
     ...((from || to) && {
-      // Whole India days — see businessDayRange
-      invoiceDate: businessDayRange(from, to),
+      // A date-only column — see calendarDayRange
+      invoiceDate: calendarDayRange(from, to),
     }),
   };
 

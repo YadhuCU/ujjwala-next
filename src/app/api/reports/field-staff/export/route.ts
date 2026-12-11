@@ -11,6 +11,7 @@ import {
   fieldStaffExportColumns,
   toFieldStaffLines,
 } from "@/module/report/report.export";
+import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
         meta: [
           `Date Range: ${params.from} to ${params.to}`,
           `Field Staff: ${staffName}`,
-          `Generated: ${new Date().toLocaleString("en-IN")}`,
+          `Generated: ${formatBusinessDateTime(new Date())}`,
           `Cylinders Out: ${summary.cylindersOut}`,
           `Empties In: ${summary.emptiesIn}`,
           `Cash: ${summary.cash.toFixed(2)}`,

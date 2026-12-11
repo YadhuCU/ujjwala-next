@@ -14,6 +14,7 @@ import {
   summarizeCustomerWiseRows,
   toCustomerWiseLines,
 } from "@/module/report/report.rollup";
+import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
         filenameBase: "customer_wise_report",
         meta: [
           `Date Range: ${params.from} to ${params.to}`,
-          `Generated: ${new Date().toLocaleString("en-IN")}`,
+          `Generated: ${formatBusinessDateTime(new Date())}`,
           `Customers: ${summary.customerCount}`,
           `Total Outstanding: ${summary.outstanding.toFixed(2)}`,
         ],

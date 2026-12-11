@@ -13,6 +13,7 @@
  */
 
 const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+const BUSINESS_TIME_ZONE = "Asia/Kolkata";
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** `yyyy-mm-dd` of the business day this instant falls in. */
@@ -40,7 +41,11 @@ export function addBusinessDays(instant: Date, days: number): Date {
  * A list filter's `from` / `to` as whole India days: from the first instant of
  * `from`'s day to the last instant of `to`'s. `?to=2026-09-30` arrives as
  * midnight UTC, which on its own would leave out the whole of the 30th.
- * Works for real timestamps and for calendar dates stored at midnight UTC.
+ *
+ * For timestamp columns only (`createdAt`). A date-only column needs
+ * `calendarDayRange`: Postgres compares a `@db.Date` against the UTC date of
+ * the bound, and the start of the 6th in India is 18:30 UTC on the 5th — so
+ * `?from=2026-12-06` would let in everything dated the 5th.
  */
 export function businessDayRange(
   from?: Date,
@@ -50,4 +55,34 @@ export function businessDayRange(
     ...(from && { gte: startOfBusinessDay(from) }),
     ...(to && { lte: endOfBusinessDay(to) }),
   };
+}
+
+/** The business day containing `instant`, as a `@db.Date` holds it: midnight UTC. */
+export function businessDate(instant: Date): Date {
+  return new Date(`${businessDayKey(instant)}T00:00:00.000Z`);
+}
+
+/**
+ * A list filter's `from` / `to` for a date-only (`@db.Date`) column —
+ * `purchaseDate`, `invoiceDate`, `Expense.date` — compared on the calendar
+ * date itself. Use `businessDayRange` for timestamps.
+ */
+export function calendarDayRange(
+  from?: Date,
+  to?: Date,
+): { gte?: Date; lte?: Date } {
+  return {
+    ...(from && { gte: businessDate(from) }),
+    ...(to && { lte: businessDate(to) }),
+  };
+}
+
+/** An instant as the agency reads a date: `dd/mm/yyyy`, in India time. */
+export function formatBusinessDate(value: Date | string): string {
+  return new Date(value).toLocaleDateString("en-IN", { timeZone: BUSINESS_TIME_ZONE });
+}
+
+/** An instant as the agency reads a date and time, in India time. */
+export function formatBusinessDateTime(value: Date | string): string {
+  return new Date(value).toLocaleString("en-IN", { timeZone: BUSINESS_TIME_ZONE });
 }

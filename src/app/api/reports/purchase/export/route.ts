@@ -8,6 +8,7 @@ import {
 import * as ReportService from "@/module/report/report.service";
 import { buildExportResponse } from "@/module/report/report.export";
 import { toSaleLines } from "@/module/report/report.lines";
+import { formatBusinessDate, formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(async ({ userId, permissions, isOwner }) => {
@@ -27,7 +28,7 @@ export async function GET(req: NextRequest) {
       filenameBase: "purchase_report",
       meta: [
         `Date Range: ${params.from} to ${params.to}`,
-        `Generated: ${new Date().toLocaleString("en-IN")}`,
+        `Generated: ${formatBusinessDateTime(new Date())}`,
         `Total Invoices: ${rows.length}`,
         `Total Amount: ${totalAmount.toFixed(2)}`,
       ],
@@ -37,7 +38,7 @@ export async function GET(req: NextRequest) {
         { header: "Invoice No", value: (l) => l.sale.invoiceNo ?? "" },
         {
           header: "Date",
-          value: (l) => new Date(l.sale.purchaseDate).toLocaleDateString("en-IN"),
+          value: (l) => formatBusinessDate(l.sale.purchaseDate),
         },
         { header: "Vendor", value: (l) => l.sale.vendor?.name ?? "" },
         { header: "Item", value: (l) => l.item?.product?.name ?? "" },

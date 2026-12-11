@@ -632,6 +632,78 @@ describe("expense report", () => {
   });
 });
 
+// Purchase and expense dates are calendar dates (`@db.Date`). The start of the
+// 6th in India is 18:30 UTC on the 5th, which those columns used to read as
+// the 5th — so a report from the 6th took in the 5th's purchases and expenses.
+describe("reports over date-only columns", () => {
+  const boundary = { from: new Date("2026-12-06"), to: new Date("2026-12-08") };
+  const days = ["05", "06", "08", "09"];
+
+  it("expense report: both end days, nothing from the day before", async () => {
+    for (const day of days) {
+      await ExpenseService.createExpense(
+        { expense: `Dec ${day}`, date: new Date(`2026-12-${day}`), amount: 100 },
+        ownerId,
+      );
+    }
+
+    const report = await ReportService.getExpenseReport(
+      { ...boundary, page: 1, limit: 10 },
+      owner(),
+    );
+
+    expect(report.summary.expenseCount).toBe(2);
+    expect(report.summary.totalAmount).toBe(200);
+  });
+
+  it("profit report: expenses from the same days only", async () => {
+    for (const day of days) {
+      await ExpenseService.createExpense(
+        { expense: `Dec ${day}`, date: new Date(`2026-12-${day}`), amount: 100 },
+        ownerId,
+      );
+    }
+
+    const report = await ReportService.getProfitReport({ ...boundary, view: "category" });
+
+    expect(report.summary.expenses).toBe(200);
+  });
+
+  it("purchase report: both end days, nothing from the day before", async () => {
+    const vendor = await makeVendor();
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    for (const day of days) {
+      await PurchaseService.createPurchase(
+        {
+          invoiceNo: undefined,
+          vendorId: vendor.id,
+          purchaseDate: new Date(`2026-12-${day}`),
+          notes: undefined,
+          items: [
+            {
+              productId: product.id,
+              batchNo: undefined,
+              quantity: 1,
+              unitCost: 100,
+              totalCost: 100,
+              purchaseType: PurchaseType.FULL,
+            },
+          ],
+        },
+        ownerId,
+      );
+    }
+
+    const report = await ReportService.getPurchaseReport(
+      { ...boundary, page: 1, limit: 10 },
+      owner(),
+    );
+
+    expect(report.summary.invoiceCount).toBe(2);
+    expect(report.summary.totalAmount).toBe(200);
+  });
+});
+
 describe("profit report", () => {
   const profitRange = { from: daysAgo(30), to: today };
 

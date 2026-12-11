@@ -12,6 +12,7 @@ import {
   type SaleExportRow,
 } from "@/module/report/report.export";
 import { toSaleLines } from "@/module/report/report.lines";
+import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(async ({ userId, permissions, isOwner }) => {
@@ -32,7 +33,7 @@ export async function GET(req: NextRequest) {
       filenameBase: "arb_sale_report",
       meta: [
         `Date Range: ${params.from} to ${params.to}`,
-        `Generated: ${new Date().toLocaleString("en-IN")}`,
+        `Generated: ${formatBusinessDateTime(new Date())}`,
         `Total Invoices: ${rows.length}`,
       ],
       columns: saleExportColumns(),

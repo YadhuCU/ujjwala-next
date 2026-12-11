@@ -183,6 +183,24 @@ describe("date filtering", () => {
 
     expect(data.map((e) => e.expense)).toEqual(["August"]);
   });
+
+  // `date` is a calendar date; the start of the 6th in India is 18:30 UTC on
+  // the 5th, which a date column used to read as the 5th and let it in.
+  it("includes both end days and nothing from the day before", async () => {
+    for (const day of ["05", "06", "08", "09"]) {
+      await ExpenseService.createExpense(
+        { expense: `Dec ${day}`, date: new Date(`2026-12-${day}`), amount: 100 },
+        ownerId,
+      );
+    }
+
+    const { data } = await ExpenseService.getExpenses(
+      { ...query, from: new Date("2026-12-06"), to: new Date("2026-12-08") },
+      owner(),
+    );
+
+    expect(data.map((e) => e.expense).sort()).toEqual(["Dec 06", "Dec 08"]);
+  });
 });
 
 describe("expense activity log", () => {
