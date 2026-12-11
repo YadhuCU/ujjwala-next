@@ -19,7 +19,7 @@ import type {
   ExpenseQuery,
   UpdateExpenseInput,
 } from "./expense.payload.schema";
-import { businessDayRange } from "@/lib/business-day";
+import { calendarDayRange } from "@/lib/business-day";
 
 // =============================================================================
 // CONSTANTS
@@ -109,8 +109,8 @@ export async function getExpenses(query: ExpenseQuery, actor: ExpenseActor) {
       expense: { contains: search, mode: "insensitive" as const },
     }),
     ...((from || to) && {
-      // Whole India days — see businessDayRange
-      date: businessDayRange(from, to),
+      // A date-only column — see calendarDayRange
+      date: calendarDayRange(from, to),
     }),
   };
 

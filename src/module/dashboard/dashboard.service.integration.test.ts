@@ -127,6 +127,24 @@ describe("KPIs", () => {
     expect(data.kpis.totalProfit).toBe(150);
   });
 
+  // Expense.date is a calendar date; the period used to reach back to the
+  // day before it, since its first instant is 18:30 UTC on that day.
+  it("counts expenses from the period's own days only", async () => {
+    for (const day of ["05", "06", "08", "09"]) {
+      await ExpenseService.createExpense(
+        { expense: `Dec ${day}`, date: new Date(`2026-12-${day}`), amount: 100 },
+        ownerId,
+      );
+    }
+
+    const data = await DashboardService.getDashboard(
+      { view: "day", from: "2026-12-06", to: "2026-12-08" },
+      owner(),
+    );
+
+    expect(data.kpis.totalExpenses).toBe(200);
+  });
+
   it("counts collections from the payment ledger and from domestic rounds", async () => {
     await sell(ownerId, 1000, 1);
     await CustomerTxnService.recordPayment(

@@ -14,7 +14,7 @@ import {
 } from "@/generated/client";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
-import { businessDayKey, businessDayRange } from "@/lib/business-day";
+import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
 import {
   count,
@@ -405,8 +405,8 @@ export async function getPurchases(query: PurchaseQuery) {
     isDeleted: false,
     ...(vendorId && { vendorId }),
     ...((from || to) && {
-      // Whole India days — see businessDayRange
-      purchaseDate: businessDayRange(from, to),
+      // A date-only column — see calendarDayRange
+      purchaseDate: calendarDayRange(from, to),
     }),
   };
 

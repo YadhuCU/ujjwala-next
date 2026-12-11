@@ -1,9 +1,13 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   addBusinessDays,
+  businessDate,
   businessDayRange,
   businessDayKey,
+  calendarDayRange,
   endOfBusinessDay,
+  formatBusinessDate,
+  formatBusinessDateTime,
   startOfBusinessDay,
 } from "./business-day";
 
@@ -71,5 +75,49 @@ describe("businessDayRange", () => {
   it("leaves out whichever end is missing", () => {
     expect(businessDayRange(undefined, new Date("2026-09-30"))).not.toHaveProperty("gte");
     expect(businessDayRange(new Date("2026-09-30"))).not.toHaveProperty("lte");
+  });
+});
+
+// A `@db.Date` column is compared on the UTC date of the bound. The start of
+// the 6th in India is 18:30 UTC on the 5th, so businessDayRange would let the
+// 5th in; calendarDayRange bounds on the dates themselves.
+describe("calendarDayRange", () => {
+  it("bounds a date-only column on the calendar dates picked", () => {
+    const range = calendarDayRange(new Date("2026-12-06"), new Date("2026-12-08"));
+
+    expect(range.gte?.toISOString()).toBe("2026-12-06T00:00:00.000Z");
+    expect(range.lte?.toISOString()).toBe("2026-12-08T00:00:00.000Z");
+  });
+
+  it("reads an instant as its India day", () => {
+    // 01:00 on the 6th in India is still the 5th in UTC
+    expect(businessDate(new Date("2026-12-05T19:30:00.000Z")).toISOString()).toBe(
+      "2026-12-06T00:00:00.000Z",
+    );
+  });
+
+  it("leaves out whichever end is missing", () => {
+    expect(calendarDayRange(undefined, new Date("2026-12-08"))).not.toHaveProperty("gte");
+    expect(calendarDayRange(new Date("2026-12-06"))).not.toHaveProperty("lte");
+  });
+});
+
+describe("formatBusinessDate and formatBusinessDateTime", () => {
+  // 02:00 on 6 Dec in Kochi — still the 5th on a UTC server
+  const earlyMorning = new Date("2026-12-05T20:30:00.000Z");
+
+  it.each(["UTC", "Asia/Kolkata", "America/New_York"])(
+    "show the India date and time whatever the server runs in (%s)",
+    (tz) => {
+      process.env.TZ = tz;
+
+      expect(formatBusinessDate(earlyMorning)).toBe("6/12/2026");
+      expect(formatBusinessDateTime(earlyMorning)).toMatch(/^6\/12\/2026, 2:00:00\s?am$/i);
+    },
+  );
+
+  it("keeps a stored calendar date on its own day", () => {
+    process.env.TZ = "UTC";
+    expect(formatBusinessDate("2026-12-06T00:00:00.000Z")).toBe("6/12/2026");
   });
 });

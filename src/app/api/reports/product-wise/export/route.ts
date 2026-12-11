@@ -10,6 +10,7 @@ import {
   buildExportResponse,
   productWiseExportColumns,
 } from "@/module/report/report.export";
+import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(
@@ -26,7 +27,7 @@ export async function GET(req: NextRequest) {
         filenameBase: "product_wise_report",
         meta: [
           `Date Range: ${params.from} to ${params.to}`,
-          `Generated: ${new Date().toLocaleString("en-IN")}`,
+          `Generated: ${formatBusinessDateTime(new Date())}`,
           `Total Sales Qty: ${summary.salesQty}`,
           `Total Sale Amount: ${summary.totalAmount.toFixed(2)}`,
         ],

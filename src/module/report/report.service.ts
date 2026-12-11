@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import {
   businessDayKey,
-  businessDayRange,
+  calendarDayRange,
   endOfBusinessDay,
   startOfBusinessDay,
 } from "@/lib/business-day";
@@ -93,6 +93,8 @@ type SaleHeader = {
 
 // The UI sends plain dates — the end date has to cover the whole day, in India
 // time rather than the server's (business-day.ts explains why that matters).
+// `fromDate` / `toDate` bound a timestamp (`createdAt`); `dateRange` is the
+// same days for a date-only column (`purchaseDate`, `Expense.date`).
 function assertAndNormalizeRange(from: Date, to: Date) {
   const fromDate = startOfBusinessDay(new Date(from));
   const toDate = endOfBusinessDay(new Date(to));
@@ -100,7 +102,7 @@ function assertAndNormalizeRange(from: Date, to: Date) {
   if (fromDate > toDate)
     throw new BadRequestError("from date must not be after to date");
 
-  return { fromDate, toDate };
+  return { fromDate, toDate, dateRange: calendarDayRange(from, to) };
 }
 
 function authorFilter(
@@ -232,11 +234,11 @@ export async function getSaleReportRows(
 // =============================================================================
 
 function buildPurchaseWhere(query: PurchaseReportQuery, actor: ReportActor) {
-  const { fromDate, toDate } = assertAndNormalizeRange(query.from, query.to);
+  const { dateRange } = assertAndNormalizeRange(query.from, query.to);
 
   return {
     isDeleted: false,
-    purchaseDate: { gte: fromDate, lte: toDate },
+    purchaseDate: dateRange,
     ...(query.vendorId && { vendorId: query.vendorId }),
     ...authorFilter(actor, query.staffId),
   };
@@ -292,11 +294,11 @@ export async function getPurchaseReportRows(
 // =============================================================================
 
 function buildExpenseWhere(query: ExpenseReportQuery, actor: ReportActor) {
-  const { fromDate, toDate } = assertAndNormalizeRange(query.from, query.to);
+  const { dateRange } = assertAndNormalizeRange(query.from, query.to);
 
   return {
     isDeleted: false,
-    date: { gte: fromDate, lte: toDate },
+    date: dateRange,
     ...authorFilter(actor, query.staffId),
   };
 }
@@ -926,7 +928,7 @@ function toProfitInvoice(
 }
 
 export async function getProfitReport(query: ProfitReportQuery) {
-  const { fromDate, toDate } = assertAndNormalizeRange(query.from, query.to);
+  const { fromDate, toDate, dateRange } = assertAndNormalizeRange(query.from, query.to);
   const where = { isDeleted: false, createdAt: { gte: fromDate, lte: toDate } };
   const categories: readonly ProfitCategory[] = query.category
     ? [query.category]
@@ -944,7 +946,7 @@ export async function getProfitReport(query: ProfitReportQuery) {
     query.category
       ? null
       : prisma.expense.aggregate({
-          where: { isDeleted: false, date: { gte: fromDate, lte: toDate } },
+          where: { isDeleted: false, date: dateRange },
           _sum: { amount: true },
         }),
   ]);
@@ -1007,7 +1009,7 @@ export async function getFieldStaffReport(
         isDeleted: false,
         ...byStaff,
         // An invoice is dated by its invoice date, a whole India day
-        invoiceDate: businessDayRange(query.from, query.to),
+        invoiceDate: calendarDayRange(query.from, query.to),
       },
       select: {
         invoiceDate: true,

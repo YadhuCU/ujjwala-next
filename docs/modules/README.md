@@ -100,6 +100,11 @@ product cannot move across the cylinder line once it has history
 (`assertTypeChangeAllowed`); list `from`/`to` filters are whole India days
 (`businessDayRange` in `src/lib/business-day.ts`).
 
+Fixed 2026-12-11: a `from` filter on a date-only column (purchase, commercial
+invoice and expense dates) took in the day before it, and export dates
+followed the server's timezone. Date columns now use `calendarDayRange`,
+exports `formatBusinessDate` — see `_platform.md`, "Time".
+
 1. **Customer opening holdings cannot be changed after creation.** The update
    payload does not carry them; a mistake at onboarding stays. A product
    decision (opening figures are migration data), not a bug.

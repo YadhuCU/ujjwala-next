@@ -1,7 +1,7 @@
 import type { ExportFormat } from "./report.payload.schema";
 import type { SaleLine } from "./report.lines";
 import { receiptTypeLabel, type CustomerWiseLine } from "./report.rollup";
-import { businessDayKey } from "@/lib/business-day";
+import { businessDayKey, formatBusinessDate } from "@/lib/business-day";
 import { invoiceBalance } from "@/lib/invoice-balance";
 import {
   FIELD_STAFF_CATEGORY_LABEL,
@@ -104,7 +104,7 @@ export function saleExportColumns({
     { header: "Tr No", value: (l) => l.sale.trNo ?? "" },
     {
       header: "Date",
-      value: (l) => new Date(l.sale.createdAt).toLocaleDateString("en-IN"),
+      value: (l) => formatBusinessDate(l.sale.createdAt),
     },
     withFieldStaff
       ? { header: "Field Staff", value: (l) => l.sale.fieldStaff?.name ?? "" }

@@ -7,6 +7,7 @@ import {
 } from "@/module/report/report.payload.schema";
 import * as ReportService from "@/module/report/report.service";
 import { buildExportResponse } from "@/module/report/report.export";
+import { formatBusinessDate, formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
   return withAuth(async ({ userId, permissions, isOwner }) => {
@@ -31,7 +32,7 @@ export async function GET(req: NextRequest) {
       filenameBase: "expense_report",
       meta: [
         `Date Range: ${params.from} to ${params.to}`,
-        `Generated: ${new Date().toLocaleString("en-IN")}`,
+        `Generated: ${formatBusinessDateTime(new Date())}`,
         `Total Expenses: ${rows.length}`,
         `Total Amount: ${totalAmount.toFixed(2)}`,
       ],
@@ -39,7 +40,7 @@ export async function GET(req: NextRequest) {
         {
           header: "Date",
           value: (e) =>
-            e.date ? new Date(e.date).toLocaleDateString("en-IN") : "",
+            e.date ? formatBusinessDate(e.date) : "",
         },
         { header: "Expense", value: (e) => e.expense ?? "" },
         { header: "Amount", value: (e) => Number(e.amount ?? 0).toFixed(2) },
