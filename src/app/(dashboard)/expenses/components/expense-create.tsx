@@ -1,5 +1,6 @@
 "use client";
 
+import { format } from "date-fns";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useApiMutation } from "@/hooks/use-api";
@@ -20,7 +21,9 @@ export function ExpenseCreateComponent() {
 
   return (
     <ExpenseForm
-      onSubmit={(values) => createMutation.mutate(values)}
+      onSubmit={(values) =>
+        createMutation.mutate({ ...values, date: format(values.date, "yyyy-MM-dd") })
+      }
       isPending={createMutation.isPending}
     />
   );

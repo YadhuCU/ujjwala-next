@@ -1,4 +1,5 @@
 import { CommercialSaleType, PaymentType } from "@/generated/enums";
+import { format } from "date-fns";
 import { z } from "zod";
 
 const emptyToUndefined = (value: string) =>
@@ -100,7 +101,9 @@ export type CommercialSaleFormValues = z.infer<typeof CommercialSaleFormSchema>;
 export type CommercialSaleFormRow = CommercialSaleFormValues["items"][number];
 
 /** What the form posts: sale lines, and empties collected per product. */
-export type CommercialSalePayload = Omit<CommercialSaleFormValues, "items"> & {
+export type CommercialSalePayload = Omit<CommercialSaleFormValues, "items" | "invoiceDate"> & {
+  /** `yyyy-MM-dd`: the day as picked, never `toISOString()` (a day early in India). */
+  invoiceDate: string;
   items: {
     stockId: number;
     saleType: CommercialSaleType;
@@ -150,6 +153,7 @@ export function toCommercialSalePayload(
 
   return {
     ...values,
+    invoiceDate: format(values.invoiceDate, "yyyy-MM-dd"),
     items,
     returns: [...collected].map(([productId, quantity]) => ({ productId, quantity })),
   };

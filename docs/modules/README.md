@@ -105,6 +105,11 @@ invoice and expense dates) took in the day before it, and export dates
 followed the server's timezone. Date columns now use `calendarDayRange`,
 exports `formatBusinessDate` — see `_platform.md`, "Time".
 
+Fixed 2026-12-16: a date picked on the purchase, commercial invoice or expense
+form was saved as the day before (local midnight went out as 18:30 UTC the
+previous day). The payloads now store the India day; rows saved before the
+fix keep the earlier date.
+
 1. **Customer opening holdings cannot be changed after creation.** The update
    payload does not carry them; a mistake at onboarding stays. A product
    decision (opening figures are migration data), not a bug.

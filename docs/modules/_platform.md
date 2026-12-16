@@ -90,6 +90,13 @@ A list or report filter picks one of two ranges, by the column's type:
   lists; purchase, expense, profit and field staff reports; the dashboard's
   expense total).
 
+Writing one goes the same way: each payload field for a date-only column is
+`z.coerce.date().transform(businessDate)`. A date picked in India is local
+midnight, which JSON sends as 18:30 UTC the day before, and Postgres stores the
+UTC date — so picking the 16th saved and listed the 15th (fixed 2026-12-16:
+purchase date, commercial invoice date, expense date). The forms also send the
+picked day as `format(date, "yyyy-MM-dd")`; the server no longer depends on it.
+
 Dates written into exports go through `formatBusinessDate` /
 `formatBusinessDateTime`, which format in `Asia/Kolkata`; a bare
 `toLocaleDateString("en-IN")` uses the server's zone, so on a UTC server a

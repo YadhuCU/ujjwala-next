@@ -1,5 +1,6 @@
 "use client";
 
+import { format } from "date-fns";
 import { useRouter, useParams } from "next/navigation";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -52,7 +53,9 @@ export function UpdatePurchaseComponent() {
     <PurchaseForm
       defaultValues={formValues}
       isEditMode
-      onSubmit={(v) => updateMutation.mutate(v)}
+      onSubmit={(v) =>
+        updateMutation.mutate({ ...v, purchaseDate: format(v.purchaseDate, "yyyy-MM-dd") })
+      }
       isPending={updateMutation.isPending}
     />
   );

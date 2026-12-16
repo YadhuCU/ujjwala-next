@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { PERMISSIONS } from "@/lib/permissions";
 import { makeUser } from "@/test/factories";
+import { CreateExpenseSchema, UpdateExpenseSchema } from "./expense.payload.schema";
 import * as ExpenseService from "./expense.service";
 
 let ownerId: number;
@@ -220,5 +221,32 @@ describe("expense activity log", () => {
     expect(logs.map((l) => l.action)).toEqual(["CREATE", "UPDATE", "DELETE"]);
     expect(logs.every((l) => l.actorId === staffId && l.reference === "Staff fuel")).toBe(true);
     expect(logs[1].summary).toBe("Amount ₹500.00 → ₹650.00");
+  });
+});
+
+describe("a picked date", () => {
+  // A browser in India sends a picked 16 Dec as local midnight, 18:30 UTC on
+  // the 15th. Postgres keeps the UTC date of what it is given, so without the
+  // payload's businessDate this row was stored, and listed, as the 15th.
+  it("is stored as the India day the user picked", async () => {
+    const input = CreateExpenseSchema.parse({
+      expense: "Picked",
+      date: "2026-12-15T18:30:00.000Z",
+      amount: 100,
+    });
+    const created = await ExpenseService.createExpense(input, ownerId);
+
+    const [row] = await prisma.$queryRaw<{ d: string }[]>`
+      SELECT date::text AS d FROM expenses WHERE id = ${created.id}`;
+    expect(row.d).toBe("2026-12-16");
+
+    await ExpenseService.updateExpense(
+      created.id,
+      UpdateExpenseSchema.parse({ expense: "Picked", date: "2026-12-16", amount: 100 }),
+      owner(),
+    );
+    const [after] = await prisma.$queryRaw<{ d: string }[]>`
+      SELECT date::text AS d FROM expenses WHERE id = ${created.id}`;
+    expect(after.d).toBe("2026-12-16");
   });
 });
