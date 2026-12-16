@@ -57,7 +57,15 @@ export function businessDayRange(
   };
 }
 
-/** The business day containing `instant`, as a `@db.Date` holds it: midnight UTC. */
+/**
+ * The business day containing `instant`, as a `@db.Date` holds it: midnight UTC.
+ *
+ * Also what every write to a date-only column goes through (the payload
+ * schemas' `.transform(businessDate)`). A date picked in India is local
+ * midnight, which JSON sends as 18:30 UTC the day before, and Postgres keeps
+ * only that UTC date — so picking the 16th stored the 15th. `"2026-12-16"` and
+ * `"2026-12-15T18:30:00.000Z"` both come out as the 16th.
+ */
 export function businessDate(instant: Date): Date {
   return new Date(`${businessDayKey(instant)}T00:00:00.000Z`);
 }

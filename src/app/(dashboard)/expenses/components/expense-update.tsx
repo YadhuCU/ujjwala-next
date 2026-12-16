@@ -1,5 +1,6 @@
 "use client";
 
+import { format } from "date-fns";
 import { useRouter, useParams } from "next/navigation";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -41,7 +42,9 @@ export function ExpenseUpdateComponent() {
     <ExpenseForm
       defaultValues={formDefaults}
       isEditMode
-      onSubmit={(values) => updateMutation.mutate(values)}
+      onSubmit={(values) =>
+        updateMutation.mutate({ ...values, date: format(values.date, "yyyy-MM-dd") })
+      }
       isPending={updateMutation.isPending}
     />
   );

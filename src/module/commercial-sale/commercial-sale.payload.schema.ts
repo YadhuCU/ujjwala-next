@@ -1,5 +1,6 @@
 import { CommercialSaleType, PaymentType } from "@/generated/enums";
 import { z } from "zod";
+import { businessDate } from "@/lib/business-day";
 
 const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
 
@@ -27,7 +28,8 @@ export const CommercialSaleReturnPayloadSchema = z.object({
 
 const CommercialSalePayloadSchema = z.object({
   customerId: z.preprocess(emptyToUndefined, z.number().int()),
-  invoiceDate: z.coerce.date(),
+  // A date-only column: store the India day the client meant (see businessDate)
+  invoiceDate: z.coerce.date().transform(businessDate),
   paymentType: z.enum(PaymentType),
   paidAmount: z.number().min(0),
   // Whose round it was. Only someone allowed to record for others may name

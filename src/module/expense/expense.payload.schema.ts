@@ -1,10 +1,12 @@
 import { z } from "zod";
+import { businessDate } from "@/lib/business-day";
 
 const emptyToUndefined = (v: unknown) => (v === "" ? undefined : v);
 
 const ExpensePayloadSchema = z.object({
   expense: z.string().trim().min(1).max(100),
-  date: z.coerce.date(),
+  // A date-only column: store the India day the client meant (see businessDate)
+  date: z.coerce.date().transform(businessDate),
   amount: z.number().min(0),
 });
 

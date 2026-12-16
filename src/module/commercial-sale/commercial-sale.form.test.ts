@@ -81,6 +81,16 @@ describe("toCommercialSalePayload", () => {
     expect(payload.items).toEqual([]);
     expect(payload.returns).toEqual([{ productId: 2, quantity: 5 }]);
   });
+
+  it("sends the invoice date as the day picked, not an ISO instant", () => {
+    // The date picker gives local midnight; toISOString() would make it the
+    // day before in India
+    const payload = toCommercialSalePayload(
+      { ...header, invoiceDate: new Date(2026, 11, 16), items: [] },
+      productOfStock,
+    );
+    expect(payload.invoiceDate).toBe("2026-12-16");
+  });
 });
 
 describe("rowsFromSale", () => {

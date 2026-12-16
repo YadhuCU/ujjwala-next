@@ -1,5 +1,6 @@
 import { PurchaseType } from "@/generated/enums";
 import { z } from "zod";
+import { businessDate } from "@/lib/business-day";
 
 const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
 
@@ -25,7 +26,8 @@ const PurchasePayloadSchema = z.object({
 
   vendorId: z.number().int(),
 
-  purchaseDate: z.coerce.date(),
+  // A date-only column: store the India day the client meant (see businessDate)
+  purchaseDate: z.coerce.date().transform(businessDate),
 
   notes: z.preprocess(emptyToUndefined, z.string().optional()),
 
