@@ -110,6 +110,10 @@ form was saved as the day before (local midnight went out as 18:30 UTC the
 previous day). The payloads now store the India day; rows saved before the
 fix keep the earlier date.
 
+Fixed 2026-12-16: deleting the only sale from a batch left that batch, and the
+purchase it came from, locked against edit and delete for good — the check
+counted the deleted sale's line items. It now counts live sales only.
+
 1. **Customer opening holdings cannot be changed after creation.** The update
    payload does not carry them; a mistake at onboarding stays. A product
    decision (opening figures are migration data), not a bug.

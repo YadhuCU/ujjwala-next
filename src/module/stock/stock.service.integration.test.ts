@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { ProductType, PurchaseType, TxnType } from "@/generated/client";
+import {
+  CommercialSaleType,
+  PaymentType,
+  ProductType,
+  PurchaseType,
+  TxnType,
+} from "@/generated/client";
 import { prisma } from "@/lib/prisma";
 import {
   assertGodownMatchesLedger,
@@ -11,6 +17,7 @@ import {
 } from "@/test/factories";
 import * as StockService from "./stock.service";
 import * as PurchaseService from "@/module/purchase/purchase.service";
+import * as CommercialSaleService from "@/module/commercial-sale/commercial-sale.service";
 
 let userId: number;
 
@@ -187,6 +194,44 @@ describe("updateStock", () => {
         userId,
       ),
     ).rejects.toThrow(/used in sales/);
+  });
+});
+
+describe("a batch whose only sale was deleted", () => {
+  // The sale's lines stay behind under a soft-deleted header, but the stock is
+  // back; until 2026-12-16 the batch stayed locked for good.
+  it("can be edited and deleted again", async () => {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    const customer = await makeCustomer();
+    const stock = await StockService.createStock(batchInput(product.id, { quantity: 10 }), userId);
+
+    const sale = await CommercialSaleService.createCommercialSale(
+      {
+        customerId: customer.id,
+        invoiceDate: new Date(),
+        paymentType: PaymentType.CASH,
+        paidAmount: 0,
+        notes: undefined,
+        items: [
+          { stockId: stock.id, saleType: CommercialSaleType.SALE, quantity: 2, salePrice: 1000 },
+        ],
+        returns: [],
+      },
+      userId,
+    );
+    await CommercialSaleService.deleteCommercialSale(sale.id, userId);
+
+    await StockService.updateStock(
+      stock.id,
+      { ...batchInput(product.id, { quantity: 12 }), reason: "recount" },
+      userId,
+    );
+    expect((await godownOf(product.id)).filledQty).toBe(12);
+
+    await StockService.deleteStock(stock.id, { reason: "entered twice" }, userId);
+    expect((await godownOf(product.id)).filledQty).toBe(0);
+    const { filled } = await assertGodownMatchesLedger(product.id);
+    expect(filled[0]).toBe(filled[1]);
   });
 });
 

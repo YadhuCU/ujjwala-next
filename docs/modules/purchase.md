@@ -28,7 +28,10 @@ godown cache. `batchNo` is the vendor's, or `BATCH-{yyyymmdd}-P{purchaseId}-PR{p
 (India date, `businessDayKey`). The same value is written to `PurchaseItem` and `Stock`.
 
 **Update / delete.** Allowed only while **none** of the purchase's batches appear
-on any sale line (`assertStockNotInUse`). Void-and-repost: inverted ledger rows
+on a line of a sale that still stands (`assertStockNotInUse`). A deleted sale
+keeps its line items under a soft-deleted header but has already put the stock
+back, so it no longer counts (fixed 2026-12-16: it used to lock the purchase for
+good). Void-and-repost: inverted ledger rows
 (`reverseCylinderTransactions`), godown reversed, batches soft-deleted with
 `batchNo` mangled to `…_VOID_<id>` (frees the unique slot for the repost), items
 hard-deleted, then the create path reruns. The FILL guard on update runs **after**

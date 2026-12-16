@@ -134,10 +134,15 @@ async function isSoldFrom(
 ): Promise<boolean> {
   if (stockIds.length === 0) return false;
 
+  // A deleted sale keeps its line items (only the header is soft-deleted) but
+  // has already put its stock back, so it no longer holds the batch.
+  const stockId = { in: stockIds };
   const [dom, arb, com] = await Promise.all([
-    tx.domSaleItem.count({ where: { stockId: { in: stockIds } } }),
-    tx.arbSaleItem.count({ where: { stockId: { in: stockIds } } }),
-    tx.commercialSaleItem.count({ where: { stockId: { in: stockIds } } }),
+    tx.domSaleItem.count({ where: { stockId, domSale: { isDeleted: false } } }),
+    tx.arbSaleItem.count({ where: { stockId, arbSale: { isDeleted: false } } }),
+    tx.commercialSaleItem.count({
+      where: { stockId, commercialSale: { isDeleted: false } },
+    }),
   ]);
 
   return dom + arb + com > 0;
