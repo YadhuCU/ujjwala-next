@@ -281,7 +281,9 @@ Other module-specific rules:
   `GodownInventory.emptyQty >= qty` per product); `FULL` = brand-new full
   cylinders. Every line creates a `Stock` batch; `batchNo` comes from the vendor
   or is generated as `BATCH-{yyyymmdd}-P{purchaseId}-PR{productId}-{n}`. A purchase
-  can only be updated or deleted while **none** of its batches appear in a sale.
+  can only be updated or deleted while **none** of its batches appear in a sale
+  that still stands (a deleted sale keeps its lines but has put the stock back,
+  so it does not count; same for a manual stock batch).
   Its **prices** can be corrected at any time (`correctPurchasePrices`): unit
   cost moves no cylinders, so the line, its batch's `productCost` and the total
   change in place, past profit follows, and each change is logged in the

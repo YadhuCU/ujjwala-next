@@ -49,10 +49,14 @@ function assertManualBatch(stock: { purchaseId: number | null }) {
 }
 
 async function assertBatchNotSold(tx: Prisma.TransactionClient, id: number) {
+  // Lines of a deleted sale stay behind with a soft-deleted header; that sale
+  // has already put its stock back, so it no longer holds the batch.
   const [dom, arb, com] = await Promise.all([
-    tx.domSaleItem.count({ where: { stockId: id } }),
-    tx.arbSaleItem.count({ where: { stockId: id } }),
-    tx.commercialSaleItem.count({ where: { stockId: id } }),
+    tx.domSaleItem.count({ where: { stockId: id, domSale: { isDeleted: false } } }),
+    tx.arbSaleItem.count({ where: { stockId: id, arbSale: { isDeleted: false } } }),
+    tx.commercialSaleItem.count({
+      where: { stockId: id, commercialSale: { isDeleted: false } },
+    }),
   ]);
 
   if (dom + arb + com > 0)

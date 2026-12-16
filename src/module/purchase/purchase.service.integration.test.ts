@@ -17,6 +17,7 @@ import {
   seedGodown,
 } from "@/test/factories";
 import * as PurchaseService from "./purchase.service";
+import * as ArbSaleService from "@/module/arb-sale/arb-sale.service";
 import * as CommercialSaleService from "@/module/commercial-sale/commercial-sale.service";
 import * as ReportService from "@/module/report/report.service";
 
@@ -264,6 +265,111 @@ describe("updatePurchase", () => {
         userId,
       ),
     ).rejects.toThrow(/used in sales/);
+  });
+});
+
+// A deleted sale keeps its line items (only its header is soft-deleted), but it
+// has put the stock back. Until 2026-12-16 those lines still counted as sold,
+// so the purchase stayed locked for good.
+describe("a purchase whose only sale was deleted", () => {
+  it("can be edited and deleted again (commercial)", async () => {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    const purchase = await PurchaseService.createPurchase(purchaseInput(product.id), userId);
+    const customer = await makeCustomer();
+
+    const sale = await CommercialSaleService.createCommercialSale(
+      {
+        customerId: customer.id,
+        invoiceDate: new Date(),
+        paymentType: PaymentType.CASH,
+        paidAmount: 0,
+        notes: undefined,
+        items: [
+          {
+            stockId: purchase.stocks[0].id,
+            saleType: CommercialSaleType.SALE,
+            quantity: 3,
+            salePrice: 1000,
+          },
+        ],
+        returns: [],
+      },
+      userId,
+    );
+    expect((await PurchaseService.getPurchaseById(purchase.id)).soldFrom).toBe(true);
+
+    await CommercialSaleService.deleteCommercialSale(sale.id, userId);
+    expect((await PurchaseService.getPurchaseById(purchase.id)).soldFrom).toBe(false);
+
+    await PurchaseService.updatePurchase(
+      purchase.id,
+      purchaseInput(product.id, { quantity: 4 }),
+      userId,
+    );
+    expect((await godownOf(product.id)).filledQty).toBe(4);
+    const { filled } = await assertGodownMatchesLedger(product.id);
+    expect(filled[0]).toBe(filled[1]);
+
+    await PurchaseService.deletePurchase(purchase.id, userId);
+    expect((await godownOf(product.id)).filledQty).toBe(0);
+  });
+
+  it("can be deleted again (ARB)", async () => {
+    const product = await makeProduct(ProductType.ARB);
+    const purchase = await PurchaseService.createPurchase(purchaseInput(product.id), userId);
+    const customer = await makeCustomer();
+
+    const sale = await ArbSaleService.createArbSale(
+      {
+        customerId: customer.id,
+        paymentType: PaymentType.CASH,
+        paidAmount: 0,
+        discount: undefined,
+        notes: undefined,
+        items: [{ stockId: purchase.stocks[0].id, quantity: 2, salePrice: 500 }],
+      },
+      userId,
+    );
+    await ArbSaleService.deleteArbSale(sale.id, userId);
+
+    await PurchaseService.deletePurchase(purchase.id, userId);
+    expect(
+      (await prisma.purchase.findUniqueOrThrow({ where: { id: purchase.id } })).isDeleted,
+    ).toBe(true);
+  });
+
+  it("stays locked while another sale from it is still live", async () => {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    const purchase = await PurchaseService.createPurchase(purchaseInput(product.id), userId);
+    const customer = await makeCustomer();
+    const sell = () =>
+      CommercialSaleService.createCommercialSale(
+        {
+          customerId: customer.id,
+          invoiceDate: new Date(),
+          paymentType: PaymentType.CASH,
+          paidAmount: 0,
+          notes: undefined,
+          items: [
+            {
+              stockId: purchase.stocks[0].id,
+              saleType: CommercialSaleType.SALE,
+              quantity: 1,
+              salePrice: 1000,
+            },
+          ],
+          returns: [],
+        },
+        userId,
+      );
+
+    const first = await sell();
+    await sell();
+    await CommercialSaleService.deleteCommercialSale(first.id, userId);
+
+    await expect(PurchaseService.deletePurchase(purchase.id, userId)).rejects.toThrow(
+      /used in sales/,
+    );
   });
 });
 

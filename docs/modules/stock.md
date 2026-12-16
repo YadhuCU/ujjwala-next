@@ -17,7 +17,8 @@ productCost?, vendorId?, purchaseId?, isDeleted, createdAt }`. Serializer adds
   the quantity delta (`postManualQuantityDelta`), because nothing else would tell
   the cylinder ledger those cylinders exist. So every manual stock write needs a
   `reason`. Skipped for non-cylinder products.
-- Refused once the batch appears on any sale line (`assertBatchNotSold`).
+- Refused while the batch appears on a line of a sale that still stands
+  (`assertBatchNotSold`); a deleted sale's lines do not count.
 - `GET /api/stock?type=&includeEmpty=` — lists hide drained batches unless
   `includeEmpty=true`. Sale forms want stock on hand; the stock page wants all.
 - API list order is **newest first** (the stock page wants that).
