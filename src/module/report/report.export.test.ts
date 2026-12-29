@@ -5,7 +5,7 @@ import {
   saleExportColumns,
   type SaleExportRow,
 } from "./report.export";
-import { toSaleLines } from "./report.lines";
+import { toSaleLines, toSaleLinesWithEmpties } from "./report.lines";
 import { toCustomerWiseLines } from "./report.rollup";
 
 function buildRow(overrides: Partial<SaleExportRow> = {}): SaleExportRow {
@@ -73,17 +73,37 @@ describe("saleExportColumns", () => {
     expect(total.value(second)).toBe("");
   });
 
-  it("adds a custody column only when asked", () => {
-    expect(saleExportColumns().map((c) => c.header)).not.toContain(
-      "Cylinders With Customer",
-    );
+  it("adds the empties and custody columns only when asked", () => {
+    const plain = saleExportColumns().map((c) => c.header);
+    expect(plain).not.toContain("Empties Taken");
+    expect(plain).not.toContain("Cylinders With Customer");
+  });
 
-    const custody = saleExportColumns({ withCustody: true }).find(
-      (c) => c.header === "Cylinders With Customer",
-    )!;
+  it("writes the empties taken and what the customer then holds", () => {
+    const columns = saleExportColumns({
+      withType: true,
+      withEmpties: true,
+      withCustody: true,
+    });
+    const lines = toSaleLinesWithEmpties([
+      buildRow({
+        items: [{ ...buildRow().items[0], productId: 3 }],
+        returns: [
+          { productId: 3, quantity: 5, product: { name: "19 kg Commercial" } },
+          { productId: 6, quantity: 2, product: { name: "47.5 kg" } },
+        ],
+        custodyAfter: { 3: 1, 6: 0 },
+      }),
+    ]);
+    const cells = (header: string) =>
+      lines.map((line) => columns.find((c) => c.header === header)!.value(line));
 
-    // 10 dispatched, 4 back — per line now
-    expect(custody.value(firstLine())).toBe(6);
+    expect(cells("Item")).toEqual(["19 kg Commercial", "47.5 kg"]);
+    expect(cells("Type")).toEqual(["RENT", "COLLECT"]);
+    expect(cells("Quantity")).toEqual([10, ""]);
+    // 5 collected on the invoice and 4 returned against the line since
+    expect(cells("Empties Taken")).toEqual([9, 2]);
+    expect(cells("Cylinders With Customer")).toEqual([1, 0]);
   });
 });
 

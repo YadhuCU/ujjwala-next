@@ -18,6 +18,12 @@ import { DomSaleResponse } from "@/module/dom-sale/dom-sale.serializer";
 import { ColumnDef } from "@tanstack/react-table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
+import { emptiesOf, toSaleListLines } from "@/lib/sale-empties";
+import { saleLineColumns } from "@/components/sale-line-columns";
+import { TwoLines } from "@/components/two-lines";
+
+const saleDay = (sale: DomSaleResponse) =>
+  new Date(sale.createdAt).toLocaleDateString("en-IN");
 
 export function DomSalesViewComponent() {
   const router = useRouter();
@@ -45,8 +51,13 @@ export function DomSalesViewComponent() {
 
   const columns: ColumnDef<DomSaleResponse>[] = [
     {
-      accessorKey: "trNo",
+      id: "trNo",
       header: "Tr No",
+      accessorFn: (sale) => `${sale.trNo ?? ""} ${saleDay(sale)}`,
+      // The date sits under the number, which leaves room for the item columns
+      cell: ({ row }) => (
+        <TwoLines main={row.original.trNo ?? "—"} sub={saleDay(row.original)} />
+      ),
     },
     {
       id: "fieldStaff",
@@ -55,30 +66,7 @@ export function DomSalesViewComponent() {
         sale.fieldStaff?.name ?? sale.fieldStaff?.username ?? "",
       header: "Field staff",
     },
-    {
-      accessorKey: "items",
-      header: "Items",
-      cell: ({ row }) => {
-        const items = row.original.items;
-        return items?.length > 0 ? (
-          <div className="text-sm">
-            {items.map((item, idx) => (
-              <div key={idx}>
-                {item.product?.name} x {item.quantity}
-              </div>
-            ))}
-          </div>
-        ) : (
-          "No items"
-        );
-      },
-    },
-    {
-      id: "date",
-      accessorFn: (sale) =>
-        new Date(sale.createdAt).toLocaleDateString("en-IN"),
-      header: "Date",
-    },
+    ...saleLineColumns<DomSaleResponse>(toSaleListLines),
     {
       accessorKey: "totalAmount",
       header: "Total amount",
@@ -97,7 +85,7 @@ export function DomSalesViewComponent() {
       cell: ({ row }) => {
         const p = row.original;
         return (
-          <div className="text-right space-x-2">
+          <div className="text-right">
             {viewPurchasePermission && <DomesticSaleDetailsDialog sale={p} />}
             {udpatePurchasePermission && (
               <Button variant="ghost" size="icon" asChild>
@@ -164,6 +152,7 @@ export function DomesticSaleDetailsDialog({
     (sum, item) => sum + item.quantity,
     0,
   );
+  const empties = emptiesOf(sale);
 
   return (
     <Dialog>
@@ -262,14 +251,16 @@ export function DomesticSaleDetailsDialog({
                   <tr>
                     <th className="p-3 text-left">Product</th>
                     <th className="p-3 text-left">Batch No</th>
+                    <th className="p-3 text-left">Type</th>
                     <th className="p-3 text-right">Qty</th>
+                    <th className="p-3 text-right">Empties in</th>
                     <th className="p-3 text-right">Sale Price</th>
                     <th className="p-3 text-right">Net Total</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {sale.items.map((item) => (
+                  {sale.items.map((item, index) => (
                     <tr
                       key={item.id}
                       className="border-t"
@@ -282,8 +273,14 @@ export function DomesticSaleDetailsDialog({
                         {item.stock.batchNo}
                       </td>
 
+                      <td className="p-3">{item.saleType}</td>
+
                       <td className="p-3 text-right">
                         {item.quantity}
+                      </td>
+
+                      <td className="p-3 text-right">
+                        {empties.onItem[index] || "—"}
                       </td>
 
                       <td className="p-3 text-right">
@@ -299,12 +296,16 @@ export function DomesticSaleDetailsDialog({
 
                 <tfoot className="border-t bg-muted/40 font-medium">
                   <tr>
-                    <td colSpan={2} className="p-3">
+                    <td colSpan={3} className="p-3">
                       Total
                     </td>
 
                     <td className="p-3 text-right">
                       {totalQty}
+                    </td>
+
+                    <td className="p-3 text-right">
+                      {empties.total}
                     </td>
 
                     <td />

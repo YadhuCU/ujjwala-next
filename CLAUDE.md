@@ -347,7 +347,8 @@ Other module-specific rules:
   **Field staff** (since 2026-12-08): `CommercialSale.fieldStaffId` is whose
   round it was, `createdById` who typed it in. A recorder holding
   `commercial_sale.record_for_others` (the office) names any active user who
-  can make commercial sales; anyone else is always recorded as themselves and
+  can make commercial sales — optional on the form, and left empty it is the
+  recorder; anyone else is always recorded as themselves and
   naming someone else is refused (`resolveFieldStaff`). **The form is one row
   grid**: RENT / SALE / REFILL rows, plus a form-only **COLLECT** row (product
   + empties, no stock, no charge). RENT and SALE rows carry an "Empties in"
@@ -370,9 +371,16 @@ Other module-specific rules:
   an `Actor { userId, permissions }` through `resolveScope`: own-scope users see
   only what they recorded, and all-scope users may narrow to one staff member.
   Every write refreshes the dashboard and godown queries (`use-api.ts`), since
-  they aggregate nearly everything. Sale reports show **one row per item**
+  they aggregate nearly everything. The cylinder position card leads with the
+  **19 kg** (`dashboard.featured.ts`), and Sales by type is **value**, not
+  invoice counts. Sale reports show **one row per item**
   (`report.lines.ts`, shared by the table and the export) with the invoice's
-  money on its first line only, so totals still sum correctly. Reports return
+  money on its first line only, so totals still sum correctly. **Empties on a
+  sale are counted only by `emptiesOf`** (`src/lib/sale-empties.ts`: the refill
+  swap, a domestic line's count, a commercial invoice's per-product returns),
+  shared by the lists, dialogs, reports and exports. "With Customer" is the
+  customer's holding after that invoice (`report.custody.ts`), never a line's
+  dispatched − returned, which misses empties collected on invoices. Reports return
   `{ summary, data, pagination }` (not the `ApiResponse` envelope — the report
   pages consume that shape directly); every `/export` route renders through
   `report.export.ts`, where `excel` is CSV and `pdf` is tab-separated text.

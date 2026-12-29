@@ -115,7 +115,8 @@ export function CommercialSaleForm({
 
   const { data: customers } = useCustomers();
 
-  // The office picks whose delivery this was; field staff are recorded as
+  // The office may say whose delivery this was, for the field staff report;
+  // left empty it is whoever enters it. Field staff are recorded as
   // themselves, so they get no dropdown. The server enforces the same rule.
   const { hasPermission } = usePermission();
   const canPickStaff = hasPermission(
@@ -247,14 +248,9 @@ export function CommercialSaleForm({
   const beyondInvoice = round2(Math.max(paidNow - grandTotal, 0));
 
   const handleSubmit = (values: CommercialSaleFormValues) => {
-    if (canPickStaff && !values.fieldStaffId) {
-      form.setError("fieldStaffId", {
-        message: "Select the field staff who made this delivery",
-      });
-      return;
-    }
     const payload = toCommercialSalePayload(values, productOfStock);
-    // Someone recording their own round never names a field staff
+    // Left empty, the server records whoever is entering it. Someone recording
+    // their own round never names a field staff.
     onSubmit({
       ...payload,
       fieldStaffId: canPickStaff ? values.fieldStaffId : undefined,
@@ -304,14 +300,16 @@ export function CommercialSaleForm({
                   name="fieldStaffId"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Field staff</FormLabel>
+                      <FormLabel>Field staff (optional)</FormLabel>
                       <Select
                         onValueChange={(v) => field.onChange(Number(v))}
                         value={field.value ? String(field.value) : ""}
                       >
                         <FormControl>
                           <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Who made this delivery?" />
+                            <SelectValue
+                              placeholder={`Not set — recorded as ${staffName ?? "you"}`}
+                            />
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>

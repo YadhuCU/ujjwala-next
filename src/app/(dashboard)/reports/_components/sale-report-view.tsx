@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
-import { toSaleLines } from "@/module/report/report.lines";
+import { toSaleLinesWithEmpties } from "@/module/report/report.lines";
+import { COLLECT_ONLY } from "@/lib/sale-empties";
+import { TwoLines } from "@/components/two-lines";
 import { useCustomers, useUsers } from "@/hooks/use-api";
 import { usePermission } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -55,7 +57,8 @@ const ALL = "all";
 
 /**
  * Domestic, ARB and commercial reports are the same report over different
- * models — only the custody column differs, so they share this view.
+ * models — only the type, empties and custody columns differ, so they share
+ * this view.
  */
 export function SaleReportView({ kind }: { kind: SaleReportKind }) {
   const filters = useReportFilters();
@@ -85,9 +88,10 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
     enabled: filters.searchTriggered,
   });
 
-  // One row per item sold, so item, quantity and type each get a column. The
-  // export goes through the same expansion, so the file matches the screen.
-  const rows = toSaleLines(report?.data ?? []);
+  // One row per item sold, so item, quantity and type each get a column, plus
+  // one per product that was only collected. The export goes through the same
+  // expansion, so the file matches the screen.
+  const rows = toSaleLinesWithEmpties(report?.data ?? []);
   const showCustody = kind === "commercial";
   // A domestic sale is a field staff member's round, with no customer
   const isDomestic = kind === "dom";
@@ -102,10 +106,16 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
     line.first ? node : null;
 
   const columns: ReportColumn<Line>[] = [
-    { header: "Tr No", cell: (l) => l.sale.trNo ?? "—" },
+    // The date sits under the number and the batch under the item: on screen
+    // that keeps quantity and empties in view. The export has them apart.
     {
-      header: "Date",
-      cell: (l) => new Date(l.sale.createdAt).toLocaleDateString("en-IN"),
+      header: "Tr No",
+      cell: (l) => (
+        <TwoLines
+          main={l.sale.trNo ?? "—"}
+          sub={new Date(l.sale.createdAt).toLocaleDateString("en-IN")}
+        />
+      ),
     },
     isDomestic
       ? { header: "Field staff", cell: (l) => l.sale.fieldStaff?.name ?? "—" }
@@ -117,20 +127,28 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
     },
     {
       header: "Item",
-      cell: (l) =>
-        l.item?.product?.name ?? (
-          // An invoice with no items: a visit where cylinders were only collected
-          <span className="text-muted-foreground">Collection only</span>
-        ),
+      cell: (l) => (
+        <TwoLines
+          main={
+            l.item?.product?.name ??
+            // Nothing of this product was sold: its empties were only collected
+            l.collected?.product?.name ?? (
+              <span className="text-muted-foreground">Collection only</span>
+            )
+          }
+          sub={l.item?.stock?.batchNo}
+        />
+      ),
     },
-    { header: "Batch", cell: (l) => l.item?.stock?.batchNo ?? "—" },
     ...(showType
       ? [
           {
             header: "Type",
             cell: (l: Line) =>
-              l.item && "saleType" in l.item && l.item.saleType ? (
-                <Badge variant="outline">{String(l.item.saleType)}</Badge>
+              l.item?.saleType ? (
+                <Badge variant="outline">{l.item.saleType}</Badge>
+              ) : l.collected ? (
+                <Badge variant="secondary">{COLLECT_ONLY}</Badge>
               ) : (
                 "—"
               ),
@@ -142,22 +160,30 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
       align: "right",
       cell: (l) => (l.item ? l.item.quantity : "—"),
     },
+    // Everything that came back on the visit: collected on the invoice,
+    // returned against the line later, and the empty each refill swaps in
+    ...(showType
+      ? [
+          {
+            header: "Empties taken",
+            align: "right" as const,
+            cell: (l: Line) => (l.empties > 0 ? l.empties : "—"),
+          },
+        ]
+      : []),
+    // What the customer holds of this size once the invoice was done — not
+    // the line's own rentals, which ignore empties collected elsewhere
     ...(showCustody
       ? [
           {
             header: "With Customer",
             align: "right" as const,
-            cell: (l: Line) => {
-              const outstanding = l.item
-                ? (l.item.cylindersDispatched ?? 0) -
-                  (l.item.cylindersReturned ?? 0)
-                : 0;
-              return outstanding > 0 ? (
-                <Badge variant="outline">{outstanding}</Badge>
-              ) : (
+            cell: (l: Line) =>
+              l.withCustomer === undefined ? (
                 "—"
-              );
-            },
+              ) : (
+                <Badge variant="outline">{l.withCustomer}</Badge>
+              ),
           },
         ]
       : []),

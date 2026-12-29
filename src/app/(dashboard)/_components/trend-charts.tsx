@@ -15,13 +15,32 @@ const trendConfig = {
 } satisfies ChartConfig;
 
 const salesTypeConfig = {
-  newComSales: { label: "Commercial", color: "var(--chart-1)" },
-  domSales:    { label: "Domestic",   color: "var(--chart-3)" },
-  arbSales:    { label: "ARB",        color: "var(--chart-5)" },
+  comSales: { label: "Commercial", color: "var(--chart-1)" },
+  domSales: { label: "Domestic",   color: "var(--chart-3)" },
+  arbSales: { label: "ARB",        color: "var(--chart-5)" },
 } satisfies ChartConfig;
 
 // ₹1.9L rather than ₹187298 — the full figure crowds a phone-width axis
 const compact = new Intl.NumberFormat("en-IN", { notation: "compact" });
+
+/** One tooltip row: the series' swatch and name, and its figure in rupees. */
+const rupeeRow = (config: ChartConfig) =>
+  function RupeeRow(value: unknown, name: unknown) {
+    const series = config[String(name)];
+    return (
+      <div className="flex w-full items-center gap-2">
+        <span
+          aria-hidden
+          className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+          style={{ background: series?.color }}
+        />
+        <span className="text-muted-foreground flex-1">{series?.label}</span>
+        <span className="text-foreground font-mono font-medium tabular-nums">
+          ₹{Number(value).toLocaleString("en-IN")}
+        </span>
+      </div>
+    );
+  };
 
 export function TrendCharts({
   data,
@@ -103,7 +122,12 @@ export function TrendCharts({
                   tickFormatter={(v) => `₹${compact.format(v)}`}
                 />
                 <ChartTooltip
-                  content={<ChartTooltipContent labelFormatter={tooltipLabel} />}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={tooltipLabel}
+                      formatter={rupeeRow(trendConfig)}
+                    />
+                  }
                 />
                 <ChartLegend content={<ChartLegendContent />} />
                 <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[3, 3, 0, 0]} />
@@ -127,7 +151,7 @@ export function TrendCharts({
               Sales by Type
             </CardTitle>
             <CardDescription>
-              {stepWord(view)} commercial, domestic &amp; ARB invoices.
+              {stepWord(view)} sales value: commercial, domestic &amp; ARB.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -147,14 +171,19 @@ export function TrendCharts({
                   tickLine={false}
                   axisLine={false}
                   tickMargin={8}
-                  width={32}
-                  allowDecimals={false}
+                  width={44}
+                  tickFormatter={(v) => `₹${compact.format(v)}`}
                 />
                 <ChartTooltip
-                  content={<ChartTooltipContent labelFormatter={tooltipLabel} />}
+                  content={
+                    <ChartTooltipContent
+                      labelFormatter={tooltipLabel}
+                      formatter={rupeeRow(salesTypeConfig)}
+                    />
+                  }
                 />
                 <ChartLegend content={<ChartLegendContent />} />
-                <Bar dataKey="newComSales" stackId="s" fill="var(--color-newComSales)" />
+                <Bar dataKey="comSales" stackId="s" fill="var(--color-comSales)" />
                 <Bar dataKey="domSales" stackId="s" fill="var(--color-domSales)" />
                 <Bar
                   dataKey="arbSales"

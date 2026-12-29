@@ -50,9 +50,10 @@ type TrendBucket = {
   expense: number;
   profit: number;
   collections: number;
+  /** Sales value by type. The three add up to `revenue`. */
   domSales: number;
   arbSales: number;
-  newComSales: number;
+  comSales: number;
 };
 
 type SaleForTotals = {
@@ -104,7 +105,7 @@ function emptyTrend(keys: string[]): Map<string, TrendBucket> {
       collections: 0,
       domSales: 0,
       arbSales: 0,
-      newComSales: 0,
+      comSales: 0,
     });
   }
 
@@ -235,7 +236,7 @@ export async function getDashboard(
 
   const accumulateSales = (
     sales: SaleForTotals[],
-    counterKey: "domSales" | "arbSales" | "newComSales",
+    typeKey: "domSales" | "arbSales" | "comSales",
   ) => {
     for (const sale of sales) {
       const revenue = Number(sale.totalAmount ?? 0);
@@ -247,7 +248,7 @@ export async function getDashboard(
 
       if (bucket) {
         bucket.revenue += revenue;
-        bucket[counterKey] += 1;
+        bucket[typeKey] += revenue;
       }
 
       for (const item of sale.items) {
@@ -282,7 +283,7 @@ export async function getDashboard(
 
   accumulateSales(domSales, "domSales");
   accumulateSales(arbSales, "arbSales");
-  accumulateSales(comSales, "newComSales");
+  accumulateSales(comSales, "comSales");
 
   let totalExpenses = 0;
   for (const expense of expenses) {
@@ -320,6 +321,9 @@ export async function getDashboard(
     cost: round2(bucket.cost),
     expense: round2(bucket.expense),
     collections: round2(bucket.collections),
+    domSales: round2(bucket.domSales),
+    arbSales: round2(bucket.arbSales),
+    comSales: round2(bucket.comSales),
     profit: round2(bucket.revenue - bucket.cost - bucket.expense),
   }));
 
@@ -402,6 +406,7 @@ export async function getCylinderPosition() {
     rows: commercial.map((row) => ({
       productId: row.productId,
       productName: row.productName,
+      weight: row.weight,
       filledQty: row.filledQty,
       emptyQty: row.emptyQty,
       withCustomers: row.withCustomers,

@@ -11,7 +11,7 @@ import {
   saleExportColumns,
   type SaleExportRow,
 } from "@/module/report/report.export";
-import { toSaleLines } from "@/module/report/report.lines";
+import { toSaleLinesWithEmpties } from "@/module/report/report.lines";
 import { formatBusinessDateTime } from "@/lib/business-day";
 
 export async function GET(req: NextRequest) {
@@ -36,9 +36,13 @@ export async function GET(req: NextRequest) {
         `Generated: ${formatBusinessDateTime(new Date())}`,
         `Total Invoices: ${rows.length}`,
       ],
-      columns: saleExportColumns({ withType: true, withCustody: true }),
-      // One row per item sold, matching the report on screen
-      rows: toSaleLines(rows),
+      columns: saleExportColumns({
+        withType: true,
+        withEmpties: true,
+        withCustody: true,
+      }),
+      // One row per item sold or product collected, matching the screen
+      rows: toSaleLinesWithEmpties(rows),
     });
   }, [PERMISSIONS.REPORT_EXPORT]);
 }

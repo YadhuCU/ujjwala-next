@@ -166,9 +166,12 @@ Product, filled −1, reason "Physical count short by one".
 ### Step 12 — Reports and dashboard
 
 `/reports/dom-sale` → set the date range → **Search** → **Export**
-(Excel or PDF). Then the dashboard, which opens with the same godown position
-you showed in step 4 — cylinders first, money second — followed by revenue,
-profit, collections, the trend, and the customers worth chasing.
+(Excel or PDF). The commercial report shows the empties taken on each visit and
+what the customer still holds after it. Then the dashboard, which opens with the
+19 kg cylinders — filled, empty, with customers — and the other sizes under
+them. Below the quick actions, pick the period: revenue, profit, collections,
+the trend and the value sold by type all follow it. Last, the customers worth
+chasing.
 
 > Say: every report scopes to who is asking. An owner sees the whole agency; a
 > staff member sees only their own paperwork.

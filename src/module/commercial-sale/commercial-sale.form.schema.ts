@@ -1,6 +1,7 @@
 import { CommercialSaleType, PaymentType } from "@/generated/enums";
 import { format } from "date-fns";
 import { z } from "zod";
+import { assignReturns } from "@/lib/sale-empties";
 
 const emptyToUndefined = (value: string) =>
   value.trim() === "" ? undefined : value;
@@ -185,18 +186,17 @@ export function rowsFromSale(
     emptiesCollected: 0,
   }));
 
-  for (const collected of returns) {
-    const row = rows.find(
-      (r) => takesEmpties(r.saleType) && r.productId === collected.productId,
-    );
-    if (row) row.emptiesCollected = (row.emptiesCollected ?? 0) + collected.quantity;
-    else
-      rows.push({
-        saleType: COLLECT,
-        productId: collected.productId,
-        emptiesCollected: collected.quantity,
-      });
-  }
+  // The same rule the lists and reports use to place a collection on a line
+  const { onItem, unmatched } = assignReturns(items, returns);
+  rows.forEach((row, index) => {
+    row.emptiesCollected = onItem[index];
+  });
+  for (const collected of unmatched)
+    rows.push({
+      saleType: COLLECT,
+      productId: collected.productId,
+      emptiesCollected: collected.quantity,
+    });
 
   return rows;
 }

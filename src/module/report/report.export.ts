@@ -1,8 +1,9 @@
 import type { ExportFormat } from "./report.payload.schema";
-import type { SaleLine } from "./report.lines";
+import type { EmptiesLine, SaleLine } from "./report.lines";
 import { receiptTypeLabel, type CustomerWiseLine } from "./report.rollup";
 import { businessDayKey, formatBusinessDate } from "@/lib/business-day";
 import { invoiceBalance } from "@/lib/invoice-balance";
+import { COLLECT_ONLY } from "@/lib/sale-empties";
 import {
   FIELD_STAFF_CATEGORY_LABEL,
   type FieldStaffDay,
@@ -72,12 +73,25 @@ export type SaleExportRow = {
     salePrice: Money;
     netTotal: Money;
     saleType?: string;
+    productId?: number | null;
     cylindersDispatched?: number;
     cylindersReturned?: number;
+    emptiesCollected?: number;
     product: { name: string | null } | null;
     stock: { batchNo: string | null } | null;
   }[];
+  /** Commercial only — see report.serializer.ts. */
+  returns?: {
+    productId: number;
+    quantity: number;
+    product: { name: string | null } | null;
+  }[];
+  custodyAfter?: Record<number, number>;
 };
+
+/** A line from either expansion; ARB's has no empties to report. */
+type SaleExportLine = SaleLine<SaleExportRow> &
+  Partial<Pick<EmptiesLine<SaleExportRow>, "collected" | "empties" | "withCustomer">>;
 
 const money = (value: Money) => Number(value ?? 0).toFixed(2);
 
@@ -88,19 +102,23 @@ const money = (value: Money) => Number(value ?? 0).toFixed(2);
  */
 export function saleExportColumns({
   withType = false,
+  withEmpties = false,
   withCustody = false,
   withFieldStaff = false,
 }: {
   /** Dom and commercial lines are RENT or SALE; ARB lines have no type. */
   withType?: boolean;
+  /** Dom and commercial: rows from `toSaleLinesWithEmpties`. */
+  withEmpties?: boolean;
+  /** Commercial: what the customer holds after the invoice. */
   withCustody?: boolean;
   /** Domestic: who made the round, in place of a customer. */
   withFieldStaff?: boolean;
-} = {}): ExportColumn<SaleLine<SaleExportRow>>[] {
-  const invoiceMoney = (line: SaleLine<SaleExportRow>, value: string) =>
+} = {}): ExportColumn<SaleExportLine>[] {
+  const invoiceMoney = (line: SaleExportLine, value: string) =>
     line.first ? value : "";
 
-  const columns: ExportColumn<SaleLine<SaleExportRow>>[] = [
+  const columns: ExportColumn<SaleExportLine>[] = [
     { header: "Tr No", value: (l) => l.sale.trNo ?? "" },
     {
       header: "Date",
@@ -109,20 +127,23 @@ export function saleExportColumns({
     withFieldStaff
       ? { header: "Field Staff", value: (l) => l.sale.fieldStaff?.name ?? "" }
       : { header: "Customer", value: (l) => l.sale.customer?.name ?? "" },
-    { header: "Item", value: (l) => l.item?.product?.name ?? "" },
+    {
+      header: "Item",
+      value: (l) => l.item?.product?.name ?? l.collected?.product?.name ?? "",
+    },
     { header: "Batch", value: (l) => l.item?.stock?.batchNo ?? "" },
     ...(withType
-      ? [{ header: "Type", value: (l: SaleLine<SaleExportRow>) => l.item?.saleType ?? "" }]
+      ? [{ header: "Type", value: (l: SaleExportLine) => l.item?.saleType ?? (l.collected ? COLLECT_ONLY : "") }]
       : []),
     { header: "Quantity", value: (l) => l.item?.quantity ?? "" },
+    ...(withEmpties
+      ? [{ header: "Empties Taken", value: (l: SaleExportLine) => l.empties ?? 0 }]
+      : []),
     ...(withCustody
       ? [
           {
             header: "Cylinders With Customer",
-            value: (l: SaleLine<SaleExportRow>) =>
-              l.item
-                ? (l.item.cylindersDispatched ?? 0) - (l.item.cylindersReturned ?? 0)
-                : "",
+            value: (l: SaleExportLine) => l.withCustomer ?? "",
           },
         ]
       : []),

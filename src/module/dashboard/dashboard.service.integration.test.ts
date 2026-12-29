@@ -166,6 +166,46 @@ describe("KPIs", () => {
   });
 });
 
+describe("sales by type", () => {
+  // The chart used to count invoices; the agency asked for what they came to
+  it("gives each type its sales value, adding up to the revenue", async () => {
+    await sell(ownerId, 500, 2);
+    const cylinder = await makeProduct(ProductType.COMMERCIAL);
+    await seedGodown(cylinder.id, { filledQty: 10 });
+    const stock = await makeStock(cylinder.id, 10);
+    await CommercialSaleService.createCommercialSale(
+      {
+        customerId,
+        invoiceDate: today,
+        paymentType: PaymentType.CASH,
+        paidAmount: 0,
+        notes: undefined,
+        // ₹50 off each: what the invoice came to, not the list price
+        items: [
+          {
+            stockId: stock.id,
+            saleType: CommercialSaleType.RENT,
+            quantity: 2,
+            salePrice: 1500,
+            unitDiscount: 50,
+          },
+        ],
+        returns: [],
+      },
+      ownerId,
+    );
+
+    const data = await DashboardService.getDashboard(range, owner());
+    const sum = (key: "domSales" | "arbSales" | "comSales" | "revenue") =>
+      data.trend.reduce((total, bucket) => total + bucket[key], 0);
+
+    expect(sum("domSales")).toBe(1000);
+    expect(sum("comSales")).toBe(2900);
+    expect(sum("arbSales")).toBe(0);
+    expect(sum("revenue")).toBe(3900);
+  });
+});
+
 describe("staff scoping", () => {
   it("shows staff only their own sales", async () => {
     await sell(ownerId, 1000, 1);

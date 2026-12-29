@@ -2,11 +2,11 @@
 
 **Purpose.** Read-only reports over the same models, with Excel/PDF export.
 
-**Files.** `src/module/report/{report.service,report.payload.schema,report.serializer,report.export,report.lines,report.rollup,report.profit}.ts`
+**Files.** `src/module/report/{report.service,report.payload.schema,report.serializer,report.export,report.lines,report.custody,report.rollup,report.profit}.ts`
 · UI `src/app/(dashboard)/reports/` (shared `_components/`: filter card, summary
 tiles, results table, filter state, `SaleReportView`) · tests
 `report.service.integration.test.ts`, `report.export.test.ts`, `report.lines.test.ts`,
-`report.rollup.test.ts`, `report.profit.test.ts`
+`report.custody.test.ts`, `report.rollup.test.ts`, `report.profit.test.ts`
 
 **Reports.** Sale (`DOM` / `ARB` / `COM`), **product wise**, **customer wise**,
 **profit**, expense, purchase. Each has `/export`. (Product wise replaced sale-by-product on
@@ -26,20 +26,39 @@ no starter role. Only the owner sees them until a role is granted one.
 `endOfBusinessDay(to)` (India time); `from > to` is refused. Sales are filtered on
 `createdAt`, purchases on `purchaseDate`, expenses on `date`.
 
-**Sale reports — one row per item** (since 2026-09-30). `toSaleLines` in
-`report.lines.ts` expands invoices to lines; the table **and** the export both use
-it, so they match row for row. Columns: Tr No, Date, Customer (domestic: **Field
-staff**), Staff (domestic: "Entered by"), Item, Batch,
-**Type** (dom and commercial only — ARB has none), **Qty**, With Customer
-(commercial only, per line), Discount, Paid, Total. **Money columns only on an
-invoice's first line**, so column totals are right. A collection-only commercial
-invoice is one row, "Collection only". The results header says "N invoices"
-(`countNoun`) since rows now outnumber invoices. Pagination is per invoice.
+**Sale reports — one row per item** (since 2026-09-30). `report.lines.ts`
+expands invoices to lines — `toSaleLinesWithEmpties` for the three sale reports
+on screen and the dom / commercial exports, plain `toSaleLines` where there are
+no empties (ARB and purchase exports) — so the table and the file match row for
+row. Columns: Tr No (date under it), Customer (domestic: **Field staff**), Staff
+(domestic: "Entered by"), Item (batch under it), **Type** (dom and commercial
+only — ARB has none), **Qty**, **Empties taken** (dom and commercial), **With
+Customer** (commercial only), Discount, Paid, Total. The export keeps Date and
+Batch as columns of their own. **Money columns only on an invoice's first
+line**, so column totals are right. The results header says "N invoices"
+(`countNoun`) since rows outnumber invoices. Pagination is per invoice.
+
+**Empties taken** (2026-12-30, a client request) comes from `emptiesOf` in
+`src/lib/sale-empties.ts`, shared with the sale lists and their detail dialogs:
+a REFILL line takes one per cylinder; a domestic RENT line its
+`emptiesCollected`; a commercial product's `CommercialSaleReturn` goes on its
+first RENT or SALE line, plus any return recorded against the line later. A
+product collected without being sold on the invoice gets a row of its own, type
+**COLLECT**.
+
+**With Customer** is what the customer holds of that cylinder **after the
+invoice** (`custodyAfter`, `report.custody.ts`), once per product per invoice.
+Until 2026-12-30 it was the line's own dispatched − returned, which ignored
+empties collected on invoices: on production it added up to 140 while customers
+held 60. It is worked back from `CustomerCylinderLedger` through every live
+invoice of those customers since the oldest one listed, whatever the filters.
+A return recorded later against a line counts on that line's invoice.
 
 **Export (`report.export.ts`).** `excel` is CSV Excel opens natively; `pdf` is a
 tab-separated text listing (no PDF renderer bundled). `saleExportColumns({ withType,
-withCustody, withFieldStaff })`: dom `{ withType, withFieldStaff }`, commercial
-`{ withType, withCustody }`, ARB `{}`. Its "Balance" is per invoice through
+withEmpties, withCustody, withFieldStaff })`: dom `{ withType, withEmpties,
+withFieldStaff }`, commercial `{ withType, withEmpties, withCustody }`, ARB `{}`.
+Its "Balance" is per invoice through
 `invoiceBalance` — never negative; a payment beyond the invoice (an earlier
 due settled, since 2026-11-27) shows in "Paid Toward Earlier Due" instead.
 

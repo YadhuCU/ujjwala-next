@@ -16,6 +16,7 @@ import {
   type ProductType,
 } from "@/generated/client";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
+import { custodyAfterEachSale, type CustodyAfter } from "./report.custody";
 import {
   buildCustomerWiseRows,
   summarizeCustomerWiseRows,
@@ -62,6 +63,19 @@ const saleInclude = {
 const domSaleInclude = {
   ...saleInclude,
   fieldStaff: { select: { id: true, name: true } },
+} as const;
+
+// A commercial invoice also records the empties collected on it, per product
+const commercialSaleInclude = {
+  ...saleInclude,
+  returns: {
+    select: {
+      id: true,
+      productId: true,
+      quantity: true,
+      product: { select: { name: true } },
+    },
+  },
 } as const;
 
 /**
@@ -174,7 +188,55 @@ function buildSaleWhere(
 }
 
 function saleIncludeFor(kind: SaleReportKind) {
-  return kind === "DOM" ? domSaleInclude : saleInclude;
+  if (kind === "DOM") return domSaleInclude;
+  return kind === "COMMERCIAL" ? commercialSaleInclude : saleInclude;
+}
+
+/**
+ * Adds what the customer held after each commercial invoice (`custodyAfter`).
+ * Needs every live invoice of these customers since the oldest one shown,
+ * whatever the filters: a colleague's delivery changes the holding just as
+ * much. The arithmetic is report.custody.ts.
+ */
+async function withCustody<
+  Row extends { id: number; customerId: number | null; createdAt: Date },
+>(rows: Row[]): Promise<(Row & { custodyAfter?: CustodyAfter })[]> {
+  const customerIds = [
+    ...new Set(rows.flatMap((row) => (row.customerId === null ? [] : [row.customerId]))),
+  ];
+  if (customerIds.length === 0) return rows;
+
+  const oldest = new Date(Math.min(...rows.map((row) => row.createdAt.getTime())));
+
+  const [holdings, sales] = await Promise.all([
+    prisma.customerCylinderLedger.findMany({
+      where: { customerId: { in: customerIds } },
+      select: { customerId: true, productId: true, pendingCylinder: true },
+    }),
+    prisma.commercialSale.findMany({
+      where: {
+        isDeleted: false,
+        customerId: { in: customerIds },
+        createdAt: { gte: oldest },
+      },
+      select: {
+        id: true,
+        customerId: true,
+        createdAt: true,
+        items: {
+          select: {
+            productId: true,
+            cylindersDispatched: true,
+            cylindersReturned: true,
+          },
+        },
+        returns: { select: { productId: true, quantity: true } },
+      },
+    }),
+  ]);
+
+  const after = custodyAfterEachSale(holdings, sales);
+  return rows.map((row) => ({ ...row, custodyAfter: after.get(row.id) }));
 }
 
 export async function getSaleReport(
@@ -208,7 +270,7 @@ export async function getSaleReport(
 
   return {
     summary: summarizeSales(all as SaleHeader[]),
-    data,
+    data: kind === "COMMERCIAL" ? await withCustody(data) : data,
     pagination: paginate(page, limit, total as number),
   };
 }
@@ -222,11 +284,12 @@ export async function getSaleReportRows(
   const where = buildSaleWhere(kind, query, actor);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return (saleDelegate(kind) as any).findMany({
+  const rows = await (saleDelegate(kind) as any).findMany({
     where,
     include: saleIncludeFor(kind),
     orderBy: { createdAt: "desc" },
   });
+  return kind === "COMMERCIAL" ? withCustody(rows) : rows;
 }
 
 // =============================================================================
