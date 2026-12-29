@@ -32,10 +32,7 @@ export default function DashboardPage() {
   if (isLoading || !data) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
-          <Skeleton className="h-8 w-48" />
-          <Skeleton className="h-10 w-[320px]" />
-        </div>
+        <Skeleton className="h-8 w-48" />
         <Skeleton className="h-44 rounded-xl" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[...Array(4)].map((_, i) => (
@@ -52,26 +49,23 @@ export default function DashboardPage() {
 
   const { period, cards } = data;
   const isStaff = data.scope !== "all";
+  // Low stock and the alerts are as of now; a period would do nothing for them
+  const followsPeriod =
+    cards.kpis ||
+    cards.revenueTrend ||
+    cards.salesByType ||
+    cards.productBreakdown;
 
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col items-start justify-between gap-4 lg:flex-row lg:items-center">
-        <div>
-          <h1 className="text-[22px] leading-tight font-bold tracking-[-0.02em] sm:text-[26px]">
-            Dashboard
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            {isStaff ? "Your sales & collections" : "Your gas agency"},{" "}
-            {rangeLabel(period.view, period.from, period.to)}
-          </p>
-        </div>
-        <PeriodPicker
-          view={period.view}
-          from={period.from}
-          to={period.to}
-          onChange={setSelection}
-        />
+      <div>
+        <h1 className="text-[22px] leading-tight font-bold tracking-[-0.02em] sm:text-[26px]">
+          Dashboard
+        </h1>
+        <p className="text-muted-foreground text-sm">
+          {isStaff ? "Your sales & collections" : "Your gas agency"}
+        </p>
       </div>
 
       <DashboardHero name={session?.user?.name} />
@@ -80,6 +74,27 @@ export default function DashboardPage() {
       {cards.cylinderPosition && <GodownPreview />}
 
       <QuickActions />
+
+      {/* The period sits right above what it changes: nothing before this
+          point follows it */}
+      {followsPeriod && (
+        <div className="flex flex-col items-start justify-between gap-3 lg:flex-row lg:items-center">
+          <div>
+            <h2 className="text-lg font-semibold tracking-tight">
+              {isStaff ? "Your figures" : "Business overview"}
+            </h2>
+            <p className="text-muted-foreground text-sm">
+              {rangeLabel(period.view, period.from, period.to)}
+            </p>
+          </div>
+          <PeriodPicker
+            view={period.view}
+            from={period.from}
+            to={period.to}
+            onChange={setSelection}
+          />
+        </div>
+      )}
 
       {/* Everything below follows the period; dim it while a new one loads */}
       <div

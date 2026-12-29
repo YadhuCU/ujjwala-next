@@ -1,10 +1,12 @@
 # dashboard
 
-**Purpose.** One aggregate screen: commercial cylinder position first, then
-headline figures, trends, revenue by product, low stock and commercial alerts —
-over a period the viewer picks.
+**Purpose.** One aggregate screen: commercial cylinder position first (the
+19 kg leading), then quick actions, then — over a period the viewer picks —
+headline figures, trends and revenue by product, with low stock and commercial
+alerts.
 
-**Files.** `src/module/dashboard/*` (`dashboard.period.ts` resolves periods) ·
+**Files.** `src/module/dashboard/*` (`dashboard.period.ts` resolves periods,
+`dashboard.featured.ts` picks the leading cylinder) ·
 UI `src/app/(dashboard)/dashboard-client.tsx` + `_components/`
 (`period-picker`, `period`, `godown-preview`, `quick-actions`, `kpi-cards`,
 `trend-charts`, `product-breakdown`, `low-stock`, `commercial-alerts`) · tests
@@ -21,6 +23,20 @@ figure covers the period and every chart has one bar per bucket; the KPI
 subtitle calls out the current bucket ("Today" / "This month" / "This year",
 `kpis.currentRevenue`). Clicking a bar drills in: a year opens its months, a
 month its days (`drillInto`).
+
+The picker sits between Quick Actions and the headline figures (since
+2026-12-30, a client request): directly above what it changes, under a
+"Business overview" heading that says the range. The hero, the cylinder
+position and the quick actions above it do not follow the period. A role with
+none of the period cards gets no picker.
+
+**19 kg first (2026-12-30).** It is most of what the agency sells, so the
+cylinder position card's three large tiles (filled, empty, with customers) are
+the **19 kg's own**; the other sizes and an "All commercial" total follow in a
+small table. `splitFeatured` finds it by the product's `weight`, else by the
+"19 KG" in its name (weights are blank on production). Fixed rather than "best
+seller", so the card never swaps under the reader; with no 19 kg product, the
+size the agency owns most of leads.
 
 **Cards are permissions.** `dashboard.cylinder_position`, `.kpis`,
 `.revenue_trend`, `.sales_by_type`, `.product_breakdown` (also needs
@@ -42,6 +58,9 @@ role), audited as `ROLE_UPDATED` by "Migration: dashboard card permissions".
 - `kpis`: totalRevenue, totalProfit (revenue − cost − expenses), totalExpenses,
   totalCollections, totalQtySold, customerCount, currentRevenue, invoice counts.
   `trend[]` (bucket `date` key), `productBreakdown[]`, `lowStock[]`.
+- **Sales by type is value, not invoice counts** (since 2026-12-30):
+  `trend[].comSales / domSales / arbSales` are rupees, net of discount, and add
+  up to that bucket's `revenue`. The invoice count stays in `kpis`.
 - Recent Transactions was removed on 2026-11-20 (a client request).
 
 **`getCylinderPosition()`** — `GET /api/dashboard/cylinders`

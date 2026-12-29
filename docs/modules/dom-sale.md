@@ -62,6 +62,10 @@ the field staff unless the office names another.
   (`resolveOriginalCustody`, `cylindersDispatched − emptiesCollected`).
   `assertReversalKeepsCustody` refuses if those cylinders have since come back.
 
+**List** (2026-12-30). Item, Type, Qty and Empties in are columns of their own,
+from the same `saleLineColumns` as commercial; a REFILL line shows one empty per
+cylinder even though it stores `emptiesCollected = 0`.
+
 **Form (`dom-sale-form.tsx`).** Field staff (dropdown or the user's own name) ·
 Discount · Notes · Payment type; lines Stock | Type | Qty | Empties back | Price |
 Total. RENT sets "Empties back" to the quantity and re-syncs on quantity change;

@@ -5,6 +5,7 @@ import {
   ProductType,
   PurchaseType,
 } from "@/generated/client";
+import { businessDate } from "@/lib/business-day";
 import { PERMISSIONS } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import {
@@ -20,6 +21,8 @@ import {
   seedGodown,
 } from "@/test/factories";
 import * as ReportService from "./report.service";
+import { toSaleLinesWithEmpties } from "./report.lines";
+import type { SaleReportRow } from "./report.serializer";
 import * as DomSaleService from "@/module/dom-sale/dom-sale.service";
 import * as ArbSaleService from "@/module/arb-sale/arb-sale.service";
 import * as CommercialSaleService from "@/module/commercial-sale/commercial-sale.service";
@@ -873,7 +876,7 @@ describe("field staff report", () => {
       {
         customerId,
         fieldStaffId: ravi.id,
-        invoiceDate: today,
+        invoiceDate: businessDate(today),
         paymentType: PaymentType.CASH,
         paidAmount: 1000,
         notes: undefined,
@@ -889,7 +892,7 @@ describe("field staff report", () => {
       {
         customerId,
         fieldStaffId: ravi.id,
-        invoiceDate: today,
+        invoiceDate: businessDate(today),
         paymentType: PaymentType.CHEQUE,
         paidAmount: 500,
         notes: undefined,
@@ -974,5 +977,96 @@ describe("field staff report", () => {
 
     const report = await ReportService.getFieldStaffReport(dayRange, allScope(ownerId));
     expect(report.data).toEqual([]);
+  });
+});
+
+describe("empties and custody on the sale reports", () => {
+  async function lot() {
+    const product = await makeProduct(ProductType.COMMERCIAL);
+    await seedGodown(product.id, { filledQty: 100 });
+    const stock = await makeStock(product.id, 100);
+
+    const visit = (
+      customer: number,
+      rented: number,
+      collected: number,
+      by = ownerId,
+      saleType: CommercialSaleType = CommercialSaleType.RENT,
+    ) =>
+      CommercialSaleService.createCommercialSale(
+        {
+          customerId: customer,
+          invoiceDate: today,
+          paymentType: PaymentType.CASH,
+          paidAmount: 0,
+          notes: undefined,
+          items: rented
+            ? [{ stockId: stock.id, saleType, quantity: rented, salePrice: 100 }]
+            : [],
+          returns: collected ? [{ productId: product.id, quantity: collected }] : [],
+        },
+        by,
+      );
+    return { product, visit };
+  }
+
+  // The invoices that showed the fault on production: the column added up to
+  // everything ever rented, because empties are collected per product
+  it("shows what the customer holds after each invoice, ending at the ledger", async () => {
+    const { product, visit } = await lot();
+    await visit(customerId, 20, 0);
+    await visit(otherCustomerId, 7, 0);
+    await visit(customerId, 20, 20);
+    await visit(customerId, 10, 0);
+    await visit(customerId, 10, 30);
+
+    const { data } = await ReportService.getSaleReport("COMMERCIAL", range, owner());
+    const lines = toSaleLinesWithEmpties(
+      (data as SaleReportRow[]).filter((sale) => sale.customer?.id === customerId),
+    ).reverse();
+
+    expect(lines.map((l) => [l.item?.quantity, l.empties, l.withCustomer])).toEqual([
+      [20, 0, 20],
+      [20, 20, 20],
+      [10, 0, 30],
+      [10, 30, 10],
+    ]);
+    expect(await custodyOf(customerId, product.id)).toBe(10);
+  });
+
+  it("counts a colleague's visits the filters leave out, and not deleted ones", async () => {
+    const { visit } = await lot();
+    await visit(customerId, 10, 0, staffId);
+    const mistake = await visit(customerId, 0, 4, ownerId);
+    await CommercialSaleService.deleteCommercialSale(mistake.id, ownerId);
+    await visit(customerId, 0, 3, ownerId);
+
+    const { data } = await ReportService.getSaleReport("COMMERCIAL", range, staff());
+    const lines = toSaleLinesWithEmpties(data as SaleReportRow[]);
+
+    // Only their own invoice is listed; the owner's later pick-up is undone
+    // correctly on the way back to it
+    expect(lines.map((l) => l.withCustomer)).toEqual([10]);
+  });
+
+  it("exports a collection-only visit and a refill's swap as empties", async () => {
+    const { visit } = await lot();
+    await visit(customerId, 10, 0);
+    await visit(customerId, 6, 0, ownerId, CommercialSaleType.REFILL);
+    await visit(customerId, 0, 4);
+
+    const rows = (await ReportService.getSaleReportRows(
+      "COMMERCIAL",
+      range,
+      owner(),
+    )) as SaleReportRow[];
+    const lines = toSaleLinesWithEmpties(rows).reverse();
+
+    expect(lines.map((l) => [l.item?.saleType, l.empties, l.withCustomer])).toEqual([
+      ["RENT", 0, 10],
+      // A swap leaves the holding where it was
+      ["REFILL", 6, 10],
+      [undefined, 4, 6],
+    ]);
   });
 });

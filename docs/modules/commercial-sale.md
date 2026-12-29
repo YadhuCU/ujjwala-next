@@ -82,7 +82,9 @@ can make commercial sales (`fieldStaffWhere`: a system role or
 `commercial_sale.create`), and must pass `assertIsFieldStaff`; anyone else is
 always recorded as themselves, and naming someone else is a `ForbiddenError`.
 With no name given, create records the recorder and update keeps the invoice's
-existing field staff. Migration `20261208090000_commercial_field_staff`
+existing field staff. **The picker is optional** since 2026-12-30: it matters only
+when the office types an invoice for a delivery man, which the client has not
+confirmed happens, so the form no longer insists. Migration `20261208090000_commercial_field_staff`
 backfilled `field_staff_id = created_by_id`. `GET
 /api/commercial-sales/field-staff` (create + record_for_others) feeds the
 picker. The field staff report keys commercial on this column; the commercial
@@ -100,8 +102,16 @@ for editing (a product's returns go on its first RENT/SALE row, else a COLLECT
 row, so nothing recorded is dropped). The old "Cylinders collected" section is
 gone. The rate auto-fills from `defaultRate` (`use-api.ts`): the product's sale
 price, else this customer's last rate for the product, else anyone's last rate
-(`GET /api/sale-rates`, `src/module/sale-rate/`). The office sees a Field staff
-picker; field staff see their own name.
+(`GET /api/sale-rates`, `src/module/sale-rate/`). The office sees an
+optional Field staff picker; field staff see their own name.
+
+**List** (2026-12-30). **Item, Type, Qty and Empties in** are columns of their
+own (`saleLineColumns` in `src/components/sale-line-columns.tsx`, shared with
+domestic); an invoice's lines are stacked level across them, a product that was
+only collected as a **COLLECT** line. The date sits under the number and the
+field staff under the customer, so the table has as many columns as before.
+"Cylinders out" is gone: it ignored empties collected on invoices. On a phone
+the item cell carries the whole line.
 
 **Routes.** `GET/POST /api/commercial-sales`, `GET/PUT/DELETE /api/commercial-sales/[id]`,
 `GET /api/commercial-sales/field-staff`,

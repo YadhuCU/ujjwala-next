@@ -422,7 +422,7 @@ export const PERMISSION_REGISTRY: PermissionMeta[] = [
     code: PERMISSIONS.DASHBOARD_SALES_BY_TYPE,
     module: "Dashboard",
     label: "Card: Sales by type",
-    description: "Number of commercial, domestic and ARB invoices per period.",
+    description: "Value of commercial, domestic and ARB sales per period.",
   },
   {
     code: PERMISSIONS.DASHBOARD_PRODUCT_BREAKDOWN,

@@ -229,7 +229,9 @@ function MobileRows<TData>({ table }: { table: TanstackTable<TData> }) {
         const cells = row.getVisibleCells();
         const actions = cells.find(cell => cell.column.id === "actions");
         const [title, ...details] = cells.filter(
-          cell => cell.column.id !== "actions"
+          cell =>
+            cell.column.id !== "actions" &&
+            !cell.column.columnDef.meta?.desktopOnly
         );
 
         return (

@@ -6,5 +6,7 @@ declare module "@tanstack/react-table" {
     className?: string;
     /** Name in the Columns menu, for a column whose header is not plain text. */
     label?: string;
+    /** Left off the phone card, where another column already says it. */
+    desktopOnly?: boolean;
   }
 }

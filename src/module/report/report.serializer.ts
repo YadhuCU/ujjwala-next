@@ -35,11 +35,23 @@ export type SaleReportRow = {
     salePrice: Money;
     netTotal: Money;
     saleType?: string;
+    productId: number | null;
     cylindersDispatched?: number;
     cylindersReturned?: number;
+    /** Domestic RENT lines. */
+    emptiesCollected?: number;
     product: { name: string } | null;
     stock: { batchNo: string } | null;
   }[];
+  /** Commercial only: empties collected on the invoice, per product. */
+  returns?: {
+    id: number;
+    productId: number;
+    quantity: number;
+    product: { name: string } | null;
+  }[];
+  /** Commercial only: product id → held by the customer after the invoice. */
+  custodyAfter?: Record<number, number>;
 };
 
 export function serializeSaleReportRow(row: SaleReportRow) {

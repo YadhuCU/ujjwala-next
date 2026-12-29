@@ -114,6 +114,11 @@ Fixed 2026-12-16: deleting the only sale from a batch left that batch, and the
 purchase it came from, locked against edit and delete for good — the check
 counted the deleted sale's line items. It now counts live sales only.
 
+Fixed 2026-12-30: the commercial sale report's "With Customer" and the list's
+"Cylinders out" ignored empties collected on invoices, so they read far more
+than customers held. The report now shows the holding after each invoice; the
+list shows the empties instead — see `report.md`.
+
 1. **Customer opening holdings cannot be changed after creation.** The update
    payload does not carry them; a mistake at onboarding stays. A product
    decision (opening figures are migration data), not a bug.

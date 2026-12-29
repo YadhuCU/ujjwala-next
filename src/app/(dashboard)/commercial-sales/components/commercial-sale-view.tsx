@@ -7,7 +7,6 @@ import { usePermission } from "@/hooks/use-permissions";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Info, Pencil, Trash2 } from "lucide-react";
 import { useDeleteMutation } from "@/hooks/use-api";
 import { commercialSalesOptions } from "@/lib/query-options";
@@ -27,6 +26,16 @@ import { Separator } from "@/components/ui/separator";
 import { CommercialSaleResponse } from "@/module/commercial-sale/commercial-sale.serializer";
 import { CylinderReturnDialog } from "./commercial-sale-return-dialog";
 import { invoiceBalance } from "@/lib/invoice-balance";
+import { COLLECT_ONLY, emptiesOf, toSaleListLines } from "@/lib/sale-empties";
+import { saleLineColumns } from "@/components/sale-line-columns";
+import { TwoLines } from "@/components/two-lines";
+
+const invoiceDay = (sale: CommercialSaleResponse) =>
+  new Date(sale.invoiceDate).toLocaleDateString("en-IN");
+
+/** Whose delivery it was. */
+const fieldStaffName = (sale: CommercialSaleResponse) =>
+  sale.fieldStaff?.name || sale.fieldStaff?.username;
 
 export function CommercialSalesViewComponent() {
   const router = useRouter();
@@ -51,67 +60,30 @@ export function CommercialSalesViewComponent() {
 
   const columns: ColumnDef<CommercialSaleResponse>[] = [
     {
-      accessorKey: "trNo",
+      id: "trNo",
       header: "Tr No",
+      accessorFn: (sale) => `${sale.trNo ?? ""} ${invoiceDay(sale)}`,
+      // The date sits under the number, which leaves room for the item columns
+      cell: ({ row }) => (
+        <TwoLines main={row.original.trNo ?? "—"} sub={invoiceDay(row.original)} />
+      ),
     },
     {
-      accessorKey: "customer.name",
+      id: "customer",
       header: "Customer",
-    },
-    {
-      accessorKey: "invoiceDate",
-      header: "Invoice Date",
-      cell: ({ row }) =>
-        new Date(row.original.invoiceDate).toLocaleDateString("en-IN"),
-    },
-    {
-      id: "fieldStaff",
-      header: "Field staff",
-      cell: ({ row }) =>
-        row.original.fieldStaff?.name || row.original.fieldStaff?.username || "—",
-    },
-    {
-      accessorKey: "items",
-      header: "Items",
+      accessorFn: (sale) =>
+        `${sale.customer?.name ?? ""} ${fieldStaffName(sale) ?? ""}`,
       cell: ({ row }) => {
-        const items = row.original.items;
-        const collected = row.original.returns ?? [];
-        return items?.length > 0 || collected.length > 0 ? (
-          <div className="text-sm">
-            {items.map((item, idx) => (
-              <div key={idx}>
-                {item.product?.name} x {item.quantity}{" "}
-                <Badge variant="outline">{item.saleType}</Badge>
-              </div>
-            ))}
-            {/* Empties brought back on this visit */}
-            {collected.map((r) => (
-              <div key={`r${r.id}`} className="text-muted-foreground">
-                {r.product?.name} x {r.quantity}{" "}
-                <Badge variant="secondary">EMPTIES IN</Badge>
-              </div>
-            ))}
-          </div>
-        ) : (
-          "No items"
+        const staff = fieldStaffName(row.original);
+        return (
+          <TwoLines
+            main={row.original.customer?.name ?? "—"}
+            sub={staff && `Delivered by ${staff}`}
+          />
         );
       },
     },
-    {
-      id: "withCustomer",
-      header: "Cylinders out",
-      cell: ({ row }) => {
-        const outstanding = row.original.items.reduce(
-          (sum, item) => sum + item.cylindersOutstanding,
-          0,
-        );
-        return outstanding > 0 ? (
-          <span className="font-medium text-destructive">{outstanding}</span>
-        ) : (
-          "—"
-        );
-      },
-    },
+    ...saleLineColumns<CommercialSaleResponse>(toSaleListLines),
     {
       accessorKey: "paidAmount",
       header: "Paid amount",
@@ -131,7 +103,7 @@ export function CommercialSalesViewComponent() {
       cell: ({ row }) => {
         const sale = row.original;
         return (
-          <div className="text-right space-x-2">
+          <div className="text-right">
             {viewPermission && <CommercialSaleDetailsDialog sale={sale} />}
             {updatePermission && <CylinderReturnDialog sale={sale} />}
             {updatePermission && (
@@ -196,6 +168,7 @@ export function CommercialSaleDetailsDialog({
   sale,
 }: CommercialSaleDetailsDialogProps) {
   const totalQty = sale.items.reduce((sum, item) => sum + item.quantity, 0);
+  const empties = emptiesOf(sale);
   const balance = invoiceBalance(sale.totalAmount, sale.paidAmount);
 
   return (
@@ -219,7 +192,7 @@ export function CommercialSaleDetailsDialog({
               <InfoField label="Customer" value={sale.customer?.name ?? "—"} />
               <InfoField
                 label="Field staff"
-                value={sale.fieldStaff?.name || sale.fieldStaff?.username || "—"}
+                value={fieldStaffName(sale) ?? "—"}
               />
               <InfoField
                 label="Invoice Date"
@@ -271,8 +244,7 @@ export function CommercialSaleDetailsDialog({
                     <th className="p-3 text-left">Batch No</th>
                     <th className="p-3 text-left">Type</th>
                     <th className="p-3 text-right">Qty</th>
-                    <th className="p-3 text-right">Dispatched</th>
-                    <th className="p-3 text-right">Returned</th>
+                    <th className="p-3 text-right">Empties in</th>
                     <th className="p-3 text-right">Rate</th>
                     <th className="p-3 text-right">Unit Disc.</th>
                     <th className="p-3 text-right">Net Total</th>
@@ -280,17 +252,14 @@ export function CommercialSaleDetailsDialog({
                 </thead>
 
                 <tbody>
-                  {sale.items.map((item) => (
+                  {sale.items.map((item, index) => (
                     <tr key={item.id} className="border-t">
                       <td className="p-3">{item.product?.name}</td>
                       <td className="p-3">{item.stock?.batchNo}</td>
                       <td className="p-3">{item.saleType}</td>
                       <td className="p-3 text-right">{item.quantity}</td>
                       <td className="p-3 text-right">
-                        {item.cylindersDispatched}
-                      </td>
-                      <td className="p-3 text-right">
-                        {item.cylindersReturned}
+                        {empties.onItem[index] || "—"}
                       </td>
                       <td className="p-3 text-right">
                         ₹{Number(item.salePrice).toFixed(2)}
@@ -305,6 +274,17 @@ export function CommercialSaleDetailsDialog({
                       </td>
                     </tr>
                   ))}
+                  {/* Collected without selling that product on this invoice */}
+                  {empties.unmatched.map((row) => (
+                    <tr key={`return-${row.id}`} className="border-t">
+                      <td className="p-3">{row.product?.name}</td>
+                      <td className="p-3">—</td>
+                      <td className="p-3">{COLLECT_ONLY}</td>
+                      <td className="p-3 text-right">—</td>
+                      <td className="p-3 text-right">{row.quantity}</td>
+                      <td colSpan={3} />
+                    </tr>
+                  ))}
                 </tbody>
 
                 <tfoot className="border-t bg-muted/40 font-medium">
@@ -313,7 +293,8 @@ export function CommercialSaleDetailsDialog({
                       Total
                     </td>
                     <td className="p-3 text-right">{totalQty}</td>
-                    <td colSpan={4} />
+                    <td className="p-3 text-right">{empties.total}</td>
+                    <td colSpan={2} />
                     <td className="p-3 text-right">
                       ₹{Number(sale.totalAmount).toFixed(2)}
                     </td>
