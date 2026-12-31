@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
 import { toSaleLinesWithEmpties } from "@/module/report/report.lines";
 import { COLLECT_ONLY } from "@/lib/sale-empties";
+import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
 import { useCustomers, useUsers } from "@/hooks/use-api";
 import { usePermission } from "@/hooks/use-permissions";
@@ -95,7 +96,7 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
   const showCustody = kind === "commercial";
   // A domestic sale is a field staff member's round, with no customer
   const isDomestic = kind === "dom";
-  // Dom and commercial lines are RENT or SALE; an ARB line is neither.
+  // Dom and commercial lines have a sale type; an ARB line has none.
   const showType = kind !== "arb";
 
   type Line = (typeof rows)[number];
@@ -146,7 +147,7 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
             header: "Type",
             cell: (l: Line) =>
               l.item?.saleType ? (
-                <Badge variant="outline">{l.item.saleType}</Badge>
+                <Badge variant="outline">{saleTypeLabel(l.item.saleType)}</Badge>
               ) : l.collected ? (
                 <Badge variant="secondary">{COLLECT_ONLY}</Badge>
               ) : (

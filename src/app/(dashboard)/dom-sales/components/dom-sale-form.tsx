@@ -37,6 +37,11 @@ import { useStocks, useSuggestedRates, defaultRate } from "@/hooks/use-api";
 import { Info, Plus, Trash2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
+  DOMESTIC_SALE_TYPES,
+  saleTypeLabel,
+  saleTypeOptions,
+} from "@/lib/sale-types";
+import {
   DomSaleFormSchema,
   DomSaleFormValues,
 } from "@/module/dom-sale/dom-sale.form.schema";
@@ -378,7 +383,7 @@ export function DomSaleForm({
                         }}
                       />
 
-                      {/* Sale, Rent or Refill */}
+                      {/* Refill or full; RENT only on an old sale that has it */}
                       <FormField
                         control={form.control}
                         name={`items.${index}.saleType`}
@@ -405,9 +410,11 @@ export function DomSaleForm({
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                <SelectItem value={CommercialSaleType.SALE}>SALE</SelectItem>
-                                <SelectItem value={CommercialSaleType.RENT}>RENT</SelectItem>
-                                <SelectItem value={CommercialSaleType.REFILL}>REFILL</SelectItem>
+                                {saleTypeOptions(DOMESTIC_SALE_TYPES, f.value).map((type) => (
+                                  <SelectItem key={type} value={type}>
+                                    {saleTypeLabel(type)}
+                                  </SelectItem>
+                                ))}
                               </SelectContent>
                             </Select>
                             <FormMessage />

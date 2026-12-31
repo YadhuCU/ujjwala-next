@@ -28,6 +28,7 @@ import { CylinderReturnDialog } from "./commercial-sale-return-dialog";
 import { invoiceBalance } from "@/lib/invoice-balance";
 import { COLLECT_ONLY, emptiesOf, toSaleListLines } from "@/lib/sale-empties";
 import { saleLineColumns } from "@/components/sale-line-columns";
+import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
 
 const invoiceDay = (sale: CommercialSaleResponse) =>
@@ -256,7 +257,7 @@ export function CommercialSaleDetailsDialog({
                     <tr key={item.id} className="border-t">
                       <td className="p-3">{item.product?.name}</td>
                       <td className="p-3">{item.stock?.batchNo}</td>
-                      <td className="p-3">{item.saleType}</td>
+                      <td className="p-3">{saleTypeLabel(item.saleType)}</td>
                       <td className="p-3 text-right">{item.quantity}</td>
                       <td className="p-3 text-right">
                         {empties.onItem[index] || "—"}

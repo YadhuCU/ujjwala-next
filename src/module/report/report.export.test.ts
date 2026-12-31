@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildExportResponse,
   customerWiseExportColumns,
+  fieldStaffExportColumns,
   saleExportColumns,
   type SaleExportRow,
 } from "./report.export";
@@ -55,6 +56,16 @@ describe("saleExportColumns", () => {
     expect(value("Item")).toBe("19 kg Commercial");
     expect(value("Quantity")).toBe(10);
     expect(value("Type")).toBe("RENT");
+  });
+
+  it("calls an outright sale Full, as the screens do", () => {
+    const row = buildRow({ items: [{ ...buildRow().items[0], saleType: "SALE" }] });
+    const type = saleExportColumns({ withType: true }).find((c) => c.header === "Type")!;
+    expect(type.value(toSaleLines([row])[0])).toBe("FULL");
+
+    const headers = fieldStaffExportColumns().map((c) => c.header);
+    expect(headers).toEqual(expect.arrayContaining(["Rent", "Full", "Refill"]));
+    expect(headers).not.toContain("Sale");
   });
 
   // ARB lines are neither rented nor sold outright — there is no type to show.

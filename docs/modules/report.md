@@ -68,7 +68,7 @@ entered it. The customer filter does not apply to domestic (the UI hides it).
 
 **Field staff** (`getFieldStaffReport`, rollup in `report.field-staff.ts`,
 since 2026-12-08). One row per field staff per India day, with a line per
-product: Rent / Sale / Refill counts (commercial and domestic kept apart),
+product: Rent / Full / Refill counts (commercial and domestic kept apart),
 Empties In (collected on a commercial invoice, the empty a refill swap brings
 back, a domestic rent line's empties), then the day's Invoices, Cash, Cheque
 and Total Collected. Commercial is dated by `invoiceDate` and keyed on

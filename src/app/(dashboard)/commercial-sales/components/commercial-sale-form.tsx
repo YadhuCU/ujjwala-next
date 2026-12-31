@@ -44,6 +44,11 @@ import {
 import { usePermission } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/permissions";
 import { Plus, Trash2 } from "lucide-react";
+import {
+  COMMERCIAL_ROW_TYPES,
+  saleTypeLabel,
+  saleTypeOptions,
+} from "@/lib/sale-types";
 import { CommercialSaleType, PaymentType, ProductType } from "@/generated/enums";
 import { CustomerTxnInfo } from "../../_components/customer-txn-info";
 import {
@@ -84,12 +89,9 @@ const inr = (value: number) =>
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
-const TYPE_LABELS: Record<(typeof ROW_TYPES)[number], string> = {
-  RENT: "RENT",
-  SALE: "SALE",
-  REFILL: "REFILL",
-  COLLECT: "COLLECT (empties only)",
-};
+/** The form spells out what a collect row is; elsewhere the plain name does. */
+const rowTypeLabel = (type: (typeof ROW_TYPES)[number]) =>
+  type === COLLECT ? "COLLECT (empties only)" : saleTypeLabel(type);
 
 // Product · type · qty · rate · unit disc · empties · total/remove (from md up)
 const ROW_GRID =
@@ -616,7 +618,7 @@ export function CommercialSaleForm({
                         />
                       )}
 
-                      {/* Rent, sale, refill — or empties only */}
+                      {/* Rent, full or empties only; REFILL only on an old invoice */}
                       <FormField
                         control={form.control}
                         name={`items.${index}.saleType`}
@@ -639,9 +641,9 @@ export function CommercialSaleForm({
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {ROW_TYPES.map((t) => (
+                                {saleTypeOptions(COMMERCIAL_ROW_TYPES, formField.value).map((t) => (
                                   <SelectItem key={t} value={t}>
-                                    {TYPE_LABELS[t]}
+                                    {rowTypeLabel(t)}
                                   </SelectItem>
                                 ))}
                               </SelectContent>

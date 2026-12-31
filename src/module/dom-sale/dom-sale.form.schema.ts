@@ -14,7 +14,7 @@ export const DomSaleItemFormSchema = z.object({
   // RENT: a full out, the empties handed back counted. REFILL: an even swap,
   // nothing to count. SALE: outright.
   saleType: z
-    .enum(CommercialSaleType, "Select sale, rent or refill")
+    .enum(CommercialSaleType, "Select refill or full")
     .default(CommercialSaleType.SALE),
 
   // Filled in with the quantity on a RENT line; lower it if a house had no empty.

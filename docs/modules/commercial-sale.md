@@ -90,6 +90,13 @@ backfilled `field_staff_id = created_by_id`. `GET
 picker. The field staff report keys commercial on this column; the commercial
 sale report and the dashboard still key on `createdById`.
 
+**Types offered** (2026-12-31, the client's list): **RENT, FULL** (`SALE` in the
+database) **and COLLECT**. REFILL is no longer offered on a new line; an old
+REFILL line keeps it in the edit form (`saleTypeOptions`), and the server still
+posts it as before. A swap is now RENT with the same number in "Empties in" —
+which, unlike REFILL, cannot exceed what the customer is recorded as holding,
+so opening holdings have to be right when a customer is created.
+
 **Form** (2026-12-08). One row grid, each row a type: **RENT / SALE / REFILL**
 (Stock | Type | Qty | Rate | Unit Disc. | Empties in | Total) or **COLLECT**
 (product + count, no stock, no charge — empties picked up with nothing sold).

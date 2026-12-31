@@ -2,6 +2,7 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { COLLECT_ONLY, type SaleListLine } from "@/lib/sale-empties";
+import { saleTypeLabel } from "@/lib/sale-types";
 
 /**
  * Item, Type, Qty and Empties in as columns of their own on a sale list, where
@@ -44,14 +45,14 @@ export function saleLineColumns<TSale>(
     {
       id: "type",
       header: "Type",
-      accessorFn: (sale) => linesOf(sale).map((line) => line.type).join(", "),
+      accessorFn: (sale) => linesOf(sale).map((line) => saleTypeLabel(line.type)).join(", "),
       meta: { desktopOnly: true },
       cell: ({ row }) => (
         <Stack
           lines={linesOf(row.original)}
           render={(line) => (
             <Badge variant={line.type === COLLECT_ONLY ? "secondary" : "outline"}>
-              {line.type}
+              {saleTypeLabel(line.type)}
             </Badge>
           )}
         />
@@ -87,7 +88,7 @@ export function saleLineColumns<TSale>(
 /** One line in words, for the phone card: "RENT · Qty 20 · Empties 30". */
 function lineSummary(line: SaleListLine): string {
   return [
-    line.type,
+    saleTypeLabel(line.type),
     line.quantity !== undefined && `Qty ${line.quantity}`,
     line.empties > 0 && `Empties ${line.empties}`,
   ]
