@@ -63,7 +63,8 @@ the field staff unless the office names another.
   `assertReversalKeepsCustody` refuses if those cylinders have since come back.
 
 **Types offered** (2026-12-31, the client's list): **REFILL and FULL** (`SALE` in
-the database). RENT is no longer offered on a new line; the server still posts
+the database); a new line starts on REFILL (`DEFAULT_DOMESTIC_SALE_TYPE`), so a
+swap left on the default still counts its empty. RENT is no longer offered on a new line; the server still posts
 it, and an old RENT line keeps it in the edit form. When fewer empties come back
 than fulls go out, the round is entered as REFILL for the ones swapped and FULL
 for the rest.

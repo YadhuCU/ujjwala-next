@@ -32,6 +32,12 @@ export const DOMESTIC_SALE_TYPES = ["REFILL", "SALE"] as const;
 export const COMMERCIAL_ROW_TYPES = ["RENT", "SALE", "COLLECT"] as const;
 
 /**
+ * What a new domestic line starts on. Nearly every doorstep sale is a swap,
+ * and a line left on the default by mistake should not lose the empty.
+ */
+export const DEFAULT_DOMESTIC_SALE_TYPE = "REFILL" satisfies (typeof DOMESTIC_SALE_TYPES)[number];
+
+/**
  * The choices for one line: what is offered, plus the line's own type when it
  * is one we no longer offer — otherwise opening an old invoice to fix a note
  * would show an empty box and lose how it was sold.
