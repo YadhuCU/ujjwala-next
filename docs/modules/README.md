@@ -125,6 +125,12 @@ Fixed 2026-12-30: the commercial sale report's "With Customer" and the list's
 than customers held. The report now shows the holding after each invoice; the
 list shows the empties instead — see `report.md`.
 
+Fixed 2026-12-31: editing an invoice counted its payment again in the
+dashboard's Collections and in customer wise Sales and Receipts, and reversing a
+payment made on an invoice left it on the invoice, so a later edit or delete got
+the customer's balance wrong — see `customer-txn.md`, "One payment, several
+rows".
+
 1. **Customer opening holdings cannot be changed after creation.** The update
    payload does not carry them; a mistake at onboarding stays. A product
    decision (opening figures are migration data), not a bug.

@@ -9,6 +9,7 @@ import { NotFoundError, ConflictError } from "@/lib/errors";
 import { ArbSaleQuery, CreateArbSaleInput, UpdateArbSaleInput } from "./arb-sale.payload.schema";
 import { businessDayKey, businessDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
+import { chargeNote } from "@/module/customer-txn/customer-txn.postings";
 import {
   count,
   describeChanges,
@@ -203,6 +204,8 @@ async function applyCustomerLedger(
       amount: totalAmount,
       refType: RefType.INVOICE,
       refId: arbSaleId,
+      // Commercial and ARB share these numbers: say which this is
+      notes: chargeNote("ARB", arbSaleId),
       createdById: userId,
     },
   });

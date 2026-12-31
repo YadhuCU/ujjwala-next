@@ -122,7 +122,9 @@ export function buildCustomerWiseRows({
   to: Date;
 }): CustomerWiseRow[] {
   const rows = new Map<number, CustomerWiseRow>();
-  const methods = new Map<number, Set<PaymentType | "UNKNOWN">>();
+  // Net per method, so one that was taken back whole — a reversed payment, or
+  // an invoice corrected from cheque to cash — is not listed
+  const methods = new Map<number, Map<PaymentType | "UNKNOWN", number>>();
   const perProduct = new Map<number, Map<number, CylinderFigures>>();
 
   for (const customer of customers)
@@ -154,11 +156,12 @@ export function buildCustomerWiseRows({
     else if (event.kind === "deposit") row.deposits += event.amount;
     else {
       row.receipts += event.amount;
-      // Neither a reversal nor a refund is a way the money came in
-      if (event.amount > 0 && !event.refundPaid) {
-        const seen = methods.get(row.customerId) ?? new Set();
-        seen.add(event.method ?? "UNKNOWN");
-        methods.set(row.customerId, seen);
+      // A refund handed over is not a way the money came in
+      if (!event.refundPaid) {
+        const net = methods.get(row.customerId) ?? new Map();
+        const method = event.method ?? "UNKNOWN";
+        net.set(method, (net.get(method) ?? 0) + event.amount);
+        methods.set(row.customerId, net);
       }
     }
   }
@@ -219,7 +222,10 @@ export function buildCustomerWiseRows({
     row.outstanding = round2(
       row.openingBalance + row.salesAmount + row.deposits - row.receipts,
     );
-    row.receiptTypes = [...(methods.get(row.customerId) ?? [])].sort();
+    row.receiptTypes = [...(methods.get(row.customerId) ?? [])]
+      .filter(([, net]) => round2(net) > 0)
+      .map(([method]) => method)
+      .sort();
   }
 
   return [...rows.values()]

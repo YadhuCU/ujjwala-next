@@ -118,14 +118,20 @@ One row per customer, with a **sub row per cylinder size** when there is more
 than one (`ReportResults` `subRows`; the export writes the same lines, money on
 the customer line only).
 - Money from the ledger: opening = everything before the range plus `OPENING`
-  rows whenever dated; sales = `SALE_CHARGE` + invoice `ADJUSTMENT`s; deposits =
-  `DEPOSIT` + `DEPOSIT_REFUND`; receipts = `PAYMENT` − payment reversals
-  (`voidedEntryId`) − `REFUND_PAID`. Opening + Sales + Deposits − Receipts =
+  rows whenever dated; sales = `SALE_CHARGE` less the totals taken back;
+  deposits = `DEPOSIT` + `DEPOSIT_REFUND`; receipts = `PAYMENT` − payment
+  reversals (`voidedEntryId`) − the payments taken back − `REFUND_PAID`. An
+  edited or deleted invoice is taken back by one `ADJUSTMENT` for `total − paid`,
+  which `pairInvoicePostings` splits into the two (since 2026-12-31 — before, an
+  edit added the payment to both Sales and Receipts again). Each part is dated by
+  when it was written, so an edit never changes a month already past. Opening +
+  Sales + Deposits − Receipts =
   Outstanding = `CustomerBalance` when the range ends today. A cash refund takes
   the same off deposits and receipts, so outstanding stays. `customerMoneyEvents`
   names every entry type with no default: a new one has to be placed, or it does
   not compile.
-- Receipt type from `CustomerPaymentLedger.paymentMethod`; "Not recorded" for
+- Receipt type from `CustomerPaymentLedger.paymentMethod`, only those with
+  something left after reversals and corrections; "Not recorded" for
   standalone payments made before 2026-11-18 (the method was validated and
   dropped — see customer-txn).
 - Cylinders have no ledger of their own, so `customerCylinderEvents` rebuilds

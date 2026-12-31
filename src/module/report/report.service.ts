@@ -21,6 +21,7 @@ import {
   standingRefundsWhere,
 } from "@/module/security-deposit/security-deposit.service";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
+import { pairInvoicePostings } from "@/module/customer-txn/customer-txn.postings";
 import { custodyAfterEachSale, type CustodyAfter } from "./report.custody";
 import {
   buildCustomerWiseRows,
@@ -694,16 +695,27 @@ async function customerMoneyEvents(toDate: Date): Promise<MoneyEvent[]> {
   const rows = await prisma.customerPaymentLedger.findMany({
     where: { createdAt: { lte: toDate } },
     select: {
+      id: true,
       customerId: true,
       entryType: true,
       amount: true,
+      refType: true,
+      refId: true,
       voidedEntryId: true,
+      voidedEntry: { select: { paymentMethod: true } },
+      notes: true,
       paymentMethod: true,
       createdAt: true,
     },
+    // The order they were written in, which is what pairs them up
+    orderBy: { id: "asc" },
   });
+  const { takenBackBy } = pairInvoicePostings(
+    rows.map((row) => ({ ...row, amount: Number(row.amount) })),
+  );
+  const methodOf = new Map(rows.map((row) => [row.id, row.paymentMethod]));
 
-  return rows.map((row) => {
+  return rows.flatMap((row): MoneyEvent | MoneyEvent[] => {
     const amount = Number(row.amount);
     const base = { customerId: row.customerId, at: row.createdAt };
 
@@ -718,12 +730,30 @@ async function customerMoneyEvents(toDate: Date): Promise<MoneyEvent[]> {
           amount: -amount,
           method: row.paymentMethod,
         };
-      case LedgerEntryType.ADJUSTMENT:
-        // A reversed payment gives back a receipt; anything else — a voided or
-        // corrected invoice — changes what was sold
-        return row.voidedEntryId
-          ? { ...base, kind: "receipt" as const, amount: -amount }
-          : { ...base, kind: "sale" as const, amount };
+      case LedgerEntryType.ADJUSTMENT: {
+        // A reversed payment gives back a receipt
+        if (row.voidedEntryId)
+          return {
+            ...base,
+            kind: "receipt" as const,
+            amount: -amount,
+            method: row.voidedEntry?.paymentMethod,
+          };
+        // An edited or deleted invoice takes back its sale and its payment in
+        // one figure. Read as a sale alone, the payment an edit posts again
+        // would count twice, in the receipts and in the sales.
+        const version = takenBackBy.get(row.id);
+        if (!version) return { ...base, kind: "sale" as const, amount };
+        return [
+          { ...base, kind: "sale" as const, amount: -version.total },
+          {
+            ...base,
+            kind: "receipt" as const,
+            amount: -version.paid,
+            method: version.paymentId ? methodOf.get(version.paymentId) : null,
+          },
+        ];
+      }
       // Charged, taken back off by an edit, given back, or a refund undone:
       // the sign on the ledger already says which
       case LedgerEntryType.DEPOSIT:

@@ -4,10 +4,16 @@ import type {
   RecordPaymentInput,
   TransactionQueryInput,
 } from "./customer-txn.payload.schema";
-import { LedgerEntryType, Prisma, RefType } from "@/generated/client";
+import {
+  LedgerEntryType,
+  type PaymentType,
+  Prisma,
+  RefType,
+} from "@/generated/client";
 import { businessDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
 import { rupees } from "@/module/activity/activity.summary";
+import { pairInvoicePostings } from "./customer-txn.postings";
 
 /** "Cheque" — how a payment came in, as the activity log says it. */
 const methodLabel = (method: string | null | undefined) =>
@@ -61,12 +67,107 @@ async function assertPaymentReversible(
   return payment;
 }
 
+type PaidInvoice = {
+  module: "commercialSale" | "arbSale" | "domSale";
+  id: number;
+  trNo: string | null;
+};
+
+/**
+ * The invoice a payment stands on, so that reversing it can bring the invoice's
+ * paid amount down too. Two payments are refused:
+ *
+ * - one its invoice no longer stands on. Editing or deleting an invoice takes
+ *   its payment back and, on an edit, posts a new one; reversing the old row as
+ *   well would charge the customer for it a second time.
+ * - one that fits two invoices. The ledger calls a commercial and an ARB
+ *   invoice with the same number the same thing. A charge from before
+ *   2026-12-31 does not say which it was, and if the amounts agree as well
+ *   there is no telling. Never guess with money: the paid amount can be
+ *   corrected on the right invoice instead.
+ */
+async function assertInvoiceOfPayment(
+  tx: Prisma.TransactionClient,
+  payment: {
+    id: number;
+    customerId: number;
+    refId: number;
+    paymentMethod: PaymentType | null;
+  },
+): Promise<PaidInvoice> {
+  const { customerId, refId } = payment;
+  const rows = await tx.customerPaymentLedger.findMany({
+    where: { customerId, refId, refType: RefType.INVOICE },
+    orderBy: { id: "asc" },
+  });
+  const { standing } = pairInvoicePostings(
+    rows.map((row) => ({ ...row, amount: Number(row.amount) })),
+  );
+  const posting = standing.find((p) => p.paymentId === payment.id);
+  if (!posting)
+    throw new ConflictError(
+      "This payment was already taken back when its invoice was edited or deleted",
+    );
+
+  const where = {
+    id: refId,
+    customerId,
+    isDeleted: false,
+    totalAmount: posting.total,
+    paidAmount: posting.paid,
+    // Not recorded on payments from before 2026-11-18
+    ...(payment.paymentMethod && { paymentType: payment.paymentMethod }),
+  };
+  const select = { id: true, trNo: true } as const;
+  const [commercial, arb, domestic] = await Promise.all([
+    tx.commercialSale.findFirst({ where, select }),
+    tx.arbSale.findFirst({ where, select }),
+    // Only those from when a domestic sale still had a customer
+    tx.domSale.findFirst({ where, select }),
+  ]);
+  const { source } = posting;
+  const matches: PaidInvoice[] = [
+    ...(commercial && (!source || source === "COM") ? [{ module: "commercialSale" as const, ...commercial }] : []),
+    ...(arb && (!source || source === "ARB") ? [{ module: "arbSale" as const, ...arb }] : []),
+    ...(domestic && (!source || source === "DomSale") ? [{ module: "domSale" as const, ...domestic }] : []),
+  ];
+
+  if (matches.length !== 1)
+    throw new ConflictError(
+      "Cannot tell which invoice this payment is on. Change the paid amount on the invoice instead.",
+    );
+  return matches[0];
+}
+
 // =============================================================================
 // PURE HELPERS
 // =============================================================================
 
 function reversalNote(paymentId: number): string {
   return `Reversal — payment #${paymentId}`;
+}
+
+// =============================================================================
+// WRITE HELPERS
+// =============================================================================
+
+/**
+ * The invoice is no longer paid. An edit or delete takes back `total − paid`
+ * as the invoice has it, so leaving the reversed payment there would leave the
+ * customer owing it after the invoice was gone.
+ */
+async function clearInvoicePaid(
+  tx: Prisma.TransactionClient,
+  invoice: PaidInvoice,
+  userId: number,
+) {
+  const args = {
+    where: { id: invoice.id },
+    data: { paidAmount: 0, updatedById: userId },
+  };
+  if (invoice.module === "commercialSale") await tx.commercialSale.update(args);
+  else if (invoice.module === "arbSale") await tx.arbSale.update(args);
+  else await tx.domSale.update(args);
 }
 
 // =============================================================================
@@ -194,7 +295,8 @@ export async function recordPayment(
 
 // =============================================================================
 // REVERSE PAYMENT
-// Payments are never deleted — an ADJUSTMENT row puts the money back.
+// Payments are never deleted — an ADJUSTMENT row puts the money back. One made
+// on an invoice also comes off that invoice, so the two keep agreeing.
 // =============================================================================
 
 export async function reversePayment(
@@ -205,7 +307,15 @@ export async function reversePayment(
   return prisma.$transaction(async (tx) => {
     const customer = await assertCustomerExists(tx, customerId);
 
+    // Waits for an edit of the invoice already under way, so the payment is
+    // checked against the version that edit leaves behind
+    await tx.$queryRaw`
+      SELECT id FROM customer_balances WHERE customer_id = ${customerId} FOR UPDATE`;
     const payment = await assertPaymentReversible(tx, customerId, paymentId);
+    const invoice =
+      payment.refType === RefType.INVOICE
+        ? await assertInvoiceOfPayment(tx, payment)
+        : null;
 
     // Original PAYMENT rows are negative — the reversal is its exact opposite.
     const reversalAmount = -Number(payment.amount);
@@ -229,13 +339,15 @@ export async function reversePayment(
       data: { pendingAmount: { increment: reversalAmount } },
     });
 
+    if (invoice) await clearInvoicePaid(tx, invoice, userId);
+
     await writeActivity(tx, {
       actorId: userId,
       action: "DELETE",
       module: "CUSTOMER_PAYMENT",
       entityId: paymentId,
       reference: customer.name,
-      summary: `Reversed ${rupees(reversalAmount)} payment`,
+      summary: `Reversed ${rupees(reversalAmount)} payment${invoice ? ` on ${invoice.trNo ?? `invoice #${invoice.id}`}` : ""}`,
     });
 
     return { ledgerEntry, pendingAmount: updated.pendingAmount };

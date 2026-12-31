@@ -1,7 +1,7 @@
 # Implementation plan: security deposit on Full sales
 
-**Status:** approved by the user on 2026-12-31. Built on 2026-12-31 on the branch,
-not committed. Waiting for the user at step 11.
+**Status:** approved by the user on 2026-12-31. Live since 2026-12-31 (PR 33,
+migrations applied). Only the walkthrough PDF, step 13, is open.
 **Branch:** `feat/security-deposit`, cut from `origin/main` (`22689e1` or later).
 **Repo:** this folder (`Ujjwala/next`), the live demo. Not the `monorepo-test` worktree.
 
@@ -333,8 +333,8 @@ must know the new enum values before it reads a database that has them.
 - [x] 8. All tests, type-check, lint, build
 - [x] 9. Browser check: owner, office, field staff, phone
 - [x] 10. Docs
-- [ ] 11. Shown to the user, approved
-- [ ] 12. Backup, migrate Neon, merge, deploy, verify
+- [x] 11. Shown to the user, approved
+- [x] 12. Backup, migrate Neon, merge, deploy, verify
 - [ ] 13. Walkthrough PDF
 
 ## 12. Notes and decisions while building
@@ -387,7 +387,18 @@ _(add a dated line for each)_
 - 2026-12-31 — **This folder's `npm run dev` will fail on this branch** until its
   database has the three migrations: the new columns are not in the shared dev
   database, and were not added there on purpose (section 9).
-- 2026-12-31 — Found, not fixed, older than this work: editing a commercial (or
-  ARB) invoice with a payment on it makes the dashboard's Collections count that
-  payment twice, and customer wise overstates both Sales and Receipts by it. A
-  reversed payment also stays in Collections. Balances owed are right.
+- 2026-12-31 — Found, older than this work, and **fixed as a separate change after
+  the deposit was merged (PR 33)**, at the user's request: editing an invoice with a payment counted that payment again
+  in Collections, customer wise and the overdue alert. The user chose: the
+  payment stays on the invoice's own day.
+- 2026-12-31 — Found with it, and fixed the same way: reversing a payment made on
+  an invoice left it on the invoice, so deleting the invoice left the customer
+  owing it, and setting paid to 0 charged it twice. The user chose: Reverse also
+  brings the invoice's paid amount down.
+- 2026-12-31 — Payment fix, final run: 402 integration tests, 235 unit tests,
+  type-check, lint and build pass; checked in a browser. No migration.
+- 2026-12-31 — **Before deploying the payment fix** (read-only, on Neon): count payments already
+  reversed on an invoice the old way. Expect 0, as in the local dev database. If
+  there are any, the invoice still shows them as paid and has to be put right by
+  hand first:
+  `SELECT count(*) FROM customer_payment_ledger r JOIN customer_payment_ledger p ON p.id = r.voided_entry_id WHERE p.entry_type = 'PAYMENT' AND p.ref_type = 'INVOICE';`

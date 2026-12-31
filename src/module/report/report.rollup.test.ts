@@ -57,6 +57,22 @@ describe("buildCustomerWiseRows", () => {
     });
   });
 
+  it("lists only the ways money stayed in, not one taken back whole", () => {
+    const receipt = (amount: number, method: "CASH" | "CHEQUE") => ({
+      customerId: BEACH, at: during, kind: "receipt" as const, amount, method,
+    });
+    const [row] = build(
+      [
+        // An invoice corrected from cheque to cash
+        receipt(1000, "CHEQUE"),
+        receipt(-1000, "CHEQUE"),
+        receipt(1000, "CASH"),
+      ],
+      [],
+    );
+    expect(row).toMatchObject({ receipts: 1000, receiptTypes: ["CASH"] });
+  });
+
   it("does not call an undone refund a payment", () => {
     const [row] = build(
       [
