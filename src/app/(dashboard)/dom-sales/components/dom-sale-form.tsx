@@ -37,6 +37,7 @@ import { useStocks, useSuggestedRates, defaultRate } from "@/hooks/use-api";
 import { Info, Plus, Trash2 } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
+  DEFAULT_DOMESTIC_SALE_TYPE,
   DOMESTIC_SALE_TYPES,
   saleTypeLabel,
   saleTypeOptions,
@@ -97,7 +98,7 @@ export function DomSaleForm({
           quantity: "",
           salePrice: "",
           stockId: "",
-          saleType: CommercialSaleType.SALE,
+          saleType: DEFAULT_DOMESTIC_SALE_TYPE,
           emptiesCollected: 0,
         } as never,
       ],
@@ -294,7 +295,7 @@ export function DomSaleForm({
                       stockId: "",
                       quantity: "",
                       salePrice: "",
-                      saleType: CommercialSaleType.SALE,
+                      saleType: DEFAULT_DOMESTIC_SALE_TYPE,
                       emptiesCollected: 0,
                     } as never)
                   }
