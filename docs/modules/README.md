@@ -40,6 +40,7 @@ Vercel. Users are in India; the server is not (Vercel runs in UTC).
 | dom-sale | A field staff member's round: RENT (refill) or SALE, no customer, paid in full. | [dom-sale](dom-sale.md) |
 | arb-sale | Bulk gas / accessories. No cylinders. **Reference module.** | [arb-sale](arb-sale.md) |
 | commercial-sale | Commercial RENT/SALE, custody, collections on the invoice. | [commercial-sale](commercial-sale.md) |
+| security-deposit | Deposits on Full cylinders: held, refunded, never a sale. | [security-deposit](security-deposit.md) |
 | expense | Author-private spending. | [expense](expense.md) |
 | report | Read-only reports + exports. | [report](report.md) |
 | dashboard | Read-only aggregate. | [dashboard](dashboard.md) |
@@ -74,6 +75,11 @@ rows (`voidedTxnId` / `voidedEntryId`, both `@unique`, so a row is voided at mos
 once), restore caches, then post the corrected rows. Document headers keep their
 `id` and `trNo`.
 
+**A security deposit is not a sale.** `totalAmount` is gas only on every sale
+model; the deposit is in `depositAmount` beside it. Use `totalToPay` for what the
+customer has to pay, and never add a deposit to anything called sales, revenue
+or profit — see [security-deposit](security-deposit.md).
+
 **Only DOMESTIC and COMMERCIAL products are cylinders.** ARB and OTHER write no
 `CylinderTransaction`, no `GodownInventory`, and cannot be held by a customer.
 The single source of that rule is `isCylinderTypeProduct` in
@@ -88,7 +94,7 @@ Cylinder deltas are from the **godown's** point of view (positive = arrived):
 | `PURCHASE_FILL` | +q | −q | purchase (vendor refilled our empties) |
 | `SALE_OUT` | −q | 0 | dom SALE line, commercial SALE line |
 | `RENT_DELIVERY` | −q | 0 | dom RENT line, commercial RENT line |
-| `CYLINDER_RETURN` | 0 | +q | dom empties, commercial collections/returns |
+| `CYLINDER_RETURN` | 0 | +q | dom empties, commercial collections/returns, a Full cylinder returned for its deposit |
 | `ADJUSTMENT` | ± | ± | stock-adjustment (with a reason), manual stock |
 
 ## Known issues (open, verified 2026-11-23)

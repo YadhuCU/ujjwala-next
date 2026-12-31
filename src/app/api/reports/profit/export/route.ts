@@ -43,6 +43,8 @@ export async function GET(req: NextRequest) {
                 `Expenses: ${summary.expenses.toFixed(2)}`,
                 `Net Profit: ${summary.netProfit.toFixed(2)}`,
               ]),
+          `Security Deposits Collected (not in sales): ${summary.depositsCollected.toFixed(2)}`,
+          `Deposits Refunded: ${summary.depositsRefunded.toFixed(2)}`,
         ],
         columns: profitExportColumns(),
         rows: data,

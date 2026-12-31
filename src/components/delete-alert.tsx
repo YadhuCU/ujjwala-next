@@ -18,6 +18,9 @@ interface DeleteAlertProps {
   isPending?: boolean;
   title?: string;
   description?: string;
+  /** What the red button says, for something undone rather than deleted. */
+  confirmLabel?: string;
+  pendingLabel?: string;
 }
 
 export function DeleteAlert({
@@ -27,6 +30,8 @@ export function DeleteAlert({
   isPending = false,
   title = "Are you sure?",
   description = "This action cannot be undone. This will permanently delete this entry.",
+  confirmLabel = "Delete",
+  pendingLabel = "Deleting...",
 }: DeleteAlertProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -42,7 +47,7 @@ export function DeleteAlert({
             disabled={isPending}
             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
           >
-            {isPending ? "Deleting..." : "Delete"}
+            {isPending ? pendingLabel : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

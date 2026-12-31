@@ -12,9 +12,14 @@ import {
   CommercialSaleType,
   LedgerEntryType,
   RefType,
+  SecurityDepositSource,
   TxnType,
   type ProductType,
 } from "@/generated/client";
+import {
+  paidWith,
+  standingRefundsWhere,
+} from "@/module/security-deposit/security-deposit.service";
 import { isCylinderTypeProduct } from "@/module/product/product.rules";
 import { custodyAfterEachSale, type CustodyAfter } from "./report.custody";
 import {
@@ -98,6 +103,8 @@ export type ReportActor = Actor;
 
 type SaleHeader = {
   totalAmount: { toNumber(): number } | null;
+  /** Dom and commercial only. */
+  depositAmount?: { toNumber(): number };
   discount: { toNumber(): number } | null;
 };
 
@@ -137,10 +144,12 @@ function authorFilter(
 function summarizeSales(sales: SaleHeader[]) {
   let totalSubtotal = 0;
   let totalDiscount = 0;
+  let totalDeposit = 0;
 
   for (const sale of sales) {
     totalSubtotal += Number(sale.totalAmount ?? 0);
     totalDiscount += Number(sale.discount ?? 0);
+    totalDeposit += Number(sale.depositAmount ?? 0);
   }
 
   return {
@@ -149,6 +158,7 @@ function summarizeSales(sales: SaleHeader[]) {
     totalDiscount: Math.round(totalDiscount * 100) / 100,
     // totalAmount is already net of discount on every sale model
     totalNetTotal: Math.round(totalSubtotal * 100) / 100,
+    totalDeposit: Math.round(totalDeposit * 100) / 100,
   };
 }
 
@@ -264,7 +274,12 @@ export async function getSaleReport(
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (delegate as any).findMany({
       where,
-      select: { totalAmount: true, discount: true },
+      select: {
+        totalAmount: true,
+        discount: true,
+        // An ARB sale has no such column
+        ...(kind !== "ARB" && { depositAmount: true }),
+      },
     }),
   ]);
 
@@ -669,6 +684,9 @@ export async function getProductWiseReport(query: ProductWiseQuery) {
 // Money comes straight from the append-only money ledger. Cylinder custody has
 // no ledger of its own, so it is rebuilt from the dated records behind every
 // change to it — see customerCylinderEvents.
+//
+// A security deposit is owed but not a sale, so the rule in full is Opening +
+// Sales + Deposits − Receipts = Outstanding.
 // =============================================================================
 
 /** Money ledger rows as report events. */
@@ -706,7 +724,22 @@ async function customerMoneyEvents(toDate: Date): Promise<MoneyEvent[]> {
         return row.voidedEntryId
           ? { ...base, kind: "receipt" as const, amount: -amount }
           : { ...base, kind: "sale" as const, amount };
-      default:
+      // Charged, taken back off by an edit, given back, or a refund undone:
+      // the sign on the ledger already says which
+      case LedgerEntryType.DEPOSIT:
+      case LedgerEntryType.DEPOSIT_REFUND:
+        return { ...base, kind: "deposit" as const, amount };
+      // Positive on the ledger: money that went out, so a receipt less
+      case LedgerEntryType.REFUND_PAID:
+        return {
+          ...base,
+          kind: "receipt" as const,
+          amount: -amount,
+          refundPaid: true,
+        };
+      // Named, with no default: a new entry type has to be placed here, not
+      // fall through and be counted as a sale
+      case LedgerEntryType.SALE_CHARGE:
         return { ...base, kind: "sale" as const, amount };
     }
   });
@@ -998,12 +1031,16 @@ export async function getProfitReport(query: ProfitReportQuery) {
     : PROFIT_CATEGORIES;
   const wants = (category: ProfitCategory) => categories.includes(category);
   const select = { id: true, totalAmount: true, items: { select: profitItemSelect } };
+  // Shown beside the profit, never part of it: the fold is not given them
+  const withDeposit = { ...select, depositAmount: true };
 
-  const [commercial, domestic, arb, expenses] = await Promise.all([
+  const [commercial, domestic, arb, expenses, refunds] = await Promise.all([
     wants("COMMERCIAL")
-      ? prisma.commercialSale.findMany({ where, select })
+      ? prisma.commercialSale.findMany({ where, select: withDeposit })
       : [],
-    wants("DOMESTIC") ? prisma.domSale.findMany({ where, select }) : [],
+    wants("DOMESTIC")
+      ? prisma.domSale.findMany({ where, select: withDeposit })
+      : [],
     wants("ARB") ? prisma.arbSale.findMany({ where, select }) : [],
     // Expenses belong to no category, so they only apply to the whole agency
     query.category
@@ -1012,6 +1049,17 @@ export async function getProfitReport(query: ProfitReportQuery) {
           where: { isDeleted: false, date: dateRange },
           _sum: { amount: true },
         }),
+    // However it was given back: the deposit is no longer held either way
+    prisma.securityDepositRefund.aggregate({
+      where: {
+        reversedAt: null,
+        createdAt: { gte: fromDate, lte: toDate },
+        source: {
+          in: Object.values(SecurityDepositSource).filter((s) => wants(s)),
+        },
+      },
+      _sum: { amount: true },
+    }),
   ]);
 
   const invoices = [
@@ -1030,6 +1078,13 @@ export async function getProfitReport(query: ProfitReportQuery) {
       expenses: totalExpenses,
       netProfit:
         totalExpenses === null ? null : round2(gross.grossProfit - totalExpenses),
+      depositsCollected: round2(
+        [...commercial, ...domestic].reduce(
+          (sum, sale) => sum + Number(sale.depositAmount),
+          0,
+        ),
+      ),
+      depositsRefunded: round2(Number(refunds._sum.amount ?? 0)),
     },
     data,
     pagination: paginate(1, data.length || 1, data.length),
@@ -1040,7 +1095,8 @@ export async function getProfitReport(query: ProfitReportQuery) {
 // FIELD STAFF
 // One row per field staff per day: cylinders out by product (rent / sale /
 // refill), empties back, and money collected in cash and by cheque — invoices
-// paid on the spot and payments taken against an old due alike. Scoped on its
+// paid on the spot and payments taken against an old due alike — less the
+// security deposits handed back that day. Scoped on its
 // own pair (`report.field_staff.all` / `.own`): own-scope users see only their
 // own day. The roll-up is `report.field-staff.ts`.
 // =============================================================================
@@ -1066,7 +1122,7 @@ export async function getFieldStaffReport(
   const nameOf = (u: { name: string | null; username: string } | null) =>
     u?.name || u?.username || "Unknown";
 
-  const [commercial, domestic, arb, payments] = await Promise.all([
+  const [commercial, domestic, arb, payments, refunds] = await Promise.all([
     prisma.commercialSale.findMany({
       where: {
         isDeleted: false,
@@ -1076,6 +1132,7 @@ export async function getFieldStaffReport(
       },
       select: {
         invoiceDate: true,
+        depositAmount: true,
         paidAmount: true,
         paymentType: true,
         fieldStaffId: true,
@@ -1097,6 +1154,7 @@ export async function getFieldStaffReport(
       where: { isDeleted: false, ...byStaff, createdAt: created },
       select: {
         createdAt: true,
+        depositAmount: true,
         paidAmount: true,
         paymentType: true,
         fieldStaffId: true,
@@ -1140,6 +1198,22 @@ export async function getFieldStaffReport(
         createdBy: person,
       },
     }),
+    prisma.securityDepositRefund.findMany({
+      where: { ...standingRefundsWhere(staffId), createdAt: created },
+      select: {
+        source: true,
+        createdAt: true,
+        productId: true,
+        product: { select: { name: true } },
+        quantity: true,
+        amount: true,
+        settlement: true,
+        fieldStaffId: true,
+        fieldStaff: person,
+        createdById: true,
+        createdBy: person,
+      },
+    }),
   ]);
 
   const data = buildFieldStaffDays({
@@ -1149,6 +1223,7 @@ export async function getFieldStaffReport(
         day: businessDayKey(sale.invoiceDate),
         staffId: sale.fieldStaffId!,
         staffName: nameOf(sale.fieldStaff),
+        depositAmount: Number(sale.depositAmount),
         paidAmount: Number(sale.paidAmount),
         paymentType: sale.paymentType,
         items: sale.items
@@ -1170,6 +1245,7 @@ export async function getFieldStaffReport(
         day: businessDayKey(sale.createdAt),
         staffId: sale.fieldStaffId!,
         staffName: nameOf(sale.fieldStaff),
+        depositAmount: Number(sale.depositAmount),
         paidAmount: Number(sale.paidAmount),
         paymentType: sale.paymentType,
         items: sale.items.map((item) => ({
@@ -1197,6 +1273,23 @@ export async function getFieldStaffReport(
       amount: -Number(payment.amount),
       paymentMethod: payment.paymentMethod,
     })),
+    refunds: refunds.flatMap((refund) => {
+      const isDomestic = refund.source === SecurityDepositSource.DOMESTIC;
+      const staffId = isDomestic ? refund.fieldStaffId : refund.createdById;
+      // Whoever recorded it has since been removed: nobody's day to show it on
+      if (staffId === null) return [];
+      return {
+        category: refund.source,
+        day: businessDayKey(refund.createdAt),
+        staffId,
+        staffName: nameOf(isDomestic ? refund.fieldStaff : refund.createdBy),
+        productId: refund.productId,
+        productName: refund.product.name,
+        quantity: refund.quantity,
+        amount: Number(refund.amount),
+        paidBy: paidWith(refund.settlement),
+      };
+    }),
   });
 
   return {

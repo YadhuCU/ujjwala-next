@@ -23,9 +23,14 @@ export type EmptiesItem = {
 export type EmptiesReturn = { productId: number; quantity: number };
 
 /**
- * Puts each product's collected empties on its first RENT or SALE line. A
- * REFILL line already took its own, so it never receives any. What has no such
- * line is `unmatched`: cylinders collected without selling that product.
+ * Puts each product's collected empties on its first RENT line. A REFILL line
+ * already took its own, and a SALE (Full) line sells a cylinder the customer
+ * keeps, so neither receives any. What has no such line is `unmatched`:
+ * empties of a product nothing was rented of, shown as a line of their own.
+ *
+ * SALE lines took them too until 2026-12-31, when Full got a security deposit:
+ * its cylinder comes back as a refund, and an empty beside it on the same line
+ * read as that cylinder already returned.
  */
 export function assignReturns<R extends EmptiesReturn>(
   items: readonly Pick<EmptiesItem, "productId" | "saleType">[],
@@ -37,8 +42,7 @@ export function assignReturns<R extends EmptiesReturn>(
   for (const collected of returns) {
     const index = items.findIndex(
       (item) =>
-        item.productId === collected.productId &&
-        (item.saleType === "RENT" || item.saleType === "SALE"),
+        item.productId === collected.productId && item.saleType === "RENT",
     );
     if (index === -1) unmatched.push(collected);
     else onItem[index] += collected.quantity;

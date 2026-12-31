@@ -4,7 +4,8 @@ import type { PaymentType } from "@/generated/enums";
  * Pure folds behind the customer wise report. The service turns ledgers and
  * sale records into dated events; this file only adds them up, so the
  * arithmetic the report promises — Opening + Sales − Taken back = Balance, and
- * Opening + Sales − Receipts = Outstanding — is tested without a database.
+ * Opening + Sales + Deposits − Receipts = Outstanding — is tested without a
+ * database.
  */
 
 // ─── Events ──────────────────────────────────────────────────────────────────
@@ -13,15 +14,25 @@ import type { PaymentType } from "@/generated/enums";
  * Money, from the customer's point of view: what they owe goes up with a sale
  * and down with a receipt. An "opening" event is migration data captured at
  * onboarding and always counts as opening, whatever its date.
+ *
+ * A "deposit" is owed like a sale but is not one, so it has a figure of its
+ * own. Giving one back is a deposit with a negative amount; if the money was
+ * handed over, a receipt with a negative amount goes with it, and what they owe
+ * does not change.
  */
 export type MoneyEvent = {
   customerId: number;
   at: Date;
-  kind: "opening" | "sale" | "receipt";
+  kind: "opening" | "sale" | "deposit" | "receipt";
   /** Positive. A reversal is the same kind with a negative amount. */
   amount: number;
   /** Receipts only; null where it was never recorded. */
   method?: PaymentType | null;
+  /**
+   * A deposit refund being handed over, or that being undone. It moves the
+   * receipts, but is never a way money came in.
+   */
+  refundPaid?: boolean;
 };
 
 /**
@@ -58,10 +69,12 @@ export type CustomerWiseRow = CylinderFigures & {
   phone?: string;
   openingBalance: number;
   salesAmount: number;
+  /** Security deposits charged, less those given back. Not sales. */
+  deposits: number;
   receipts: number;
   /** e.g. ["CASH", "CHEQUE"]; "UNKNOWN" for receipts that never stored one. */
   receiptTypes: (PaymentType | "UNKNOWN")[];
-  /** openingBalance + salesAmount − receipts */
+  /** openingBalance + salesAmount + deposits − receipts */
   outstanding: number;
   /** One per cylinder size the customer dealt in — the sub rows. */
   products: CustomerProductRow[];
@@ -81,6 +94,7 @@ function isBlank(row: CustomerWiseRow) {
   return (
     row.openingBalance === 0 &&
     row.salesAmount === 0 &&
+    row.deposits === 0 &&
     row.receipts === 0 &&
     row.outstanding === 0 &&
     row.products.length === 0
@@ -119,6 +133,7 @@ export function buildCustomerWiseRows({
       ...emptyFigures(),
       openingBalance: 0,
       salesAmount: 0,
+      deposits: 0,
       receipts: 0,
       receiptTypes: [],
       outstanding: 0,
@@ -136,10 +151,11 @@ export function buildCustomerWiseRows({
     }
 
     if (event.kind === "sale") row.salesAmount += event.amount;
+    else if (event.kind === "deposit") row.deposits += event.amount;
     else {
       row.receipts += event.amount;
-      // A reversal is not a way the money came in
-      if (event.amount > 0) {
+      // Neither a reversal nor a refund is a way the money came in
+      if (event.amount > 0 && !event.refundPaid) {
         const seen = methods.get(row.customerId) ?? new Set();
         seen.add(event.method ?? "UNKNOWN");
         methods.set(row.customerId, seen);
@@ -198,9 +214,10 @@ export function buildCustomerWiseRows({
 
     row.openingBalance = round2(row.openingBalance);
     row.salesAmount = round2(row.salesAmount);
+    row.deposits = round2(row.deposits);
     row.receipts = round2(row.receipts);
     row.outstanding = round2(
-      row.openingBalance + row.salesAmount - row.receipts,
+      row.openingBalance + row.salesAmount + row.deposits - row.receipts,
     );
     row.receiptTypes = [...(methods.get(row.customerId) ?? [])].sort();
   }
@@ -218,6 +235,7 @@ export function summarizeCustomerWiseRows(rows: CustomerWiseRow[]) {
   return {
     customerCount: rows.length,
     salesAmount: sum((row) => row.salesAmount),
+    deposits: sum((row) => row.deposits),
     receipts: sum((row) => row.receipts),
     outstanding: sum((row) => row.outstanding),
     balanceEmpty: sum((row) => row.balanceEmpty),

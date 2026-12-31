@@ -12,6 +12,7 @@ import {
   rowsFromSale,
   type CommercialSaleFormValues,
 } from "@/module/commercial-sale/commercial-sale.form.schema";
+import { totalToPay } from "@/module/security-deposit/security-deposit.rules";
 
 export function CommercialSaleUpdateComponent() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export function CommercialSaleUpdateComponent() {
       queryKeys.commercialSales.all,
       queryKeys.stocks.all,
       queryKeys.customerTxn.all,
+      queryKeys.securityDeposits.all,
     ],
     onSuccess: () => {
       toast.success("Commercial sale updated");
@@ -67,6 +69,7 @@ export function CommercialSaleUpdateComponent() {
         salePrice: item.salePrice ?? 0,
         // No discount comes back as undefined, which would leave the input uncontrolled
         unitDiscount: item.unitDiscount ?? invoiceRate ?? "",
+        securityDeposit: item.securityDeposit,
       })),
       data.returns.map((row) => ({
         productId: row.productId,
@@ -93,7 +96,7 @@ export function CommercialSaleUpdateComponent() {
       // can show the due from before it
       original={{
         customerId: data.customerId ?? undefined,
-        netCharge: data.totalAmount - data.paidAmount,
+        netCharge: totalToPay(data) - data.paidAmount,
         holdingAdjust,
       }}
       onSubmit={(values) => updateMutation.mutate(values)}

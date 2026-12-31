@@ -15,6 +15,7 @@ export function CommercialSaleCreateComponent() {
       queryKeys.commercialSales.all,
       queryKeys.stocks.all,
       queryKeys.customerTxn.all,
+      queryKeys.securityDeposits.all,
     ],
     onSuccess: () => {
       toast.success("Commercial sale added");

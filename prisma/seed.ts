@@ -68,6 +68,10 @@ const STARTER_ROLES = {
       PERMISSIONS.ARB_SALE_CREATE,
       PERMISSIONS.ARB_SALE_READ,
 
+      // Giving a security deposit back is the office's, never field staff's
+      PERMISSIONS.SECURITY_DEPOSIT_READ,
+      PERMISSIONS.SECURITY_DEPOSIT_REFUND,
+
       PERMISSIONS.PRODUCT_READ,
       PERMISSIONS.STOCK_READ,
 

@@ -11,7 +11,11 @@ export function DomSaleCreateComponent() {
 
   const createMutation = useApiMutation({
     url: "/api/dom-sales",
-    invalidateKeys: [queryKeys.domSales.all, queryKeys.stocks.all],
+    invalidateKeys: [
+      queryKeys.domSales.all,
+      queryKeys.stocks.all,
+      queryKeys.securityDeposits.all,
+    ],
     onSuccess: () => {
       toast.success("Domestic sale added");
       router.push("/dom-sales");

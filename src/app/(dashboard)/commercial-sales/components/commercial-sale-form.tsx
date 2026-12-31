@@ -60,13 +60,19 @@ import {
   type CommercialSaleFormValues,
   type CommercialSalePayload,
 } from "@/module/commercial-sale/commercial-sale.form.schema";
+import { DepositLabel, LineDeposit } from "@/components/line-deposit";
+import {
+  depositTotal,
+  lineDeposit,
+  takesDeposit,
+} from "@/module/security-deposit/security-deposit.rules";
 
 interface CommercialSaleFormProps {
   defaultValues?: CommercialSaleFormValues;
   isEditMode?: boolean;
   /**
    * On edit: the customer, what this invoice already added to their balance
-   * (total − paid) and, per product, how much its own lines changed the
+   * (total + deposit − paid) and, per product, how much its own lines changed the
    * holding (collected − still rented out). The customer's current figures
    * include this invoice, so these come back off to show the position before.
    */
@@ -93,9 +99,10 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 const rowTypeLabel = (type: (typeof ROW_TYPES)[number]) =>
   type === COLLECT ? "COLLECT (empties only)" : saleTypeLabel(type);
 
-// Product · type · qty · rate · unit disc · empties · total/remove (from md up)
+// Product · type · qty · rate · unit disc · empties or deposit · total/remove
+// (from md up)
 const ROW_GRID =
-  "grid grid-cols-2 items-start gap-3 md:grid-cols-[minmax(0,2.4fr)_minmax(0,1.1fr)_minmax(0,0.7fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto]";
+  "grid grid-cols-2 items-start gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,0.6fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,1.1fr)_auto]";
 
 // ─── Component ───────────────────────────────────────────────────────────────
 
@@ -145,6 +152,7 @@ export function CommercialSaleForm({
           // Controlled from the start: picking a customer fills it in
           unitDiscount: "",
           emptiesCollected: "",
+          securityDeposit: "",
         } as never,
       ],
       invoiceDate: new Date(),
@@ -229,7 +237,11 @@ export function CommercialSaleForm({
       0,
     ),
   );
-  const grandTotal = round2(subtotal - discountAmount);
+  const gasTotal = round2(subtotal - discountAmount);
+  // Taken for the cylinders of the Full rows. The customer pays it with the
+  // gas, but it is no part of the sale, and no discount touches it.
+  const depositAmount = depositTotal(saleRows);
+  const toPay = round2(gasTotal + depositAmount);
   // What a new line starts with: the selected customer's agreed rate
   const customerRate = customers.find((c) => c.id === selectedCustomerId)
     ?.discount;
@@ -246,8 +258,8 @@ export function CommercialSaleForm({
   const balanceAfter =
     previousDue === undefined
       ? undefined
-      : round2(previousDue + grandTotal - paidNow);
-  const beyondInvoice = round2(Math.max(paidNow - grandTotal, 0));
+      : round2(previousDue + toPay - paidNow);
+  const beyondInvoice = round2(Math.max(paidNow - toPay, 0));
 
   const handleSubmit = (values: CommercialSaleFormValues) => {
     const payload = toCommercialSalePayload(values, productOfStock);
@@ -268,6 +280,7 @@ export function CommercialSaleForm({
       salePrice: "",
       unitDiscount: saleType === COLLECT ? "" : (customerRate ?? ""),
       emptiesCollected: "",
+      securityDeposit: "",
     } as never);
 
   if (
@@ -465,8 +478,8 @@ export function CommercialSaleForm({
                 <div>
                   <h3 className="text-lg font-semibold">Items</h3>
                   <p className="text-muted-foreground text-xs">
-                    Enter the empties the customer handed back on the row of the
-                    same product. Nothing sold? Add a collect row.
+                    Enter the empties the customer handed back on the rent row
+                    of the same product. For anything else, add a collect row.
                   </p>
                 </div>
                 <div className="flex gap-2">
@@ -510,6 +523,8 @@ export function CommercialSaleForm({
                 const row = watchedItems?.[index];
                 const isCollect = row?.saleType === COLLECT;
                 const showEmpties = isCollect || takesEmpties(row?.saleType);
+                // A Full row takes a deposit where a rent row counts empties
+                const showDeposit = takesDeposit(row?.saleType);
                 const qty = Number(row?.quantity) || 0;
                 const price = Number(row?.salePrice) || 0;
                 const lineDiscount = Number(row?.unitDiscount) || 0;
@@ -628,10 +643,12 @@ export function CommercialSaleForm({
                             <Select
                               onValueChange={(v) => {
                                 formField.onChange(v);
-                                // A refill swaps the empty itself — nothing
-                                // more to count on that row
+                                // The two boxes share a place on the row: what
+                                // was typed in one must not stay behind it
                                 if (!takesEmpties(v as never) && v !== COLLECT)
                                   form.setValue(`items.${index}.emptiesCollected`, "" as never);
+                                if (!takesDeposit(v))
+                                  form.setValue(`items.${index}.securityDeposit`, "" as never);
                               }}
                               value={formField.value}
                             >
@@ -688,7 +705,11 @@ export function CommercialSaleForm({
                             name={`items.${index}.salePrice`}
                             render={({ field: formField }) => (
                               <FormItem>
-                                <FormLabel>Rate (₹)</FormLabel>
+                                {/* A cylinder's full price typed here would
+                                    count the deposit as a sale */}
+                                <FormLabel>
+                                  {showDeposit ? "Rate (₹, gas only)" : "Rate (₹)"}
+                                </FormLabel>
                                 <FormControl>
                                   <Input
                                     type="number"
@@ -778,6 +799,36 @@ export function CommercialSaleForm({
                             </FormItem>
                           )}
                         />
+                      ) : showDeposit ? (
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.securityDeposit`}
+                          render={({ field: formField }) => (
+                            <FormItem className="max-md:col-span-2">
+                              <FormLabel><DepositLabel /></FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  min={0}
+                                  inputMode="decimal"
+                                  {...formField}
+                                  value={formField.value ?? ""}
+                                  onChange={(e) =>
+                                    formField.onChange(
+                                      Number.isNaN(e.target.valueAsNumber)
+                                        ? ""
+                                        : e.target.valueAsNumber,
+                                    )
+                                  }
+                                  placeholder="Per cylinder"
+                                  aria-label="Security deposit (₹ each)"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       ) : (
                         <div className="hidden md:block">
                           <p className="text-muted-foreground mb-1 text-xs">Empties in</p>
@@ -794,6 +845,7 @@ export function CommercialSaleForm({
                           <p className="flex h-9 items-center text-sm font-medium tabular-nums">
                             {isCollect ? "—" : `₹${lineTotal.toFixed(2)}`}
                           </p>
+                          <LineDeposit amount={lineDeposit(row ?? {})} />
                         </div>
                         <Button
                           type="button"
@@ -824,7 +876,7 @@ export function CommercialSaleForm({
                   </div>
                   <div>
                     <dt className="text-muted-foreground text-xs">This invoice</dt>
-                    <dd className="font-medium tabular-nums">{inr(grandTotal)}</dd>
+                    <dd className="font-medium tabular-nums">{inr(toPay)}</dd>
                   </div>
                   <div>
                     <dt className="text-muted-foreground text-xs">Paid now</dt>
@@ -852,12 +904,21 @@ export function CommercialSaleForm({
             )}
 
             <FormSummary
-              label="Invoice total"
-              amount={grandTotal}
+              label={depositAmount > 0 ? "Total to pay" : "Invoice total"}
+              amount={toPay}
               detail={
-                discountAmount > 0
-                  ? `${inr(subtotal)} less ${inr(discountAmount)} discount`
-                  : undefined
+                <>
+                  {depositAmount > 0 && (
+                    <p>
+                      Gas {inr(gasTotal)} + Deposit {inr(depositAmount)}
+                    </p>
+                  )}
+                  {discountAmount > 0 && (
+                    <p>
+                      {inr(subtotal)} less {inr(discountAmount)} discount
+                    </p>
+                  )}
+                </>
               }
             >
               <Button

@@ -48,6 +48,32 @@ describe("saleExportColumns", () => {
     expect(balance.value(firstLine())).toBe("600.00");
   });
 
+  // Paid 7,000 on 5,800 of gas and 4,000 of deposit: 2,800 is still due, and
+  // none of it went toward an earlier one
+  it("counts the deposit in the balance, but not in the total", () => {
+    const row = buildRow({
+      totalAmount: "5800",
+      depositAmount: "4000",
+      paidAmount: "7000",
+      items: [
+        { ...buildRow().items[0], quantity: 2, saleType: "SALE", securityDeposit: "2000" },
+        { ...buildRow().items[0], quantity: 1, saleType: "RENT" },
+      ],
+    });
+    const columns = saleExportColumns({ withDeposit: true });
+    const lines = toSaleLines([row]);
+    const cell = (line: number, header: string) =>
+      columns.find((c) => c.header === header)!.value(lines[line]);
+
+    expect(cell(0, "Total Amount")).toBe("5800.00");
+    expect(cell(0, "Security Deposit")).toBe("4000.00");
+    expect(cell(1, "Security Deposit")).toBe("0.00");
+    expect(cell(0, "Balance")).toBe("2800.00");
+    expect(cell(0, "Paid Toward Earlier Due")).toBe("0.00");
+    // ARB takes no deposits
+    expect(saleExportColumns().map((c) => c.header)).not.toContain("Security Deposit");
+  });
+
   it("gives item, quantity and type their own columns", () => {
     const columns = saleExportColumns({ withType: true });
     const value = (header: string) =>
@@ -187,6 +213,7 @@ describe("customerWiseExportColumns", () => {
     balanceEmpty: 6,
     openingBalance: 100,
     salesAmount: 50,
+    deposits: 0,
     receipts: 20,
     receiptTypes: ["CASH" as const],
     outstanding: 130,

@@ -46,6 +46,12 @@ first RENT or SALE line, plus any return recorded against the line later. A
 product collected without being sold on the invoice gets a row of its own, type
 **COLLECT**.
 
+**Deposit** (2026-12-31, dom and commercial) is each line's security deposit, on
+its own line rather than the invoice's first, with a "Security Deposits" tile.
+Total stays the gas alone, so it still matches Net Total and Paid can be more
+than it. The export's Balance and Paid Toward Earlier Due are worked out against
+total + deposit.
+
 **With Customer** is what the customer holds of that cylinder **after the
 invoice** (`custodyAfter`, `report.custody.ts`), once per product per invoice.
 Until 2026-12-30 it was the line's own dispatched − returned, which ignored
@@ -56,8 +62,9 @@ A return recorded later against a line counts on that line's invoice.
 
 **Export (`report.export.ts`).** `excel` is CSV Excel opens natively; `pdf` is a
 tab-separated text listing (no PDF renderer bundled). `saleExportColumns({ withType,
-withEmpties, withCustody, withFieldStaff })`: dom `{ withType, withEmpties,
-withFieldStaff }`, commercial `{ withType, withEmpties, withCustody }`, ARB `{}`.
+withEmpties, withCustody, withFieldStaff, withDeposit })`: dom `{ withType,
+withEmpties, withFieldStaff, withDeposit }`, commercial `{ withType, withEmpties,
+withCustody, withDeposit }`, ARB `{}`.
 Its "Balance" is per invoice through
 `invoiceBalance` — never negative; a payment beyond the invoice (an earlier
 due settled, since 2026-11-27) shows in "Paid Toward Earlier Due" instead.
@@ -74,7 +81,12 @@ back, a domestic rent line's empties), then the day's Invoices, Cash, Cheque
 and Total Collected. Commercial is dated by `invoiceDate` and keyed on
 `fieldStaffId`; domestic by `createdAt` on `fieldStaffId`; ARB invoices and
 payments taken on a customer's account (`PAYMENT`, `refType MANUAL`, not
-reversed) on their author. A payment with no method counts as cash. Scope pair
+reversed) on their author. Security deposits (2026-12-31): **Deposits** is what
+the day's sales took, **Refunds** what was handed back in cash or by cheque, and
+Cash / Cheque / Total are after refunds, so a day of refunds alone is negative. A
+domestic refund is the chosen field staff's, a commercial one whoever recorded
+it (`standingRefundsWhere`), and the returned cylinder counts in Empties In. A
+payment with no method counts as cash. Scope pair
 `SCOPES.FIELD_STAFF_REPORT` — own scope pins the staff to the actor whatever
 `staffId` is sent. Every row is returned (no paging). Export through
 `toFieldStaffLines` / `fieldStaffExportColumns`: one line per product, the
@@ -106,9 +118,13 @@ One row per customer, with a **sub row per cylinder size** when there is more
 than one (`ReportResults` `subRows`; the export writes the same lines, money on
 the customer line only).
 - Money from the ledger: opening = everything before the range plus `OPENING`
-  rows whenever dated; sales = `SALE_CHARGE` + invoice `ADJUSTMENT`s; receipts =
-  `PAYMENT` − payment reversals (`voidedEntryId`). Opening + Sales − Receipts =
-  Outstanding = `CustomerBalance` when the range ends today.
+  rows whenever dated; sales = `SALE_CHARGE` + invoice `ADJUSTMENT`s; deposits =
+  `DEPOSIT` + `DEPOSIT_REFUND`; receipts = `PAYMENT` − payment reversals
+  (`voidedEntryId`) − `REFUND_PAID`. Opening + Sales + Deposits − Receipts =
+  Outstanding = `CustomerBalance` when the range ends today. A cash refund takes
+  the same off deposits and receipts, so outstanding stays. `customerMoneyEvents`
+  names every entry type with no default: a new one has to be placed, or it does
+  not compile.
 - Receipt type from `CustomerPaymentLedger.paymentMethod`; "Not recorded" for
   standalone payments made before 2026-11-18 (the method was validated and
   dropped — see customer-txn).
@@ -137,6 +153,10 @@ the customer line only).
   a warning on the page, "Qty Without Cost" in the export) rather than hidden.
 - Summary adds the period's expenses (agency-wide, by `date`) and net profit,
   only when no category is picked — expenses belong to no category.
+- `depositsCollected` / `depositsRefunded` (2026-12-31) are two cards beside the
+  profit, for the same period and category: security deposits taken on sales, and
+  refunds that stand, however paid. They are not given to the fold, so the profit
+  figures are identical with and without a deposit (tested).
 - Agency-wide, permission `report.profit` (migration
   `20261125090000_profit_report_permission`), held by no role: owner only
   until granted. Collection-only commercial invoices have no lines and count

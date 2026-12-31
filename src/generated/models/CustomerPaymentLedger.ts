@@ -26,6 +26,9 @@ import type * as Prisma from "../internal/prismaNamespace"
  * • amount < 0 means the customer has paid / credit applied (credit).
  * 
  * On every new sale:   append entryType=SALE_CHARGE, amount=totalAmount-paidAmount, refType=INVOICE, refId=<sale id>
+ * Security deposit:    append entryType=DEPOSIT,     amount=depositAmount,          refType=INVOICE, refId=<sale id>
+ * Deposit refund:      append entryType=DEPOSIT_REFUND, amount=-refund (and, paid in cash or by cheque,
+ * REFUND_PAID, amount=+refund), refType=DEPOSIT_REFUND, refId=SecurityDepositRefund.id
  * On every payment:    append entryType=PAYMENT,     amount=-paymentAmount,         refType=MANUAL,  refId=<payment record>
  * On opening balance:  append entryType=OPENING,     amount=initialPendingAmount,   refType=MANUAL,  refId=Customer.id
  */
@@ -1245,7 +1248,8 @@ export type $CustomerPaymentLedgerPayload<ExtArgs extends runtime.Types.Extensio
      */
     voidedEntryId: number | null
     /**
-     * How a PAYMENT was received. Only payments carry one; older standalone
+     * How a PAYMENT was received, or a REFUND_PAID handed over. Only those carry
+     * one; older standalone
      * payments recorded before 2026-11-18 lost it and stay null.
      */
     paymentMethod: $Enums.PaymentType | null

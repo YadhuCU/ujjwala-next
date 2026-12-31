@@ -7,6 +7,7 @@ import { toSaleLinesWithEmpties } from "@/module/report/report.lines";
 import { COLLECT_ONLY } from "@/lib/sale-empties";
 import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
+import { lineDeposit } from "@/module/security-deposit/security-deposit.rules";
 import { useCustomers, useUsers } from "@/hooks/use-api";
 import { usePermission } from "@/hooks/use-permissions";
 import { PERMISSIONS } from "@/lib/permissions";
@@ -194,6 +195,20 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
       cell: (l) =>
         onFirst(l, l.sale.discount ? formatCurrency(l.sale.discount) : "—"),
     },
+    // The line's own, unlike the invoice's money around it. Total stays the
+    // gas alone, so what was paid can come to more than it
+    ...(showType
+      ? [
+          {
+            header: "Deposit",
+            align: "right" as const,
+            cell: (l: Line) => {
+              const deposit = lineDeposit(l.item ?? {});
+              return deposit > 0 ? formatCurrency(deposit) : "—";
+            },
+          },
+        ]
+      : []),
     {
       header: "Paid",
       align: "right",
@@ -259,6 +274,15 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
                 format: formatCurrency,
                 highlight: true,
               },
+              ...(showType
+                ? [
+                    {
+                      title: "Security Deposits",
+                      value: report?.summary.totalDeposit,
+                      format: formatCurrency,
+                    },
+                  ]
+                : []),
             ]}
           />
 
@@ -281,6 +305,14 @@ export function SaleReportView({ kind }: { kind: SaleReportKind }) {
               })
             }
           />
+
+          {showType && (
+            <p className="text-muted-foreground text-xs">
+              Total is the gas, after discount. A security deposit is not a
+              sale, so it has its own column and is in no total; Paid covers
+              both.
+            </p>
+          )}
         </>
       )}
     </div>

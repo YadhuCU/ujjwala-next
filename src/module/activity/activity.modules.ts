@@ -12,6 +12,7 @@ export const ACTIVITY_MODULES = {
   DOMESTIC_SALE: "Domestic sale",
   ARB_SALE: "ARB sale",
   COMMERCIAL_SALE: "Commercial sale",
+  SECURITY_DEPOSIT: "Security deposit",
   STOCK: "Stock",
   STOCK_ADJUSTMENT: "Stock adjustment",
   EXPENSE: "Expense",

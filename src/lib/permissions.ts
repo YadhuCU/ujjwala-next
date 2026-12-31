@@ -83,6 +83,11 @@ export const PERMISSIONS = {
   ARB_SALE_UPDATE: "arb_sale.update",
   ARB_SALE_DELETE: "arb_sale.delete",
 
+  // Security deposits taken on Full sales. Refunding hands money back, so it is
+  // the owner's and the office's, never a field staff member's.
+  SECURITY_DEPOSIT_READ: "security_deposit.read",
+  SECURITY_DEPOSIT_REFUND: "security_deposit.refund",
+
   REPORT_READ: "report.read",
   REPORT_READ_ALL: "report.read.all",
   REPORT_READ_OWN: "report.read.own",
@@ -280,6 +285,21 @@ export const PERMISSION_REGISTRY: PermissionMeta[] = [
     update: PERMISSIONS.ARB_SALE_UPDATE,
     delete: PERMISSIONS.ARB_SALE_DELETE,
   }),
+
+  {
+    code: PERMISSIONS.SECURITY_DEPOSIT_READ,
+    module: "Security deposits",
+    label: "View deposits held and refunds",
+    description:
+      "What each customer has paid as a security deposit on Full cylinders, and every refund. Agency-wide for domestic.",
+  },
+  {
+    code: PERMISSIONS.SECURITY_DEPOSIT_REFUND,
+    module: "Security deposits",
+    label: "Refund a deposit, or reverse a refund",
+    description:
+      "For the office and owner: gives the deposit back when the cylinder returns. Also needs the view permission above.",
+  },
 
   {
     code: PERMISSIONS.EXPENSE_READ,

@@ -25,7 +25,10 @@ export function serializeCommercialSale(sale: CommercialSaleWithRelations) {
 
     discount: sale.discount?.toNumber(),
 
+    // Gas only; what the customer has to pay is this plus the deposit
     totalAmount: sale.totalAmount?.toNumber() ?? 0,
+
+    depositAmount: sale.depositAmount.toNumber(),
 
     paidAmount: sale.paidAmount.toNumber(),
 
@@ -48,6 +51,9 @@ export function serializeCommercialSale(sale: CommercialSaleWithRelations) {
       unitDiscount: item.unitDiscount?.toNumber(),
 
       netTotal: item.netTotal?.toNumber(),
+
+      // Rupees per cylinder, SALE lines only
+      securityDeposit: item.securityDeposit?.toNumber(),
 
       product: item.product ?? undefined,
 

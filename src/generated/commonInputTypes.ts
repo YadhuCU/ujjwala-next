@@ -367,6 +367,20 @@ export type EnumCommercialSaleTypeWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumCommercialSaleTypeFilter<$PrismaModel>
 }
 
+export type EnumSecurityDepositSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SecurityDepositSource | Prisma.EnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel> | $Enums.SecurityDepositSource
+}
+
+export type EnumDepositSettlementFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositSettlement | Prisma.EnumDepositSettlementFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel> | $Enums.DepositSettlement
+}
+
 export type DateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -376,6 +390,26 @@ export type DateTimeNullableFilter<$PrismaModel = never> = {
   gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
+export type EnumSecurityDepositSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SecurityDepositSource | Prisma.EnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSecurityDepositSourceWithAggregatesFilter<$PrismaModel> | $Enums.SecurityDepositSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel>
+}
+
+export type EnumDepositSettlementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositSettlement | Prisma.EnumDepositSettlementFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositSettlementWithAggregatesFilter<$PrismaModel> | $Enums.DepositSettlement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel>
 }
 
 export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -792,6 +826,20 @@ export type NestedEnumCommercialSaleTypeWithAggregatesFilter<$PrismaModel = neve
   _max?: Prisma.NestedEnumCommercialSaleTypeFilter<$PrismaModel>
 }
 
+export type NestedEnumSecurityDepositSourceFilter<$PrismaModel = never> = {
+  equals?: $Enums.SecurityDepositSource | Prisma.EnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel> | $Enums.SecurityDepositSource
+}
+
+export type NestedEnumDepositSettlementFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositSettlement | Prisma.EnumDepositSettlementFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel> | $Enums.DepositSettlement
+}
+
 export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   equals?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel> | null
   in?: Date[] | string[] | Prisma.ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -801,6 +849,26 @@ export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
   gt?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   gte?: Date | string | Prisma.DateTimeFieldRefInput<$PrismaModel>
   not?: Prisma.NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
+}
+
+export type NestedEnumSecurityDepositSourceWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.SecurityDepositSource | Prisma.EnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  in?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  notIn?: $Enums.SecurityDepositSource[] | Prisma.ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumSecurityDepositSourceWithAggregatesFilter<$PrismaModel> | $Enums.SecurityDepositSource
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumSecurityDepositSourceFilter<$PrismaModel>
+}
+
+export type NestedEnumDepositSettlementWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositSettlement | Prisma.EnumDepositSettlementFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositSettlement[] | Prisma.ListEnumDepositSettlementFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositSettlementWithAggregatesFilter<$PrismaModel> | $Enums.DepositSettlement
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositSettlementFilter<$PrismaModel>
 }
 
 export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {

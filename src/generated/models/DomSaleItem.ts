@@ -34,6 +34,7 @@ export type DomSaleItemAvgAggregateOutputType = {
   quantity: number | null
   salePrice: runtime.Decimal | null
   netTotal: runtime.Decimal | null
+  securityDeposit: runtime.Decimal | null
   cylindersDispatched: number | null
   emptiesCollected: number | null
 }
@@ -46,6 +47,7 @@ export type DomSaleItemSumAggregateOutputType = {
   quantity: number | null
   salePrice: runtime.Decimal | null
   netTotal: runtime.Decimal | null
+  securityDeposit: runtime.Decimal | null
   cylindersDispatched: number | null
   emptiesCollected: number | null
 }
@@ -58,6 +60,7 @@ export type DomSaleItemMinAggregateOutputType = {
   quantity: number | null
   salePrice: runtime.Decimal | null
   netTotal: runtime.Decimal | null
+  securityDeposit: runtime.Decimal | null
   saleType: $Enums.CommercialSaleType | null
   cylindersDispatched: number | null
   emptiesCollected: number | null
@@ -73,6 +76,7 @@ export type DomSaleItemMaxAggregateOutputType = {
   quantity: number | null
   salePrice: runtime.Decimal | null
   netTotal: runtime.Decimal | null
+  securityDeposit: runtime.Decimal | null
   saleType: $Enums.CommercialSaleType | null
   cylindersDispatched: number | null
   emptiesCollected: number | null
@@ -88,6 +92,7 @@ export type DomSaleItemCountAggregateOutputType = {
   quantity: number
   salePrice: number
   netTotal: number
+  securityDeposit: number
   saleType: number
   cylindersDispatched: number
   emptiesCollected: number
@@ -105,6 +110,7 @@ export type DomSaleItemAvgAggregateInputType = {
   quantity?: true
   salePrice?: true
   netTotal?: true
+  securityDeposit?: true
   cylindersDispatched?: true
   emptiesCollected?: true
 }
@@ -117,6 +123,7 @@ export type DomSaleItemSumAggregateInputType = {
   quantity?: true
   salePrice?: true
   netTotal?: true
+  securityDeposit?: true
   cylindersDispatched?: true
   emptiesCollected?: true
 }
@@ -129,6 +136,7 @@ export type DomSaleItemMinAggregateInputType = {
   quantity?: true
   salePrice?: true
   netTotal?: true
+  securityDeposit?: true
   saleType?: true
   cylindersDispatched?: true
   emptiesCollected?: true
@@ -144,6 +152,7 @@ export type DomSaleItemMaxAggregateInputType = {
   quantity?: true
   salePrice?: true
   netTotal?: true
+  securityDeposit?: true
   saleType?: true
   cylindersDispatched?: true
   emptiesCollected?: true
@@ -159,6 +168,7 @@ export type DomSaleItemCountAggregateInputType = {
   quantity?: true
   salePrice?: true
   netTotal?: true
+  securityDeposit?: true
   saleType?: true
   cylindersDispatched?: true
   emptiesCollected?: true
@@ -261,6 +271,7 @@ export type DomSaleItemGroupByOutputType = {
   quantity: number
   salePrice: runtime.Decimal | null
   netTotal: runtime.Decimal | null
+  securityDeposit: runtime.Decimal | null
   saleType: $Enums.CommercialSaleType
   cylindersDispatched: number
   emptiesCollected: number
@@ -299,6 +310,7 @@ export type DomSaleItemWhereInput = {
   quantity?: Prisma.IntFilter<"DomSaleItem"> | number
   salePrice?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFilter<"DomSaleItem"> | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFilter<"DomSaleItem"> | number
   emptiesCollected?: Prisma.IntFilter<"DomSaleItem"> | number
@@ -317,6 +329,7 @@ export type DomSaleItemOrderByWithRelationInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   netTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrderInput | Prisma.SortOrder
   saleType?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
@@ -338,6 +351,7 @@ export type DomSaleItemWhereUniqueInput = Prisma.AtLeast<{
   quantity?: Prisma.IntFilter<"DomSaleItem"> | number
   salePrice?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFilter<"DomSaleItem"> | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFilter<"DomSaleItem"> | number
   emptiesCollected?: Prisma.IntFilter<"DomSaleItem"> | number
@@ -356,6 +370,7 @@ export type DomSaleItemOrderByWithAggregationInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrderInput | Prisma.SortOrder
   netTotal?: Prisma.SortOrderInput | Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrderInput | Prisma.SortOrder
   saleType?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
@@ -379,6 +394,7 @@ export type DomSaleItemScalarWhereWithAggregatesInput = {
   quantity?: Prisma.IntWithAggregatesFilter<"DomSaleItem"> | number
   salePrice?: Prisma.DecimalNullableWithAggregatesFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.DecimalNullableWithAggregatesFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.DecimalNullableWithAggregatesFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeWithAggregatesFilter<"DomSaleItem"> | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntWithAggregatesFilter<"DomSaleItem"> | number
   emptiesCollected?: Prisma.IntWithAggregatesFilter<"DomSaleItem"> | number
@@ -390,6 +406,7 @@ export type DomSaleItemCreateInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -408,6 +425,7 @@ export type DomSaleItemUncheckedCreateInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -419,6 +437,7 @@ export type DomSaleItemUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -437,6 +456,7 @@ export type DomSaleItemUncheckedUpdateInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -452,6 +472,7 @@ export type DomSaleItemCreateManyInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -463,6 +484,7 @@ export type DomSaleItemUpdateManyMutationInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -478,6 +500,7 @@ export type DomSaleItemUncheckedUpdateManyInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -503,6 +526,7 @@ export type DomSaleItemCountOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrder
   netTotal?: Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrder
   saleType?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
@@ -518,6 +542,7 @@ export type DomSaleItemAvgOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrder
   netTotal?: Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
 }
@@ -530,6 +555,7 @@ export type DomSaleItemMaxOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrder
   netTotal?: Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrder
   saleType?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
@@ -545,6 +571,7 @@ export type DomSaleItemMinOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrder
   netTotal?: Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrder
   saleType?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
@@ -560,6 +587,7 @@ export type DomSaleItemSumOrderByAggregateInput = {
   quantity?: Prisma.SortOrder
   salePrice?: Prisma.SortOrder
   netTotal?: Prisma.SortOrder
+  securityDeposit?: Prisma.SortOrder
   cylindersDispatched?: Prisma.SortOrder
   emptiesCollected?: Prisma.SortOrder
 }
@@ -698,6 +726,7 @@ export type DomSaleItemCreateWithoutProductInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -714,6 +743,7 @@ export type DomSaleItemUncheckedCreateWithoutProductInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -758,6 +788,7 @@ export type DomSaleItemScalarWhereInput = {
   quantity?: Prisma.IntFilter<"DomSaleItem"> | number
   salePrice?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.DecimalNullableFilter<"DomSaleItem"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFilter<"DomSaleItem"> | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFilter<"DomSaleItem"> | number
   emptiesCollected?: Prisma.IntFilter<"DomSaleItem"> | number
@@ -769,6 +800,7 @@ export type DomSaleItemCreateWithoutStockInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -785,6 +817,7 @@ export type DomSaleItemUncheckedCreateWithoutStockInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -822,6 +855,7 @@ export type DomSaleItemCreateWithoutDomSaleInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -838,6 +872,7 @@ export type DomSaleItemUncheckedCreateWithoutDomSaleInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -878,6 +913,7 @@ export type DomSaleItemCreateManyProductInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -889,6 +925,7 @@ export type DomSaleItemUpdateWithoutProductInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -905,6 +942,7 @@ export type DomSaleItemUncheckedUpdateWithoutProductInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -919,6 +957,7 @@ export type DomSaleItemUncheckedUpdateManyWithoutProductInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -933,6 +972,7 @@ export type DomSaleItemCreateManyStockInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -944,6 +984,7 @@ export type DomSaleItemUpdateWithoutStockInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -960,6 +1001,7 @@ export type DomSaleItemUncheckedUpdateWithoutStockInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -974,6 +1016,7 @@ export type DomSaleItemUncheckedUpdateManyWithoutStockInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -988,6 +1031,7 @@ export type DomSaleItemCreateManyDomSaleInput = {
   quantity?: number
   salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: $Enums.CommercialSaleType
   cylindersDispatched?: number
   emptiesCollected?: number
@@ -999,6 +1043,7 @@ export type DomSaleItemUpdateWithoutDomSaleInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1015,6 +1060,7 @@ export type DomSaleItemUncheckedUpdateWithoutDomSaleInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1029,6 +1075,7 @@ export type DomSaleItemUncheckedUpdateManyWithoutDomSaleInput = {
   quantity?: Prisma.IntFieldUpdateOperationsInput | number
   salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   netTotal?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  securityDeposit?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   saleType?: Prisma.EnumCommercialSaleTypeFieldUpdateOperationsInput | $Enums.CommercialSaleType
   cylindersDispatched?: Prisma.IntFieldUpdateOperationsInput | number
   emptiesCollected?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1046,6 +1093,7 @@ export type DomSaleItemSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   quantity?: boolean
   salePrice?: boolean
   netTotal?: boolean
+  securityDeposit?: boolean
   saleType?: boolean
   cylindersDispatched?: boolean
   emptiesCollected?: boolean
@@ -1064,6 +1112,7 @@ export type DomSaleItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   quantity?: boolean
   salePrice?: boolean
   netTotal?: boolean
+  securityDeposit?: boolean
   saleType?: boolean
   cylindersDispatched?: boolean
   emptiesCollected?: boolean
@@ -1082,6 +1131,7 @@ export type DomSaleItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   quantity?: boolean
   salePrice?: boolean
   netTotal?: boolean
+  securityDeposit?: boolean
   saleType?: boolean
   cylindersDispatched?: boolean
   emptiesCollected?: boolean
@@ -1100,6 +1150,7 @@ export type DomSaleItemSelectScalar = {
   quantity?: boolean
   salePrice?: boolean
   netTotal?: boolean
+  securityDeposit?: boolean
   saleType?: boolean
   cylindersDispatched?: boolean
   emptiesCollected?: boolean
@@ -1107,7 +1158,7 @@ export type DomSaleItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DomSaleItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "domSaleId" | "productId" | "stockId" | "quantity" | "salePrice" | "netTotal" | "saleType" | "cylindersDispatched" | "emptiesCollected" | "createdAt" | "updatedAt", ExtArgs["result"]["domSaleItem"]>
+export type DomSaleItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "domSaleId" | "productId" | "stockId" | "quantity" | "salePrice" | "netTotal" | "securityDeposit" | "saleType" | "cylindersDispatched" | "emptiesCollected" | "createdAt" | "updatedAt", ExtArgs["result"]["domSaleItem"]>
 export type DomSaleItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   domSale?: boolean | Prisma.DomSaleDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
@@ -1139,6 +1190,11 @@ export type $DomSaleItemPayload<ExtArgs extends runtime.Types.Extensions.Interna
     quantity: number
     salePrice: runtime.Decimal | null
     netTotal: runtime.Decimal | null
+    /**
+     * Rupees per cylinder taken as a security deposit, on SALE lines only.
+     * Null where none was recorded.
+     */
+    securityDeposit: runtime.Decimal | null
     /**
      * RENT is a refill: a full cylinder goes out and the customer's empty comes
      * back. SALE is a cylinder sold outright. The enum is shared with commercial
@@ -1592,6 +1648,7 @@ export interface DomSaleItemFieldRefs {
   readonly quantity: Prisma.FieldRef<"DomSaleItem", 'Int'>
   readonly salePrice: Prisma.FieldRef<"DomSaleItem", 'Decimal'>
   readonly netTotal: Prisma.FieldRef<"DomSaleItem", 'Decimal'>
+  readonly securityDeposit: Prisma.FieldRef<"DomSaleItem", 'Decimal'>
   readonly saleType: Prisma.FieldRef<"DomSaleItem", 'CommercialSaleType'>
   readonly cylindersDispatched: Prisma.FieldRef<"DomSaleItem", 'Int'>
   readonly emptiesCollected: Prisma.FieldRef<"DomSaleItem", 'Int'>

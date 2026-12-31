@@ -24,7 +24,11 @@ export default function DomSaleUpdateComponent() {
   const updateMutation = useApiMutation({
     url: `/api/dom-sales/${id}`,
     method: "PUT",
-    invalidateKeys: [queryKeys.domSales.all, queryKeys.stocks.all],
+    invalidateKeys: [
+      queryKeys.domSales.all,
+      queryKeys.stocks.all,
+      queryKeys.securityDeposits.all,
+    ],
     onSuccess: () => {
       toast.success("Domestic sale updated");
       router.push("/dom-sales");

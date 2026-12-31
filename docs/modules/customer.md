@@ -31,7 +31,8 @@ balances — they are migration data. There is no way to correct a holding later
 (README known issue #1).
 
 **Delete.** Soft, refused by `assertCustomerSettled` while
-`pendingAmount !== 0` or any `pendingCylinder > 0`. The row is renamed
+`pendingAmount !== 0`, any `pendingCylinder > 0`, or a security deposit is still
+held for them (2026-12-31). The row is renamed
 `<name> (deleted #<id>)` (`retiredName`, `src/lib/soft-delete.ts`): `name` is
 `@unique` across deleted rows too, so without it the customer could never be
 registered again. Old invoices show the renamed row, which tells it apart from

@@ -79,6 +79,18 @@ export function FieldStaffReportView() {
       sub: (l) => count(l.emptiesIn),
     },
     { header: "Invoices", align: "right", merge: true, cell: (d) => d.invoices },
+    {
+      header: "Deposits",
+      align: "right",
+      merge: true,
+      cell: (d) => (d.deposits ? formatCurrency(d.deposits) : "—"),
+    },
+    {
+      header: "Refunds",
+      align: "right",
+      merge: true,
+      cell: (d) => (d.refunds ? formatCurrency(d.refunds) : "—"),
+    },
     { header: "Cash", align: "right", merge: true, cell: (d) => formatCurrency(d.cash) },
     {
       header: "Cheque",
@@ -115,6 +127,8 @@ export function FieldStaffReportView() {
             tiles={[
               { title: "Cylinders Out", value: report?.summary.cylindersOut },
               { title: "Empties In", value: report?.summary.emptiesIn },
+              { title: "Deposits", value: report?.summary.deposits, format: formatCurrency },
+              { title: "Refunds", value: report?.summary.refunds, format: formatCurrency },
               { title: "Cash", value: report?.summary.cash, format: formatCurrency },
               {
                 title: "Total Collected",
@@ -138,6 +152,13 @@ export function FieldStaffReportView() {
             onPageChange={filters.setPage}
             onExport={(format) => api.exportFieldStaffReport({ ...params, format })}
           />
+
+          <p className="text-muted-foreground text-xs">
+            Deposits are the security deposits on the day&apos;s Full cylinders.
+            Refunds are deposits handed back in cash or by cheque. Cash, Cheque
+            and Total Collected are what is left after refunds, so a day of
+            refunds alone is below zero.
+          </p>
         </>
       )}
     </div>

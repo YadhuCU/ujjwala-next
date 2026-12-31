@@ -31,6 +31,7 @@ export type DomSaleAvgAggregateOutputType = {
   customerId: number | null
   fieldStaffId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   discount: runtime.Decimal | null
   createdById: number | null
@@ -42,6 +43,7 @@ export type DomSaleSumAggregateOutputType = {
   customerId: number | null
   fieldStaffId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   discount: runtime.Decimal | null
   createdById: number | null
@@ -54,6 +56,7 @@ export type DomSaleMinAggregateOutputType = {
   customerId: number | null
   fieldStaffId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   discount: runtime.Decimal | null
   paymentType: $Enums.PaymentType | null
@@ -71,6 +74,7 @@ export type DomSaleMaxAggregateOutputType = {
   customerId: number | null
   fieldStaffId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   discount: runtime.Decimal | null
   paymentType: $Enums.PaymentType | null
@@ -88,6 +92,7 @@ export type DomSaleCountAggregateOutputType = {
   customerId: number
   fieldStaffId: number
   totalAmount: number
+  depositAmount: number
   paidAmount: number
   discount: number
   paymentType: number
@@ -106,6 +111,7 @@ export type DomSaleAvgAggregateInputType = {
   customerId?: true
   fieldStaffId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   discount?: true
   createdById?: true
@@ -117,6 +123,7 @@ export type DomSaleSumAggregateInputType = {
   customerId?: true
   fieldStaffId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   discount?: true
   createdById?: true
@@ -129,6 +136,7 @@ export type DomSaleMinAggregateInputType = {
   customerId?: true
   fieldStaffId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   discount?: true
   paymentType?: true
@@ -146,6 +154,7 @@ export type DomSaleMaxAggregateInputType = {
   customerId?: true
   fieldStaffId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   discount?: true
   paymentType?: true
@@ -163,6 +172,7 @@ export type DomSaleCountAggregateInputType = {
   customerId?: true
   fieldStaffId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   discount?: true
   paymentType?: true
@@ -267,6 +277,7 @@ export type DomSaleGroupByOutputType = {
   customerId: number | null
   fieldStaffId: number | null
   totalAmount: runtime.Decimal
+  depositAmount: runtime.Decimal
   paidAmount: runtime.Decimal
   discount: runtime.Decimal | null
   paymentType: $Enums.PaymentType
@@ -307,6 +318,7 @@ export type DomSaleWhereInput = {
   customerId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   fieldStaffId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   totalAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalNullableFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFilter<"DomSale"> | $Enums.PaymentType
@@ -329,6 +341,7 @@ export type DomSaleOrderByWithRelationInput = {
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentType?: Prisma.SortOrder
@@ -354,6 +367,7 @@ export type DomSaleWhereUniqueInput = Prisma.AtLeast<{
   customerId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   fieldStaffId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   totalAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalNullableFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFilter<"DomSale"> | $Enums.PaymentType
@@ -376,6 +390,7 @@ export type DomSaleOrderByWithAggregationInput = {
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrderInput | Prisma.SortOrder
   paymentType?: Prisma.SortOrder
@@ -401,6 +416,7 @@ export type DomSaleScalarWhereWithAggregatesInput = {
   customerId?: Prisma.IntNullableWithAggregatesFilter<"DomSale"> | number | null
   fieldStaffId?: Prisma.IntNullableWithAggregatesFilter<"DomSale"> | number | null
   totalAmount?: Prisma.DecimalWithAggregatesFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalWithAggregatesFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalWithAggregatesFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalNullableWithAggregatesFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeWithAggregatesFilter<"DomSale"> | $Enums.PaymentType
@@ -415,6 +431,7 @@ export type DomSaleScalarWhereWithAggregatesInput = {
 export type DomSaleCreateInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -435,6 +452,7 @@ export type DomSaleUncheckedCreateInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -450,6 +468,7 @@ export type DomSaleUncheckedCreateInput = {
 export type DomSaleUpdateInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -470,6 +489,7 @@ export type DomSaleUncheckedUpdateInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -488,6 +508,7 @@ export type DomSaleCreateManyInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -502,6 +523,7 @@ export type DomSaleCreateManyInput = {
 export type DomSaleUpdateManyMutationInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -517,6 +539,7 @@ export type DomSaleUncheckedUpdateManyInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -544,6 +567,7 @@ export type DomSaleCountOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   paymentType?: Prisma.SortOrder
@@ -560,6 +584,7 @@ export type DomSaleAvgOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -572,6 +597,7 @@ export type DomSaleMaxOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   paymentType?: Prisma.SortOrder
@@ -589,6 +615,7 @@ export type DomSaleMinOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   paymentType?: Prisma.SortOrder
@@ -605,6 +632,7 @@ export type DomSaleSumOrderByAggregateInput = {
   customerId?: Prisma.SortOrder
   fieldStaffId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
   createdById?: Prisma.SortOrder
@@ -805,6 +833,7 @@ export type DomSaleUpdateOneRequiredWithoutItemsNestedInput = {
 export type DomSaleCreateWithoutCreatedByInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -824,6 +853,7 @@ export type DomSaleUncheckedCreateWithoutCreatedByInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -848,6 +878,7 @@ export type DomSaleCreateManyCreatedByInputEnvelope = {
 export type DomSaleCreateWithoutUpdatedByInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -867,6 +898,7 @@ export type DomSaleUncheckedCreateWithoutUpdatedByInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -891,6 +923,7 @@ export type DomSaleCreateManyUpdatedByInputEnvelope = {
 export type DomSaleCreateWithoutFieldStaffInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -909,6 +942,7 @@ export type DomSaleUncheckedCreateWithoutFieldStaffInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -956,6 +990,7 @@ export type DomSaleScalarWhereInput = {
   customerId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   fieldStaffId?: Prisma.IntNullableFilter<"DomSale"> | number | null
   totalAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.DecimalNullableFilter<"DomSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFilter<"DomSale"> | $Enums.PaymentType
@@ -1002,6 +1037,7 @@ export type DomSaleUpdateManyWithWhereWithoutFieldStaffInput = {
 export type DomSaleCreateWithoutCustomerInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1020,6 +1056,7 @@ export type DomSaleUncheckedCreateWithoutCustomerInput = {
   trNo?: string | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1061,6 +1098,7 @@ export type DomSaleUpdateManyWithWhereWithoutCustomerInput = {
 export type DomSaleCreateWithoutItemsInput = {
   trNo?: string | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1080,6 +1118,7 @@ export type DomSaleUncheckedCreateWithoutItemsInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1110,6 +1149,7 @@ export type DomSaleUpdateToOneWithWhereWithoutItemsInput = {
 export type DomSaleUpdateWithoutItemsInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1129,6 +1169,7 @@ export type DomSaleUncheckedUpdateWithoutItemsInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1146,6 +1187,7 @@ export type DomSaleCreateManyCreatedByInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1162,6 +1204,7 @@ export type DomSaleCreateManyUpdatedByInput = {
   customerId?: number | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1177,6 +1220,7 @@ export type DomSaleCreateManyFieldStaffInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1191,6 +1235,7 @@ export type DomSaleCreateManyFieldStaffInput = {
 export type DomSaleUpdateWithoutCreatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1210,6 +1255,7 @@ export type DomSaleUncheckedUpdateWithoutCreatedByInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1227,6 +1273,7 @@ export type DomSaleUncheckedUpdateManyWithoutCreatedByInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1240,6 +1287,7 @@ export type DomSaleUncheckedUpdateManyWithoutCreatedByInput = {
 export type DomSaleUpdateWithoutUpdatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1259,6 +1307,7 @@ export type DomSaleUncheckedUpdateWithoutUpdatedByInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1276,6 +1325,7 @@ export type DomSaleUncheckedUpdateManyWithoutUpdatedByInput = {
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1289,6 +1339,7 @@ export type DomSaleUncheckedUpdateManyWithoutUpdatedByInput = {
 export type DomSaleUpdateWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1307,6 +1358,7 @@ export type DomSaleUncheckedUpdateWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1324,6 +1376,7 @@ export type DomSaleUncheckedUpdateManyWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1340,6 +1393,7 @@ export type DomSaleCreateManyCustomerInput = {
   trNo?: string | null
   fieldStaffId?: number | null
   totalAmount: runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: $Enums.PaymentType
@@ -1354,6 +1408,7 @@ export type DomSaleCreateManyCustomerInput = {
 export type DomSaleUpdateWithoutCustomerInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1372,6 +1427,7 @@ export type DomSaleUncheckedUpdateWithoutCustomerInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1389,6 +1445,7 @@ export type DomSaleUncheckedUpdateManyWithoutCustomerInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fieldStaffId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   paymentType?: Prisma.EnumPaymentTypeFieldUpdateOperationsInput | $Enums.PaymentType
@@ -1437,6 +1494,7 @@ export type DomSaleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   customerId?: boolean
   fieldStaffId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   discount?: boolean
   paymentType?: boolean
@@ -1460,6 +1518,7 @@ export type DomSaleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   customerId?: boolean
   fieldStaffId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   discount?: boolean
   paymentType?: boolean
@@ -1481,6 +1540,7 @@ export type DomSaleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   customerId?: boolean
   fieldStaffId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   discount?: boolean
   paymentType?: boolean
@@ -1502,6 +1562,7 @@ export type DomSaleSelectScalar = {
   customerId?: boolean
   fieldStaffId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   discount?: boolean
   paymentType?: boolean
@@ -1513,7 +1574,7 @@ export type DomSaleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type DomSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "fieldStaffId" | "totalAmount" | "paidAmount" | "discount" | "paymentType" | "notes" | "isDeleted" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["domSale"]>
+export type DomSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "fieldStaffId" | "totalAmount" | "depositAmount" | "paidAmount" | "discount" | "paymentType" | "notes" | "isDeleted" | "createdById" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["domSale"]>
 export type DomSaleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.DomSale$customerArgs<ExtArgs>
   fieldStaff?: boolean | Prisma.DomSale$fieldStaffArgs<ExtArgs>
@@ -1564,7 +1625,18 @@ export type $DomSalePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
      * backfilled with their author.
      */
     fieldStaffId: number | null
+    /**
+     * Gas only, net of discount. Never includes the security deposit.
+     */
     totalAmount: runtime.Decimal
+    /**
+     * Security deposits taken on this round: the sum of its lines' quantity ×
+     * securityDeposit. Not income — it is held for the field staff member.
+     */
+    depositAmount: runtime.Decimal
+    /**
+     * totalAmount + depositAmount: paid in full at the door.
+     */
     paidAmount: runtime.Decimal
     discount: runtime.Decimal | null
     paymentType: $Enums.PaymentType
@@ -2007,6 +2079,7 @@ export interface DomSaleFieldRefs {
   readonly customerId: Prisma.FieldRef<"DomSale", 'Int'>
   readonly fieldStaffId: Prisma.FieldRef<"DomSale", 'Int'>
   readonly totalAmount: Prisma.FieldRef<"DomSale", 'Decimal'>
+  readonly depositAmount: Prisma.FieldRef<"DomSale", 'Decimal'>
   readonly paidAmount: Prisma.FieldRef<"DomSale", 'Decimal'>
   readonly discount: Prisma.FieldRef<"DomSale", 'Decimal'>
   readonly paymentType: Prisma.FieldRef<"DomSale", 'PaymentType'>

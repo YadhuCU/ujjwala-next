@@ -123,6 +123,20 @@ export function ProfitReportView() {
     );
   }
 
+  // Money held for customers, not earned: beside the profit, never in it
+  tiles.push(
+    {
+      title: "Security deposits collected",
+      value: summary?.depositsCollected,
+      format: formatCurrency,
+    },
+    {
+      title: "Deposits refunded",
+      value: summary?.depositsRefunded,
+      format: formatCurrency,
+    },
+  );
+
   return (
     <div className="space-y-6">
       <ReportFilterCard filters={filters}>
@@ -198,7 +212,10 @@ export function ProfitReportView() {
             stock batch each item came from cost to buy. Gross profit = Sales −
             Cost. Net profit also takes off the period&apos;s expenses, which
             belong to no single category. Sales are dated by when they were
-            entered, like the sale reports and the dashboard.
+            entered, like the sale reports and the dashboard. Security deposits
+            on Full cylinders are not income, so they are in none of these
+            figures; the two deposit cards only show what was taken and given
+            back in the period.
           </p>
         </>
       )}

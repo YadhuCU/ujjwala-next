@@ -2,11 +2,12 @@ import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import {
   api,
   type ActivityLogParams,
+  type DepositRefundParams,
   type FieldStaffReportParams,
   type ProfitReportParams,
 } from "@/lib/api-client";
 import { queryKeys } from "@/lib/query-keys";
-import { ProductType } from "@/generated/enums";
+import { ProductType, type SecurityDepositSource } from "@/generated/enums";
 
 // ─── Query Options (single-use, consumed inline via useQuery) ────────────────
 
@@ -61,6 +62,24 @@ export const customerTransactionsOptions = (
     queryKey: queryKeys.customerTxn.transactions(custId, params),
     queryFn: () => api.getCustomerTransactions(custId, params),
     enabled: !!custId,
+  });
+
+/** Deposits held per cylinder size: one customer's, or all domestic ones. */
+export const depositsHeldOptions = (
+  source: SecurityDepositSource,
+  customerId?: number,
+) =>
+  queryOptions({
+    queryKey: queryKeys.securityDeposits.held(source, customerId),
+    queryFn: () => api.getDepositsHeld(source, customerId),
+    select: (res) => res.data,
+  });
+
+export const depositRefundsOptions = (params: DepositRefundParams) =>
+  queryOptions({
+    queryKey: queryKeys.securityDeposits.refunds(params),
+    queryFn: () => api.getDepositRefunds(params),
+    select: (res) => res.data,
   });
 
 export const dashboardOptions = (view: string, from?: string, to?: string) =>

@@ -132,6 +132,7 @@ clean — keep it that way.
 | customer-txn | done | done (`/customer-txn/[id]`, linked from the customer list) |
 | expense | done | done |
 | stock-adjustment | done | done (`/stock-adjustments`, create + log only) |
+| security-deposit | done | done (on `/customer-txn/[id]` and `/dom-sales`) |
 | report, dashboard | done | done |
 | stock | done | done |
 | users | done | done |
@@ -249,8 +250,8 @@ filledQty, emptyQty, Stock.quantity, pendingCylinder  >= 0 always
    soft-deleted (`isDeleted = true`) on delete.
 
 A document finds "its own" cylinder rows by `(refType, refId)`, so the
-`refType` must name the module: `DOMESTIC_SALE` and `COMMERCIAL_SALE` on the
-cylinder ledger, never the shared `INVOICE` (now money ledger only). The sale
+`refType` must name the module: `DOMESTIC_SALE`, `COMMERCIAL_SALE` and
+`DEPOSIT_REFUND` on the cylinder ledger, never the shared `INVOICE` (now money ledger only). The sale
 modules number their documents separately; until 2026-11-26 domestic sale #6
 and commercial invoice #6 were both `INVOICE 6`, and editing one voided the
 other's rows. `20261126090100_split_sale_cylinder_refs` relabelled the
@@ -264,7 +265,7 @@ Cylinder deltas, from the **godown's** perspective (positive = arrived):
 | `PURCHASE_FILL` | `+qty` | `-qty` |
 | `SALE_OUT` (dom/arb outright sale) | `-qty` | `0` |
 | `RENT_DELIVERY` (commercial rent) | `-qty` | `0` |
-| `CYLINDER_RETURN` | `0` | `+qty` |
+| `CYLINDER_RETURN` (also a Full cylinder back for its deposit) | `0` | `+qty` |
 | `REFILL` (dom/commercial refill swap, no custody) | `-qty` | `+qty` |
 | `ADJUSTMENT` (admin, needs a `StockAdjustment` row with a reason) | `±` | `±` |
 
@@ -277,6 +278,20 @@ while `dom-sale.service.ts` does, and why `purchase.service.ts` filters on
 
 Other module-specific rules:
 
+- **Security deposit** (2026-12-31, `src/module/security-deposit/`). A Full
+  (`SALE`) line takes a deposit for the cylinder, typed per cylinder
+  (`securityDeposit`), on commercial and domestic. **It is not income:
+  `totalAmount` stays gas only** and the deposit is in `depositAmount` beside it,
+  so nothing that reads sales, revenue or profit may ever add it. What the
+  customer has to pay is `totalToPay` (`security-deposit.rules.ts`); balances,
+  `invoiceBalance` and domestic `paidAmount` use that. On the money ledger it is
+  always rows of its own: `DEPOSIT` (sale), `DEPOSIT_REFUND` (given back) and
+  `REFUND_PAID` (the cash or cheque going out, so the pair nets to zero). What is
+  still held is never stored — `getDepositsHeld` is live sales less standing
+  refunds. A refund brings the cylinder into the godown as an empty, never
+  touches `CustomerCylinderLedger`, is reversed rather than deleted, and is for
+  the owner and office only (`security_deposit.refund`). A sale cannot be edited
+  or deleted below what has been refunded (`assertDepositsCoverRefunds`).
 - **Purchase** — `FILL` = vendor refilled our empties (guard:
   `GodownInventory.emptyQty >= qty` per product); `FULL` = brand-new full
   cylinders. Every line creates a `Stock` batch; `batchNo` comes from the vendor
@@ -313,7 +328,7 @@ Other module-specific rules:
   fills it with the quantity, never more), `REFILL` (an even swap: one `REFILL`
   row, filled out and empty in, nothing to count) or `SALE` (outright,
   `SALE_OUT`).
-  **Paid in full**: `paidAmount = totalAmount`, nothing on the money ledger, no
+  **Paid in full**: `paidAmount = totalAmount + depositAmount`, nothing on the money ledger, no
   `CustomerCylinderLedger` custody. `fieldStaffId` is whose round it was,
   `createdById` who typed it in. Scope pair `SCOPES.DOMESTIC_SALE`, keyed on
   **`fieldStaffId`**: `.read.all` (the office) sees every round and must name
@@ -358,8 +373,9 @@ Other module-specific rules:
   recorder; anyone else is always recorded as themselves and
   naming someone else is refused (`resolveFieldStaff`). **The form is one row
   grid**: RENT / SALE / REFILL rows, plus a form-only **COLLECT** row (product
-  + empties, no stock, no charge). RENT and SALE rows carry an "Empties in"
-  count; `toCommercialSalePayload` sums every row's empties per product into
+  + empties, no stock, no charge). RENT rows carry an "Empties in" count; SALE
+  (Full) rows have the security deposit in its place, so empties beside them go
+  on a COLLECT row (`takesEmpties` and `assignReturns` are RENT only); `toCommercialSalePayload` sums every row's empties per product into
   `returns`, so the payload shape is unchanged. A line's rate auto-fills from
   the product's sale price, else the last rate this customer was charged for
   it, else anyone's (`GET /api/sale-rates`, `src/module/sale-rate/`, used by
@@ -400,7 +416,7 @@ Other module-specific rules:
   Both reconcile on every row — Opening + Purchase − Sales ± Adjustments =
   Closing (stock: the cylinder ledger, or batches walked back for ARB/other);
   Opening + Rented − Taken back = Balance per cylinder size, and Opening +
-  Sales − Receipts = Outstanding (money: the ledger; custody: rebuilt from dated
+  Sales + Deposits − Receipts = Outstanding (money: the ledger; custody: rebuilt from dated
   sale and return records, `report.rollup.ts`). The report pages share
   `reports/_components` (filter card, summary tiles, results table, filter
   state); dom / arb / commercial are one `SaleReportView`, differing by a
@@ -409,8 +425,10 @@ Other module-specific rules:
   **Field staff report** (`report.field-staff.ts`, `/reports/field-staff`): one
   row per field staff per India day — cylinders out by product (rent / sale /
   refill, commercial and domestic apart), empties back (collected, the swap's
-  empty, domestic empties), and cash / cheque collected (invoice payments plus
-  payments taken on a customer's account, reversed ones excluded). Commercial
+  empty, domestic empties, a Full cylinder back for its deposit), deposits
+  taken, refunds handed back, and cash / cheque collected (invoice payments plus
+  payments taken on a customer's account, reversed ones excluded, less those
+  refunds). Commercial
   and domestic key on `fieldStaffId`; ARB invoices and account payments on
   their author. Its own scope pair, `SCOPES.FIELD_STAFF_REPORT`
   (`report.field_staff.all` / `.own`), separate from `report.read`, so field

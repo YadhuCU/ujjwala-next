@@ -125,6 +125,11 @@ export function CustomerWiseReportView() {
       cell: (row) => formatCurrency(row.salesAmount),
     },
     {
+      header: "Deposits",
+      align: "right",
+      cell: (row) => formatCurrency(row.deposits),
+    },
+    {
       header: "Receipt",
       align: "right",
       cell: (row) => formatCurrency(row.receipts),
@@ -162,6 +167,11 @@ export function CustomerWiseReportView() {
               {
                 title: "Sales Amount",
                 value: report?.summary.salesAmount,
+                format: formatCurrency,
+              },
+              {
+                title: "Deposits",
+                value: report?.summary.deposits,
                 format: formatCurrency,
               },
               {
@@ -204,7 +214,10 @@ export function CustomerWiseReportView() {
             Opening Empty + Sales Qty − Empty Back = Balance Empty, per cylinder
             size. Sales Qty counts rented cylinders, the ones that come back
             empty; outright sales are noted under it and included in Sales
-            Amount. Opening Balance + Sales Amount − Receipt = Outstanding.
+            Amount. Opening Balance + Sales Amount + Deposits − Receipt =
+            Outstanding. Deposits are security deposits charged on Full
+            cylinders, less those given back; one paid back in cash or by cheque
+            also comes off Receipt.
           </p>
         </>
       )}

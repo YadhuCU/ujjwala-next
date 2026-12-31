@@ -5,6 +5,7 @@ import {
   PaymentType,
   Prisma,
   RefType,
+  SecurityDepositSource,
   TxnType,
 } from "@/generated/client";
 import {
@@ -22,6 +23,14 @@ import type {
 } from "./commercial-sale.payload.schema";
 import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
+import {
+  depositTotal,
+  takesDeposit,
+} from "@/module/security-deposit/security-deposit.rules";
+import {
+  assertDepositOnFullOnly,
+  assertDepositsCoverRefunds,
+} from "@/module/security-deposit/security-deposit.service";
 import {
   count,
   describeChanges,
@@ -97,6 +106,16 @@ type StockInfo = { productId: number; batchNo: string; quantity: number };
 
 type ProductQty = { productId: number; quantity: number };
 
+/**
+ * What an invoice comes to. `totalAmount` is the gas; the security deposit is
+ * owed as well, but is never a sale — so it travels beside it, never inside.
+ */
+type InvoiceMoney = {
+  totalAmount: number;
+  depositAmount: number;
+  paidAmount: number;
+};
+
 type OriginalSaleItem = {
   id: number;
   stockId: number | null;
@@ -124,7 +143,10 @@ function lineAmounts(item: CreateCommercialSaleInput["items"][number]) {
 function computeTotals(items: CreateCommercialSaleInput["items"]): {
   subtotal: number;
   discount: number;
+  /** Gas only, net of discount. */
   totalAmount: number;
+  /** Security deposits on the Full lines. No discount applies to them. */
+  depositAmount: number;
 } {
   const lines = items.map(lineAmounts);
   const subtotal = lines.reduce((sum, l) => sum + l.gross, 0);
@@ -133,8 +155,19 @@ function computeTotals(items: CreateCommercialSaleInput["items"]): {
     subtotal,
     discount,
     totalAmount: Math.round((subtotal - discount) * 100) / 100,
+    depositAmount: depositTotal(items),
   };
 }
+
+const moneyOf = (sale: {
+  totalAmount: Prisma.Decimal | null;
+  depositAmount: Prisma.Decimal;
+  paidAmount: Prisma.Decimal;
+}): InvoiceMoney => ({
+  totalAmount: Number(sale.totalAmount ?? 0),
+  depositAmount: Number(sale.depositAmount),
+  paidAmount: Number(sale.paidAmount),
+});
 
 function generateTrNo(saleId: number): string {
   const date = businessDayKey(new Date()).replace(/-/g, "");
@@ -429,6 +462,9 @@ async function writeSaleItems(
       salePrice: item.salePrice,
       unitDiscount: item.unitDiscount ?? null,
       netTotal: lineAmounts(item).net,
+      securityDeposit: takesDeposit(item.saleType)
+        ? (item.securityDeposit ?? null)
+        : null,
       cylindersDispatched:
         item.saleType === CommercialSaleType.RENT ? item.quantity : 0,
       cylindersReturned: 0,
@@ -625,13 +661,14 @@ async function restoreStockQuantities(
   }
 }
 
-// Appends SALE_CHARGE + optional PAYMENT to CustomerPaymentLedger, updates CustomerBalance
+// Appends SALE_CHARGE + optional DEPOSIT + optional PAYMENT to
+// CustomerPaymentLedger, updates CustomerBalance. The deposit is a row of its
+// own: the reports read SALE_CHARGE as sales, and a deposit is not one.
 async function applyCustomerLedger(
   tx: Prisma.TransactionClient,
   customerId: number,
   commercialSaleId: number,
-  totalAmount: number,
-  paidAmount: number,
+  { totalAmount, depositAmount, paidAmount }: InvoiceMoney,
   userId: number,
   paymentMethod: PaymentType,
 ) {
@@ -645,6 +682,19 @@ async function applyCustomerLedger(
       createdById: userId,
     },
   });
+
+  if (depositAmount > 0) {
+    await tx.customerPaymentLedger.create({
+      data: {
+        customerId,
+        entryType: LedgerEntryType.DEPOSIT,
+        amount: depositAmount,
+        refType: RefType.INVOICE,
+        refId: commercialSaleId,
+        createdById: userId,
+      },
+    });
+  }
 
   if (paidAmount > 0) {
     await tx.customerPaymentLedger.create({
@@ -661,7 +711,8 @@ async function applyCustomerLedger(
     });
   }
 
-  const netCharge = Math.round((totalAmount - paidAmount) * 100) / 100;
+  const netCharge =
+    Math.round((totalAmount + depositAmount - paidAmount) * 100) / 100;
   await tx.customerBalance.upsert({
     where: { customerId },
     update: { pendingAmount: { increment: netCharge } },
@@ -669,13 +720,13 @@ async function applyCustomerLedger(
   });
 }
 
-// Appends a single ADJUSTMENT reversal row, decrements CustomerBalance
+// Appends an ADJUSTMENT reversal row for the gas and the payment, and a
+// negative DEPOSIT row for the deposit; decrements CustomerBalance by both
 async function reverseCustomerLedger(
   tx: Prisma.TransactionClient,
   customerId: number,
   commercialSaleId: number,
-  totalAmount: number,
-  paidAmount: number,
+  { totalAmount, depositAmount, paidAmount }: InvoiceMoney,
   userId: number,
 ) {
   const netCharge = Math.round((totalAmount - paidAmount) * 100) / 100;
@@ -692,9 +743,27 @@ async function reverseCustomerLedger(
     },
   });
 
+  if (depositAmount > 0) {
+    await tx.customerPaymentLedger.create({
+      data: {
+        customerId,
+        entryType: LedgerEntryType.DEPOSIT,
+        amount: -depositAmount,
+        refType: RefType.INVOICE,
+        refId: commercialSaleId,
+        notes: `Reversal — COM #${commercialSaleId}`,
+        createdById: userId,
+      },
+    });
+  }
+
   await tx.customerBalance.update({
     where: { customerId },
-    data: { pendingAmount: { decrement: netCharge } },
+    data: {
+      pendingAmount: {
+        decrement: Math.round((netCharge + depositAmount) * 100) / 100,
+      },
+    },
   });
 }
 
@@ -777,7 +846,8 @@ export async function createCommercialSale(
   // than it comes to — the excess settles what they already owed (the ledger
   // records the payment in full; see applyCustomerLedger).
   assertUnitDiscountsFit(items);
-  const { totalAmount, discount } = computeTotals(items);
+  assertDepositOnFullOnly(items);
+  const { totalAmount, discount, depositAmount } = computeTotals(items);
 
   return prisma.$transaction(async (tx) => {
     // 0. Collected cylinders must be ones the customer already held — checked
@@ -799,6 +869,7 @@ export async function createCommercialSale(
         customerId,
         fieldStaffId,
         totalAmount,
+        depositAmount,
         paidAmount,
         discount: discount > 0 ? discount : null,
         createdById: userId,
@@ -835,8 +906,7 @@ export async function createCommercialSale(
       tx,
       customerId,
       sale.id,
-      totalAmount,
-      paidAmount,
+      { totalAmount, depositAmount, paidAmount },
       userId,
       header.paymentType,
     );
@@ -857,6 +927,7 @@ export async function createCommercialSale(
         ["Customer", created.customer?.name],
         ["Field staff", fieldStaffName(created)],
         ["Total", rupees(created.totalAmount)],
+        ["Deposit", depositAmount > 0 ? rupees(depositAmount) : null],
         ["Paid", rupees(created.paidAmount)],
         ["Items", created.items.length ? count(created.items.length, "line") : null],
         ["Empties in", collected || null],
@@ -947,7 +1018,8 @@ export async function updateCommercialSale(
   // than it comes to — the excess settles what they already owed (the ledger
   // records the payment in full; see applyCustomerLedger).
   assertUnitDiscountsFit(items);
-  const { totalAmount, discount } = computeTotals(items);
+  assertDepositOnFullOnly(items);
+  const { totalAmount, discount, depositAmount } = computeTotals(items);
 
   return prisma.$transaction(async (tx) => {
     const original = await assertCommercialSaleExists(tx, id);
@@ -989,8 +1061,7 @@ export async function updateCommercialSale(
       tx,
       original.customerId!,
       id,
-      Number(original.totalAmount ?? 0),
-      Number(original.paidAmount),
+      moneyOf(original),
       userId,
     );
 
@@ -1025,8 +1096,7 @@ export async function updateCommercialSale(
       tx,
       customerId,
       id,
-      totalAmount,
-      paidAmount,
+      { totalAmount, depositAmount, paidAmount },
       userId,
       header.paymentType,
     );
@@ -1048,6 +1118,7 @@ export async function updateCommercialSale(
         ...header,
         customerId,
         totalAmount,
+        depositAmount,
         paidAmount,
         discount: discount > 0 ? discount : null,
         // The rate now lives on the lines; clear the invoice-level one an
@@ -1059,6 +1130,17 @@ export async function updateCommercialSale(
       include: commercialSaleInclude,
     });
 
+    // 11. A deposit already refunded cannot be edited off its sale. Only the
+    //     customer it was charged to can come up short; a new one only gains.
+    await assertDepositsCoverRefunds(
+      tx,
+      {
+        source: SecurityDepositSource.COMMERCIAL,
+        customerId: original.customerId!,
+      },
+      original.items,
+    );
+
     await writeActivity(tx, {
       actorId: userId,
       action: "UPDATE",
@@ -1069,6 +1151,7 @@ export async function updateCommercialSale(
         ["Customer", original.customer?.name, updated.customer?.name],
         ["Field staff", fieldStaffName(original), fieldStaffName(updated)],
         ["Total", original.totalAmount, updated.totalAmount, rupees],
+        ["Deposit", original.depositAmount, updated.depositAmount, rupees],
         ["Paid", original.paidAmount, updated.paidAmount, rupees],
         ["Discount", original.discount ?? 0, updated.discount ?? 0, rupees],
         ["Lines", original.items.length, updated.items.length],
@@ -1208,8 +1291,7 @@ export async function deleteCommercialSale(id: number, userId: number) {
       tx,
       original.customerId!,
       id,
-      Number(original.totalAmount ?? 0),
-      Number(original.paidAmount),
+      moneyOf(original),
       userId,
     );
 
@@ -1222,14 +1304,32 @@ export async function deleteCommercialSale(id: number, userId: number) {
       summary: describeFields([
         ["Customer", original.customer?.name],
         ["Total", rupees(original.totalAmount)],
+        [
+          "Deposit",
+          Number(original.depositAmount) > 0
+            ? rupees(original.depositAmount)
+            : null,
+        ],
         ["Paid", rupees(original.paidAmount)],
       ]),
     });
 
     // 4. Soft-delete (items stay for audit, header hidden from queries)
-    return tx.commercialSale.update({
+    const deleted = await tx.commercialSale.update({
       where: { id },
       data: { isDeleted: true, updatedById: userId },
     });
+
+    // 5. Not if its deposit has already been given back
+    await assertDepositsCoverRefunds(
+      tx,
+      {
+        source: SecurityDepositSource.COMMERCIAL,
+        customerId: original.customerId!,
+      },
+      original.items,
+    );
+
+    return deleted;
   });
 }

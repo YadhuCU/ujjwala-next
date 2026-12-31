@@ -21,7 +21,10 @@ export type SaleReportRow = {
   id: number;
   trNo: string | null;
   createdAt: Date;
+  /** Gas only. */
   totalAmount: Money;
+  /** Dom and commercial; ARB takes no deposits. */
+  depositAmount?: Money;
   paidAmount: Money;
   discount: Money;
   paymentType: string;
@@ -35,6 +38,7 @@ export type SaleReportRow = {
     salePrice: Money;
     netTotal: Money;
     saleType?: string;
+    securityDeposit?: Money;
     productId: number | null;
     cylindersDispatched?: number;
     cylindersReturned?: number;
@@ -58,6 +62,7 @@ export function serializeSaleReportRow(row: SaleReportRow) {
   return {
     ...row,
     totalAmount: money(row.totalAmount) ?? 0,
+    depositAmount: money(row.depositAmount ?? null) ?? 0,
     paidAmount: money(row.paidAmount) ?? 0,
     discount: money(row.discount),
     customer: row.customer ?? undefined,
@@ -67,6 +72,7 @@ export function serializeSaleReportRow(row: SaleReportRow) {
       ...item,
       salePrice: money(item.salePrice),
       netTotal: money(item.netTotal),
+      securityDeposit: money(item.securityDeposit ?? null),
       product: item.product ?? undefined,
       stock: item.stock ?? undefined,
     })),
@@ -141,6 +147,8 @@ export type SaleReportSummary = {
   totalSubtotal: number;
   totalDiscount: number;
   totalNetTotal: number;
+  /** Security deposits, beside the sales and never in them. */
+  totalDeposit: number;
 };
 
 export type SaleReportResponse = {

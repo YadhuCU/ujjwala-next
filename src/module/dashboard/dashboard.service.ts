@@ -2,8 +2,13 @@ import { prisma } from "@/lib/prisma";
 import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { PERMISSIONS, SCOPES, type Permission } from "@/lib/permissions";
 import { resolveScope, scopeFilter, type Actor } from "@/lib/access-scope";
-import { LedgerEntryType, ProductType } from "@/generated/client";
+import {
+  DepositSettlement,
+  LedgerEntryType,
+  ProductType,
+} from "@/generated/client";
 import { getGodownStatus } from "@/module/godown/godown.service";
+import { standingRefundsWhere } from "@/module/security-deposit/security-deposit.service";
 import type {
   DashboardAlertsQuery,
   DashboardQuery,
@@ -175,6 +180,7 @@ export async function getDashboard(
     comSales,
     expenses,
     payments,
+    depositRefunds,
     customerCount,
     lowStock,
   ] = await Promise.all([
@@ -205,6 +211,20 @@ export async function getDashboard(
             entryType: LedgerEntryType.PAYMENT,
             createdAt: range,
             ...scope,
+          },
+          select: { amount: true, createdAt: true },
+        })
+      : [],
+    // Security deposits handed back. One taken off a customer's dues moved no
+    // money, so it changes nothing that was collected.
+    needsSales
+      ? prisma.securityDepositRefund.findMany({
+          where: {
+            ...standingRefundsWhere(
+              accessScope === "own" ? actor.userId : undefined,
+            ),
+            settlement: { not: DepositSettlement.DUES },
+            createdAt: range,
           },
           select: { amount: true, createdAt: true },
         })
@@ -313,6 +333,14 @@ export async function getDashboard(
     totalCollections += amount;
     const bucket = trend.get(bucketOf(view, sale.createdAt));
     if (bucket) bucket.collections += amount;
+  }
+
+  // Deposits came in with the payments above, so giving one back comes off
+  for (const refund of depositRefunds) {
+    const amount = Number(refund.amount);
+    totalCollections -= amount;
+    const bucket = trend.get(bucketOf(view, refund.createdAt));
+    if (bucket) bucket.collections -= amount;
   }
 
   const trendRows = [...trend.values()].map((bucket) => ({

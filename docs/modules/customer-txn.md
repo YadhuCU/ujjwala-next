@@ -25,6 +25,13 @@ and standalone payments.
   guarantees a payment is reversed at most once; the guard turns that into a
   clean 409.
 
+**Security deposits** (2026-12-31). The page also has a **Deposit Held** card per
+cylinder size and a Refund deposit button (`security_deposit.read` / `.refund`;
+field staff see neither). A deposit shows on the ledger as "Security deposit", a
+refund as "Deposit refund", and money handed over as "Refund paid". A refund is
+reversed from its "Deposit refund" row, which reverses the whole refund. All of
+it is `security-deposit.md`; this module only shows the rows.
+
 **Routes.**
 | Route | Permission |
 |---|---|

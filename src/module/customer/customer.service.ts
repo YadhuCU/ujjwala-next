@@ -1,5 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { LedgerEntryType, Prisma, ProductType, RefType } from "@/generated/client";
+import {
+  LedgerEntryType,
+  Prisma,
+  ProductType,
+  RefType,
+  SecurityDepositSource,
+} from "@/generated/client";
 import { BadRequestError, ConflictError, NotFoundError } from "@/lib/errors";
 import { writeActivity } from "@/module/activity/activity.service";
 import {
@@ -14,6 +20,7 @@ import type {
   UpdateCustomerInput,
 } from "./customer.payload.schema";
 import { NAME_MAX_LENGTH, retiredName } from "@/lib/soft-delete";
+import { getDepositsHeld } from "@/module/security-deposit/security-deposit.service";
 
 // =============================================================================
 // CONSTANTS
@@ -64,6 +71,18 @@ async function assertCustomerSettled(
     throw new ConflictError(
       "Cannot delete — this customer still has an outstanding balance or cylinders",
       { pendingAmount, pendingCylinders },
+    );
+
+  // The agency still has their money for a Full cylinder they may bring back
+  const deposits = await getDepositsHeld(tx, {
+    source: SecurityDepositSource.COMMERCIAL,
+    customerId: id,
+  });
+  if (deposits.length > 0)
+    throw new ConflictError(
+      `Cannot delete — a security deposit is still held for this customer: ${deposits
+        .map((d) => `${d.quantity} × ${d.productName}`)
+        .join(", ")}`,
     );
 }
 

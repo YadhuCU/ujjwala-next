@@ -32,6 +32,54 @@ const build = (money: MoneyEvent[], cylinders: CylinderEvent[]) =>
   buildCustomerWiseRows({ customers, productNames, money, cylinders, from, to });
 
 describe("buildCustomerWiseRows", () => {
+  it("keeps deposits out of sales: Opening + Sales + Deposits − Receipts", () => {
+    const [row] = build(
+      [
+        // Before the range: 5,800 of gas and a 4,000 deposit, 7,000 paid
+        { customerId: BEACH, at: before, kind: "sale", amount: 5800 },
+        { customerId: BEACH, at: before, kind: "deposit", amount: 4000 },
+        { customerId: BEACH, at: before, kind: "receipt", amount: 7000, method: "CASH" },
+        // In it: another deposit, one taken off dues, one handed back by cheque
+        { customerId: BEACH, at: during, kind: "deposit", amount: 2000 },
+        { customerId: BEACH, at: during, kind: "deposit", amount: -2000 },
+        { customerId: BEACH, at: during, kind: "deposit", amount: -2000 },
+        { customerId: BEACH, at: during, kind: "receipt", amount: -2000, method: "CHEQUE", refundPaid: true },
+      ],
+      [],
+    );
+    expect(row).toMatchObject({
+      openingBalance: 2800,
+      salesAmount: 0,
+      deposits: -2000,
+      receipts: -2000,
+      receiptTypes: [],
+      outstanding: 2800,
+    });
+  });
+
+  it("does not call an undone refund a payment", () => {
+    const [row] = build(
+      [
+        { customerId: BEACH, at: during, kind: "deposit", amount: 2000 },
+        { customerId: BEACH, at: during, kind: "receipt", amount: 2000, method: "CASH", refundPaid: true },
+      ],
+      [],
+    );
+    expect(row).toMatchObject({ receipts: 2000, receiptTypes: [], outstanding: 0 });
+  });
+
+  it("carries refunds paid before the range into the opening balance", () => {
+    const [row] = build(
+      [
+        { customerId: BEACH, at: before, kind: "sale", amount: 500 },
+        { customerId: BEACH, at: before, kind: "deposit", amount: -2000 },
+        { customerId: BEACH, at: before, kind: "receipt", amount: -2000, refundPaid: true },
+      ],
+      [],
+    );
+    expect(row).toMatchObject({ openingBalance: 500, outstanding: 500 });
+  });
+
   // The client's own sample row for Beach Hotel
   it("reproduces the sample: 12 + 10 − 12 = 10 empties, 34320 + 28600 − 28600", () => {
     const [row] = build(
