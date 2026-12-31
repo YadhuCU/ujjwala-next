@@ -4,6 +4,7 @@ import { receiptTypeLabel, type CustomerWiseLine } from "./report.rollup";
 import { businessDayKey, formatBusinessDate } from "@/lib/business-day";
 import { invoiceBalance } from "@/lib/invoice-balance";
 import { COLLECT_ONLY } from "@/lib/sale-empties";
+import { saleTypeLabel } from "@/lib/sale-types";
 import {
   FIELD_STAFF_CATEGORY_LABEL,
   type FieldStaffDay,
@@ -106,7 +107,7 @@ export function saleExportColumns({
   withCustody = false,
   withFieldStaff = false,
 }: {
-  /** Dom and commercial lines are RENT or SALE; ARB lines have no type. */
+  /** Dom and commercial lines have a sale type; ARB lines have none. */
   withType?: boolean;
   /** Dom and commercial: rows from `toSaleLinesWithEmpties`. */
   withEmpties?: boolean;
@@ -133,7 +134,7 @@ export function saleExportColumns({
     },
     { header: "Batch", value: (l) => l.item?.stock?.batchNo ?? "" },
     ...(withType
-      ? [{ header: "Type", value: (l: SaleExportLine) => l.item?.saleType ?? (l.collected ? COLLECT_ONLY : "") }]
+      ? [{ header: "Type", value: (l: SaleExportLine) => l.item?.saleType ? saleTypeLabel(l.item.saleType) : l.collected ? COLLECT_ONLY : "" }]
       : []),
     { header: "Quantity", value: (l) => l.item?.quantity ?? "" },
     ...(withEmpties
@@ -283,7 +284,7 @@ export function fieldStaffExportColumns(): ExportColumn<FieldStaffExportLine>[] 
       value: (l) => (l.line ? FIELD_STAFF_CATEGORY_LABEL[l.line.category] : ""),
     },
     { header: "Rent", value: (l) => l.line?.rent ?? "" },
-    { header: "Sale", value: (l) => l.line?.sale ?? "" },
+    { header: "Full", value: (l) => l.line?.sale ?? "" },
     { header: "Refill", value: (l) => l.line?.refill ?? "" },
     { header: "Empties In", value: (l) => l.line?.emptiesIn ?? "" },
     { header: "Invoices", value: (l) => (l.first ? l.day.invoices : "") },

@@ -28,7 +28,7 @@ export const CommercialSaleItemFormSchema = z
   .object({
     // RENT: the customer holds it. SALE: outright. REFILL: swapped for their
     // empty on the spot — no custody to track. COLLECT: empties only.
-    saleType: z.enum(ROW_TYPES, "Select rent, sale, refill or collect"),
+    saleType: z.enum(ROW_TYPES, "Select rent, full or collect"),
 
     stockId: optionalNumber,
 

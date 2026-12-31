@@ -70,7 +70,7 @@ export function FieldStaffReportView() {
       sub: (l) => <Badge variant="outline">{FIELD_STAFF_CATEGORY_LABEL[l.category]}</Badge>,
     },
     { header: "Rent", align: "right", cell: none, sub: (l) => count(l.rent) },
-    { header: "Sale", align: "right", cell: none, sub: (l) => count(l.sale) },
+    { header: "Full", align: "right", cell: none, sub: (l) => count(l.sale) },
     { header: "Refill", align: "right", cell: none, sub: (l) => count(l.refill) },
     {
       header: "Empties In",

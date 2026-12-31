@@ -293,6 +293,13 @@ Other module-specific rules:
 - **ARB** — Ledger: `SALE_CHARGE +total`, `PAYMENT -paid`,
   `CustomerBalance += (total - paid)`. An outright sale of a non-cylinder: no
   cylinder is expected back.
+- **Sale type names** (`src/lib/sale-types.ts`, client's list of 2026-12-31).
+  `SALE` is shown as **FULL** everywhere — a label only, the database code is
+  unchanged — so print a type through `saleTypeLabel`, never raw. New lines
+  offer REFILL / FULL on domestic and RENT / FULL / COLLECT on commercial. The
+  server still accepts domestic RENT and commercial REFILL, and an old line
+  keeps its own type in the edit form, so existing invoices still read, edit
+  and reverse as recorded.
 - **Paid amount on an ARB or commercial invoice is uncapped** (since
   2026-11-27): a customer may pay part now, or more than the invoice — the
   excess settles an earlier due, or stays as an advance (a negative

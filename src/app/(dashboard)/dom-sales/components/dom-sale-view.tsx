@@ -20,6 +20,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Separator } from "@/components/ui/separator";
 import { emptiesOf, toSaleListLines } from "@/lib/sale-empties";
 import { saleLineColumns } from "@/components/sale-line-columns";
+import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
 
 const saleDay = (sale: DomSaleResponse) =>
@@ -273,7 +274,7 @@ export function DomesticSaleDetailsDialog({
                         {item.stock.batchNo}
                       </td>
 
-                      <td className="p-3">{item.saleType}</td>
+                      <td className="p-3">{saleTypeLabel(item.saleType)}</td>
 
                       <td className="p-3 text-right">
                         {item.quantity}

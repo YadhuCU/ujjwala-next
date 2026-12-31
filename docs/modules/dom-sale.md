@@ -62,6 +62,12 @@ the field staff unless the office names another.
   (`resolveOriginalCustody`, `cylindersDispatched − emptiesCollected`).
   `assertReversalKeepsCustody` refuses if those cylinders have since come back.
 
+**Types offered** (2026-12-31, the client's list): **REFILL and FULL** (`SALE` in
+the database). RENT is no longer offered on a new line; the server still posts
+it, and an old RENT line keeps it in the edit form. When fewer empties come back
+than fulls go out, the round is entered as REFILL for the ones swapped and FULL
+for the rest.
+
 **List** (2026-12-30). Item, Type, Qty and Empties in are columns of their own,
 from the same `saleLineColumns` as commercial; a REFILL line shows one empty per
 cylinder even though it stores `emptiesCollected = 0`.

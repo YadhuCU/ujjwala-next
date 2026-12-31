@@ -25,12 +25,12 @@ const REPORTS: {
   {
     title: "Commercial Sale Report",
     href: "/reports/commercial-sale",
-    description: "Rentals and outright sales, with cylinders still outstanding.",
+    description: "Rent and full sales, with empties taken and what customers hold.",
   },
   {
     title: "Domestic Sale Report",
     href: "/reports/dom-sale",
-    description: "Field staff rounds: refills and outright sales.",
+    description: "Field staff rounds: refill and full sales.",
   },
   {
     title: "ARB Sale Report",
