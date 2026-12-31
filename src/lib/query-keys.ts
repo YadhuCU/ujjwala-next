@@ -39,6 +39,14 @@ export const queryKeys = {
     transactions: (custId: string, params?: object) =>
       ["customer-txn", custId, "transactions", params] as const,
   },
+  // Follow both the sales that take a deposit and the refunds that return it
+  securityDeposits: {
+    all: ["security-deposits"] as const,
+    held: (source: string, customerId?: number) =>
+      ["security-deposits", "held", source, customerId] as const,
+    refunds: (params: object) =>
+      ["security-deposits", "refunds", params] as const,
+  },
   godown: {
     all: ["godown"] as const,
     status: () => ["godown", "status"] as const,

@@ -53,7 +53,10 @@ role), audited as `ROLE_UPDATED` by "Migration: dashboard card permissions".
   `fieldStaffId` (whose round), the rest on `createdById`.
 - **Collections** = PAYMENT rows on the money ledger **plus** `paidAmount` of
   every domestic sale with no customer — a field staff round is paid in full
-  but writes nothing to the ledger.
+  but writes nothing to the ledger. Both include security deposits (2026-12-31),
+  so refunds handed back in cash or by cheque come off, in the KPI and the trend;
+  one taken off a customer's dues moved no money. Revenue, profit and Sales by
+  type never see a deposit.
 - Returns `scope` and `canSeeFinancials` **instead of a role name**.
 - `kpis`: totalRevenue, totalProfit (revenue − cost − expenses), totalExpenses,
   totalCollections, totalQtySold, customerCount, currentRevenue, invoice counts.

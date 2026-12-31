@@ -32,12 +32,19 @@ pair `SCOPES.DOMESTIC_SALE` (`domestic_sale.read.all` / `.read.own`):
   rounds the office entered for them. An own-scope `fieldStaffId` filter is
   ignored.
 
-**Money.** `paidAmount = totalAmount`, always — the payload has no paid amount
+**Money.** `paidAmount = totalAmount + depositAmount`, always (until 2026-12-31
+there was no deposit, so it was `totalAmount`) — the payload has no paid amount
 and no customer (zod strips both if a stale client sends them). Nothing is
 written to `CustomerPaymentLedger` / `CustomerBalance`. A discount above the
 subtotal is refused. `trNo = DOM-{yyyymmdd}-{00001}`, India date. The dashboard
 counts a customer-less domestic sale's `paidAmount` as collections, because that
 cash never reaches the money ledger the collections figure reads.
+
+**Security deposit** (2026-12-31). A SALE (Full) line carries `securityDeposit`,
+rupees per cylinder; `depositAmount` is their sum and the discount never touches
+it. `totalAmount` stays gas only. The deposit belongs to the field staff's round,
+since there is no customer, and is refunded from this page by the owner or office
+(`security-deposit.md`). An edit or delete is refused once it has been refunded.
 
 **Cylinders.** Fulls out grouped per (product, kind): `RENT_DELIVERY` for RENT,
 `SALE_OUT` for SALE, filled `−q`; `REFILL` for REFILL, filled `−q` **and empty
@@ -76,8 +83,13 @@ cylinder even though it stores `emptiesCollected = 0`.
 **Form (`dom-sale-form.tsx`).** Field staff (dropdown or the user's own name) ·
 Discount · Notes · Payment type; lines Stock | Type | Qty | Empties back | Price |
 Total. RENT sets "Empties back" to the quantity and re-syncs on quantity change;
-SALE sets 0. Grand total is subtotal − discount, "Collected in full". The
+SALE sets 0 and shows **Security deposit (₹ each)** in that place, required but 0
+is allowed. The total to pay is subtotal − discount + deposit, "Collected in
+full". The
 selected stock label reads the live `formField.value` (`_platform.md`).
+
+Under the list, whoever holds `security_deposit.read` sees the **Deposit refunds**
+table, with Reverse; the Refund deposit button is by Add.
 
 **Caveat.** Domestic does not check `GodownInventory.filledQty` before selling —
 only the batch's `Stock.quantity`. If batches and godown drift (manual
@@ -85,4 +97,5 @@ corrections), a sale could push `filledQty` negative.
 
 **Routes.** `GET/POST /api/dom-sales`, `GET/PUT/DELETE /api/dom-sales/[id]` —
 `domestic_sale.read / create / update / delete`, scoped as above.
-`GET /api/dom-sales/field-staff` — `domestic_sale.create` + `.read.all`.
+`GET /api/dom-sales/field-staff` — `domestic_sale.create` + `.read.all`. Who
+counts as field staff is `dom-sale.field-staff.ts`, shared with deposit refunds.

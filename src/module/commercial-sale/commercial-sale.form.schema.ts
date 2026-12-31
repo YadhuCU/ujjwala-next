@@ -2,6 +2,7 @@ import { CommercialSaleType, PaymentType } from "@/generated/enums";
 import { format } from "date-fns";
 import { z } from "zod";
 import { assignReturns } from "@/lib/sale-empties";
+import { takesDeposit } from "@/module/security-deposit/security-deposit.rules";
 
 const emptyToUndefined = (value: string) =>
   value.trim() === "" ? undefined : value;
@@ -15,9 +16,13 @@ export const COLLECT = "COLLECT" as const;
 export const ROW_TYPES = [...Object.values(CommercialSaleType), COLLECT] as const;
 export type CommercialRowType = (typeof ROW_TYPES)[number];
 
-/** RENT and SALE rows may also record empties collected for their product. */
+/**
+ * RENT rows may also record empties collected for their product. A Full (SALE)
+ * row has the security deposit in that place: empties handed back beside it go
+ * on a COLLECT row.
+ */
 export const takesEmpties = (type: CommercialRowType | undefined) =>
-  type === CommercialSaleType.RENT || type === CommercialSaleType.SALE;
+  type === CommercialSaleType.RENT;
 
 const optionalNumber = z.preprocess(
   (v) => (v === "" || v === null ? undefined : v),
@@ -43,9 +48,12 @@ export const CommercialSaleItemFormSchema = z
     // changeable per product
     unitDiscount: optionalNumber,
 
-    // Empties of this row's product collected on this visit (RENT, SALE and
-    // COLLECT rows)
+    // Empties of this row's product collected on this visit (RENT and COLLECT
+    // rows)
     emptiesCollected: optionalNumber,
+
+    // Full (SALE) rows only: rupees taken per cylinder, on top of the gas
+    securityDeposit: optionalNumber,
   })
   .superRefine((row, ctx) => {
     const issue = (path: string, message: string) =>
@@ -67,6 +75,13 @@ export const CommercialSaleItemFormSchema = z
       issue("unitDiscount", "Unit discount cannot be negative");
     if ((row.emptiesCollected ?? 0) < 0)
       issue("emptiesCollected", "Cannot be negative");
+    // Asked for every time, never assumed: a blank one is a deposit forgotten
+    if (takesDeposit(row.saleType)) {
+      if (row.securityDeposit === undefined)
+        issue("securityDeposit", "Enter the deposit, or 0 if none");
+      else if (row.securityDeposit < 0)
+        issue("securityDeposit", "Cannot be negative");
+    }
   });
 
 export const CommercialSaleFormSchema = z
@@ -111,6 +126,7 @@ export type CommercialSalePayload = Omit<CommercialSaleFormValues, "items" | "in
     quantity: number;
     salePrice: number;
     unitDiscount?: number;
+    securityDeposit?: number;
   }[];
   returns: { productId: number; quantity: number }[];
 };
@@ -143,6 +159,9 @@ export function toCommercialSalePayload(
       quantity: Number(row.quantity),
       salePrice: Number(row.salePrice),
       ...(row.unitDiscount ? { unitDiscount: Number(row.unitDiscount) } : {}),
+      ...(takesDeposit(row.saleType)
+        ? { securityDeposit: Number(row.securityDeposit) || 0 }
+        : {}),
     });
 
     const productId = takesEmpties(row.saleType)
@@ -162,8 +181,8 @@ export function toCommercialSalePayload(
 
 /**
  * A saved invoice → form rows, for editing. Each product's collected empties
- * go on the first RENT or SALE line of that product; one with no such line
- * becomes a COLLECT row, so nothing recorded silently disappears.
+ * go on the first RENT line of that product; one with no such line becomes a
+ * COLLECT row, so nothing recorded silently disappears.
  */
 export function rowsFromSale(
   items: {
@@ -173,6 +192,7 @@ export function rowsFromSale(
     quantity: number;
     salePrice?: number;
     unitDiscount?: number | "";
+    securityDeposit?: number;
   }[],
   returns: { productId: number; quantity: number }[],
 ): CommercialSaleFormRow[] {
@@ -184,6 +204,7 @@ export function rowsFromSale(
     salePrice: item.salePrice ?? 0,
     unitDiscount: item.unitDiscount === "" ? undefined : item.unitDiscount,
     emptiesCollected: 0,
+    securityDeposit: item.securityDeposit,
   }));
 
   // The same rule the lists and reports use to place a collection on a line

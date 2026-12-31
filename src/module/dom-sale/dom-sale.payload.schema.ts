@@ -16,6 +16,12 @@ export const DomSaleItemPayloadSchema = z
     // — one empty for each full — and it can be lowered when a house had none
     // to give. A REFILL swaps one for one, so it carries none here.
     emptiesCollected: z.number().int().min(0).default(0),
+    // Security deposit per cylinder, on a SALE line only (the service refuses
+    // it on any other). Never part of the price, and never discounted.
+    securityDeposit: z.preprocess(
+      emptyToUndefined,
+      z.number().min(0).optional(),
+    ),
   })
   .refine(
     (item) =>
@@ -56,6 +62,9 @@ const roundItems = (data: z.infer<typeof DomSalePayloadSchema>) => ({
   items: data.items.map((item) => ({
     ...item,
     salePrice: Math.round(item.salePrice * 100) / 100,
+    ...(item.securityDeposit !== undefined && {
+      securityDeposit: Math.round(item.securityDeposit * 100) / 100,
+    }),
   })),
 });
 

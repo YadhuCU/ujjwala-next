@@ -47,6 +47,7 @@ const REFERENCE_LABELS: Record<string, string> = {
   DOMESTIC_SALE: "Domestic sale",
   COMMERCIAL_SALE: "Commercial invoice",
   MANUAL: "Adjustment",
+  DEPOSIT_REFUND: "Deposit refund",
   INVOICE: "Invoice",
 };
 

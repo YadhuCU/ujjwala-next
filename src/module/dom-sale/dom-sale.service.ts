@@ -12,6 +12,7 @@ import {
   LedgerEntryType,
   Prisma,
   RefType,
+  SecurityDepositSource,
   TxnType,
 } from "@/generated/client";
 import {
@@ -20,13 +21,25 @@ import {
   ConflictError,
   ForbiddenError,
 } from "@/lib/errors";
-import { PERMISSIONS, SCOPES } from "@/lib/permissions";
+import { SCOPES } from "@/lib/permissions";
 import {
   assertCanAccessRecord,
   resolveScope,
   scopeFilter,
   type Actor,
 } from "@/lib/access-scope";
+import {
+  depositTotal,
+  takesDeposit,
+} from "@/module/security-deposit/security-deposit.rules";
+import {
+  assertDepositOnFullOnly,
+  assertDepositsCoverRefunds,
+} from "@/module/security-deposit/security-deposit.service";
+import {
+  assertIsFieldStaff,
+  domesticFieldStaffWhere,
+} from "./dom-sale.field-staff";
 import type {
   CreateDomSaleInput,
   UpdateDomSaleInput,
@@ -55,31 +68,6 @@ const domSaleReference = (sale: { id: number; trNo: string | null }) =>
 const staffName = (sale: {
   fieldStaff: { name: string | null; username: string } | null;
 }) => sale.fieldStaff?.name || sale.fieldStaff?.username || null;
-
-/**
- * Who can be named as the field staff on a domestic sale: an active user who is
- * allowed to make one. Shared by the guard and the dropdown, so the form never
- * offers someone the server would refuse. A system role holds every permission
- * without a row for it, so it is matched on the flag.
- */
-const fieldStaffWhere = {
-  isActive: true,
-  isDeleted: false,
-  userRoles: {
-    some: {
-      role: {
-        OR: [
-          { isSystem: true },
-          {
-            rolePermissions: {
-              some: { permission: { code: PERMISSIONS.DOMESTIC_SALE_CREATE } },
-            },
-          },
-        ],
-      },
-    },
-  },
-} satisfies Prisma.UserWhereInput;
 
 // =============================================================================
 // INTERNAL TYPES
@@ -111,12 +99,25 @@ type OriginalSaleItem = {
 function computeTotals(
   items: CreateDomSaleInput["items"],
   discount = 0,
-): { totalAmount: number } {
+): {
+  /** Gas only, net of discount. */
+  totalAmount: number;
+  /** Security deposits on the Full lines; the discount never touches them. */
+  depositAmount: number;
+  /** Paid in full at the door: the gas and the deposit. */
+  paidAmount: number;
+} {
   const subtotal = items.reduce(
     (sum, item) => sum + Math.round(item.quantity * item.salePrice * 100) / 100,
     0,
   );
-  return { totalAmount: Math.round((subtotal - discount) * 100) / 100 };
+  const totalAmount = Math.round((subtotal - discount) * 100) / 100;
+  const depositAmount = depositTotal(items);
+  return {
+    totalAmount,
+    depositAmount,
+    paidAmount: Math.round((totalAmount + depositAmount) * 100) / 100,
+  };
 }
 
 function generateTrNo(saleId: number): string {
@@ -309,21 +310,6 @@ async function resolveFieldStaff(
   return requested;
 }
 
-async function assertIsFieldStaff(
-  tx: Prisma.TransactionClient,
-  userId: number,
-) {
-  const user = await tx.user.findFirst({
-    where: { id: userId, ...fieldStaffWhere },
-    select: { id: true },
-  });
-  if (!user)
-    throw new BadRequestError(
-      "That user cannot make domestic sales — pick an active field staff member",
-    );
-  return user;
-}
-
 /** Own-scope users may only open or change their own rounds. */
 function assertCanAccessSale(
   actor: DomSaleActor,
@@ -397,6 +383,9 @@ async function writeSaleItems(
       salePrice: item.salePrice,
       netTotal: Math.round(item.quantity * item.salePrice * 100) / 100,
       saleType: item.saleType,
+      securityDeposit: takesDeposit(item.saleType)
+        ? (item.securityDeposit ?? null)
+        : null,
       // A refill leaves nothing with anyone, so it dispatches nothing
       cylindersDispatched:
         item.saleType === CommercialSaleType.REFILL ? 0 : item.quantity,
@@ -612,7 +601,11 @@ export async function createDomSale(
   actor: DomSaleActor,
 ) {
   const { items, fieldStaffId: requestedStaff, discount, ...header } = input;
-  const { totalAmount } = computeTotals(items, discount ?? 0);
+  assertDepositOnFullOnly(items);
+  const { totalAmount, depositAmount, paidAmount } = computeTotals(
+    items,
+    discount ?? 0,
+  );
 
   if (totalAmount < 0)
     throw new BadRequestError("Discount cannot be more than the sale total");
@@ -634,7 +627,8 @@ export async function createDomSale(
         ...header,
         fieldStaffId,
         totalAmount,
-        paidAmount: totalAmount,
+        depositAmount,
+        paidAmount,
         discount: discount ?? null,
         createdById: actor.userId,
         updatedById: actor.userId,
@@ -669,6 +663,7 @@ export async function createDomSale(
       summary: describeFields([
         ["Field staff", staffName(created)],
         ["Total", rupees(created.totalAmount)],
+        ["Deposit", depositAmount > 0 ? rupees(depositAmount) : null],
         ["Items", count(created.items.length, "line")],
       ]),
     });
@@ -680,7 +675,7 @@ export async function createDomSale(
 /** The people the office can record a round for — the form's dropdown. */
 export async function getFieldStaff() {
   return prisma.user.findMany({
-    where: fieldStaffWhere,
+    where: domesticFieldStaffWhere,
     select: { id: true, name: true, username: true },
     orderBy: [{ name: "asc" }, { username: "asc" }],
   });
@@ -750,7 +745,11 @@ export async function updateDomSale(
   actor: DomSaleActor,
 ) {
   const { items, fieldStaffId: requestedStaff, discount, ...header } = input;
-  const { totalAmount } = computeTotals(items, discount ?? 0);
+  assertDepositOnFullOnly(items);
+  const { totalAmount, depositAmount, paidAmount } = computeTotals(
+    items,
+    discount ?? 0,
+  );
 
   if (totalAmount < 0)
     throw new BadRequestError("Discount cannot be more than the sale total");
@@ -805,12 +804,20 @@ export async function updateDomSale(
         ...header,
         fieldStaffId,
         totalAmount,
-        paidAmount: totalAmount,
+        depositAmount,
+        paidAmount,
         discount: discount ?? null,
         updatedById: actor.userId,
       },
       include: domSaleInclude,
     });
+
+    // 8. A deposit already refunded cannot be edited off its sale
+    await assertDepositsCoverRefunds(
+      tx,
+      { source: SecurityDepositSource.DOMESTIC },
+      original.items,
+    );
 
     await writeActivity(tx, {
       actorId: actor.userId,
@@ -821,6 +828,7 @@ export async function updateDomSale(
       summary: describeChanges([
         ["Field staff", staffName(original), staffName(updated)],
         ["Total", original.totalAmount, updated.totalAmount, rupees],
+        ["Deposit", original.depositAmount, updated.depositAmount, rupees],
         ["Discount", original.discount ?? 0, updated.discount ?? 0, rupees],
         ["Lines", original.items.length, updated.items.length],
       ]),
@@ -881,13 +889,28 @@ export async function deleteDomSale(id: number, actor: DomSaleActor) {
       summary: describeFields([
         ["Field staff", staffName(original)],
         ["Total", rupees(original.totalAmount)],
+        [
+          "Deposit",
+          Number(original.depositAmount) > 0
+            ? rupees(original.depositAmount)
+            : null,
+        ],
       ]),
     });
 
     // 5. Soft-delete (items stay for audit, sale header hidden from queries)
-    return tx.domSale.update({
+    const deleted = await tx.domSale.update({
       where: { id },
       data: { isDeleted: true, updatedById: userId },
     });
+
+    // 6. Not if its deposit has already been given back
+    await assertDepositsCoverRefunds(
+      tx,
+      { source: SecurityDepositSource.DOMESTIC },
+      original.items,
+    );
+
+    return deleted;
   });
 }

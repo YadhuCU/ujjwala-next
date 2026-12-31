@@ -57,6 +57,14 @@ checks the godown) → header → `trNo` → items + ledger (`RENT_DELIVERY` / `
   appears at ₹0 in reports). Both empty is refused. A product may appear once in
   `returns`.
 
+**Security deposit** (2026-12-31). A `SALE` (Full) line carries
+`securityDeposit`, rupees per cylinder, on top of the gas. `depositAmount` on the
+invoice is their sum; `totalAmount` stays gas only. The customer owes both: the
+ledger gets `SALE_CHARGE +gas` and a separate `DEPOSIT +deposit`, and the balance
+moves by `gas + deposit − paid`. An edit or delete takes the deposit off with a
+`DEPOSIT −deposit` row, and is refused once that deposit has been refunded
+(`assertDepositsCoverRefunds`). Refunds are `security-deposit.md`.
+
 **Per-line return (correction path).** `PATCH /api/commercial-sales/[id]/return`
 (`commercial_sale.update`), `returnCylinders`: RENT lines only, ≤ outstanding,
 increments `cylindersReturned`, writes `CYLINDER_RETURN`, godown, custody.
@@ -100,12 +108,14 @@ so opening holdings have to be right when a customer is created.
 **Form** (2026-12-08). One row grid, each row a type: **RENT / SALE / REFILL**
 (Stock | Type | Qty | Rate | Unit Disc. | Empties in | Total) or **COLLECT**
 (product + count, no stock, no charge — empties picked up with nothing sold).
-"Empties in" appears on RENT and SALE rows only, with an "N held" hint from
-`getCustomerSummary`; REFILL shows "Swapped", since the swap already took the
+"Empties in" appears on RENT rows only (SALE rows had it until 2026-12-31), with
+an "N held" hint from `getCustomerSummary`; a SALE row has **Security deposit
+(₹ each)** in its place, required but 0 is allowed, and its rate is labelled "gas
+only"; REFILL shows "Swapped", since the swap already took the
 empty. COLLECT is form-only: `toCommercialSalePayload`
 (`commercial-sale.form.schema.ts`) turns rows into sale lines plus `returns`
 summed per product, so the API is unchanged; `rowsFromSale` goes the other way
-for editing (a product's returns go on its first RENT/SALE row, else a COLLECT
+for editing (a product's returns go on its first RENT row, else a COLLECT
 row, so nothing recorded is dropped). The old "Cylinders collected" section is
 gone. The rate auto-fills from `defaultRate` (`use-api.ts`): the product's sale
 price, else this customer's last rate for the product, else anyone's last rate
@@ -117,7 +127,8 @@ own (`saleLineColumns` in `src/components/sale-line-columns.tsx`, shared with
 domestic); an invoice's lines are stacked level across them, a product that was
 only collected as a **COLLECT** line. The date sits under the number and the
 field staff under the customer, so the table has as many columns as before.
-"Cylinders out" is gone: it ignored empties collected on invoices. On a phone
+The total is what had to be paid, with "incl. ₹4,000 deposit" under it when there
+is one. "Cylinders out" is gone: it ignored empties collected on invoices. On a phone
 the item cell carries the whole line.
 
 **Routes.** `GET/POST /api/commercial-sales`, `GET/PUT/DELETE /api/commercial-sales/[id]`,

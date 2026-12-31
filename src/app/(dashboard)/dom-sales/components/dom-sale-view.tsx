@@ -22,6 +22,11 @@ import { emptiesOf, toSaleListLines } from "@/lib/sale-empties";
 import { saleLineColumns } from "@/components/sale-line-columns";
 import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
+import {
+  lineDeposit,
+  totalToPay,
+} from "@/module/security-deposit/security-deposit.rules";
+import { SaleTotal } from "@/components/sale-total";
 
 const saleDay = (sale: DomSaleResponse) =>
   new Date(sale.createdAt).toLocaleDateString("en-IN");
@@ -46,7 +51,11 @@ export function DomSalesViewComponent() {
   });
 
   const deleteMutation = useDeleteMutation({
-    invalidateKeys: [queryKeys.purchases.all, queryKeys.stocks.all],
+    invalidateKeys: [
+      queryKeys.domSales.all,
+      queryKeys.stocks.all,
+      queryKeys.securityDeposits.all,
+    ],
     onSuccess: () => router.refresh(),
   });
 
@@ -69,9 +78,11 @@ export function DomSalesViewComponent() {
     },
     ...saleLineColumns<DomSaleResponse>(toSaleListLines),
     {
-      accessorKey: "totalAmount",
+      id: "totalAmount",
       header: "Total amount",
-      cell: ({ row }) => `₹${Number(row.original.totalAmount).toFixed(2)}`,
+      // What was collected at the door: the gas and any deposit
+      accessorFn: totalToPay,
+      cell: ({ row }) => <SaleTotal sale={row.original} />,
     },
   ];
 
@@ -154,6 +165,9 @@ export function DomesticSaleDetailsDialog({
     0,
   );
   const empties = emptiesOf(sale);
+  // Domestic money arrives as text (see dom-sale's routes): always Number()
+  const deposit = Number(sale.depositAmount) || 0;
+  const hasDeposit = deposit > 0;
 
   return (
     <Dialog>
@@ -204,9 +218,22 @@ export function DomesticSaleDetailsDialog({
                 value={String(totalQty)}
               />
 
+              {hasDeposit && (
+                <>
+                  <InfoField
+                    label="Gas"
+                    value={`₹${Number(sale.totalAmount).toFixed(2)}`}
+                  />
+                  <InfoField
+                    label="Security deposit"
+                    value={`₹${deposit.toFixed(2)}`}
+                  />
+                </>
+              )}
+
               <InfoField
-                label="Total Amount"
-                value={`₹${Number(sale.totalAmount).toFixed(2)}`}
+                label={hasDeposit ? "Total to pay" : "Total Amount"}
+                value={`₹${totalToPay(sale).toFixed(2)}`}
               />
 
               <InfoField
@@ -257,6 +284,9 @@ export function DomesticSaleDetailsDialog({
                     <th className="p-3 text-right">Empties in</th>
                     <th className="p-3 text-right">Sale Price</th>
                     <th className="p-3 text-right">Net Total</th>
+                    {hasDeposit && (
+                      <th className="p-3 text-right">Deposit</th>
+                    )}
                   </tr>
                 </thead>
 
@@ -291,6 +321,22 @@ export function DomesticSaleDetailsDialog({
                       <td className="p-3 text-right font-medium">
                         ₹{Number(item.netTotal).toFixed(2)}
                       </td>
+
+                      {hasDeposit && (
+                        <td className="p-3 text-right">
+                          {lineDeposit(item) > 0 ? (
+                            <TwoLines
+                              main={`₹${lineDeposit(item).toFixed(2)}`}
+                              sub={
+                                item.quantity > 1 &&
+                                `${item.quantity} × ₹${Number(item.securityDeposit).toFixed(2)}`
+                              }
+                            />
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>
@@ -314,6 +360,10 @@ export function DomesticSaleDetailsDialog({
                     <td className="p-3 text-right">
                       ₹{Number(sale.totalAmount).toFixed(2)}
                     </td>
+
+                    {hasDeposit && (
+                      <td className="p-3 text-right">₹{deposit.toFixed(2)}</td>
+                    )}
                   </tr>
                 </tfoot>
               </table>

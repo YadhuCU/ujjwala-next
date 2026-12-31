@@ -12,6 +12,9 @@ export const CommercialSaleItemPayloadSchema = z.object({
   // Rupees off each cylinder on this line. The amount it comes to is worked
   // out by the service — never sent.
   unitDiscount: z.preprocess(emptyToUndefined, z.number().min(0).optional()),
+  // Security deposit per cylinder, on a SALE line only (the service refuses it
+  // on any other). Never part of the price, and never discounted.
+  securityDeposit: z.preprocess(emptyToUndefined, z.number().min(0).optional()),
 });
 
 /**
@@ -49,6 +52,9 @@ const roundItems = (data: z.infer<typeof CommercialSalePayloadSchema>) => ({
     salePrice: Math.round(item.salePrice * 100) / 100,
     ...(item.unitDiscount !== undefined && {
       unitDiscount: Math.round(item.unitDiscount * 100) / 100,
+    }),
+    ...(item.securityDeposit !== undefined && {
+      securityDeposit: Math.round(item.securityDeposit * 100) / 100,
     }),
   })),
 });

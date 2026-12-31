@@ -281,6 +281,9 @@ export type UserWhereInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionListRelationFilter
   paymentsCreated?: Prisma.CustomerPaymentLedgerListRelationFilter
   rbacAuditEntries?: Prisma.RbacAuditLogListRelationFilter
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundListRelationFilter
+  depositRefundsCreated?: Prisma.SecurityDepositRefundListRelationFilter
+  depositRefundsReversed?: Prisma.SecurityDepositRefundListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -312,6 +315,9 @@ export type UserOrderByWithRelationInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionOrderByRelationAggregateInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerOrderByRelationAggregateInput
   rbacAuditEntries?: Prisma.RbacAuditLogOrderByRelationAggregateInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundOrderByRelationAggregateInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundOrderByRelationAggregateInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -346,6 +352,9 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   priceCorrections?: Prisma.PurchasePriceCorrectionListRelationFilter
   paymentsCreated?: Prisma.CustomerPaymentLedgerListRelationFilter
   rbacAuditEntries?: Prisma.RbacAuditLogListRelationFilter
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundListRelationFilter
+  depositRefundsCreated?: Prisma.SecurityDepositRefundListRelationFilter
+  depositRefundsReversed?: Prisma.SecurityDepositRefundListRelationFilter
 }, "id" | "uuid" | "username">
 
 export type UserOrderByWithAggregationInput = {
@@ -412,6 +421,9 @@ export type UserCreateInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -443,6 +455,9 @@ export type UserUncheckedCreateInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUpdateInput = {
@@ -473,6 +488,9 @@ export type UserUpdateInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -504,6 +522,9 @@ export type UserUncheckedUpdateInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -869,6 +890,54 @@ export type UserUpdateOneWithoutCommercialSalesUpdatedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutCommercialSalesUpdatedInput, Prisma.UserUpdateWithoutCommercialSalesUpdatedInput>, Prisma.UserUncheckedUpdateWithoutCommercialSalesUpdatedInput>
 }
 
+export type UserCreateNestedOneWithoutDepositRefundsAsFieldStaffInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutDepositRefundsAsFieldStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsAsFieldStaffInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutDepositRefundsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserCreateNestedOneWithoutDepositRefundsReversedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsReversedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsReversedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutDepositRefundsAsFieldStaffNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutDepositRefundsAsFieldStaffInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsAsFieldStaffInput
+  upsert?: Prisma.UserUpsertWithoutDepositRefundsAsFieldStaffInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUpdateWithoutDepositRefundsAsFieldStaffInput>, Prisma.UserUncheckedUpdateWithoutDepositRefundsAsFieldStaffInput>
+}
+
+export type UserUpdateOneWithoutDepositRefundsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutDepositRefundsCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDepositRefundsCreatedInput, Prisma.UserUpdateWithoutDepositRefundsCreatedInput>, Prisma.UserUncheckedUpdateWithoutDepositRefundsCreatedInput>
+}
+
+export type UserUpdateOneWithoutDepositRefundsReversedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsReversedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositRefundsReversedInput
+  upsert?: Prisma.UserUpsertWithoutDepositRefundsReversedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDepositRefundsReversedInput, Prisma.UserUpdateWithoutDepositRefundsReversedInput>, Prisma.UserUncheckedUpdateWithoutDepositRefundsReversedInput>
+}
+
 export type UserCreateNestedOneWithoutExpensesCreatedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutExpensesCreatedInput, Prisma.UserUncheckedCreateWithoutExpensesCreatedInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutExpensesCreatedInput
@@ -928,6 +997,9 @@ export type UserCreateWithoutUserRolesInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutUserRolesInput = {
@@ -958,6 +1030,9 @@ export type UserUncheckedCreateWithoutUserRolesInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutUserRolesInput = {
@@ -1003,6 +1078,9 @@ export type UserUpdateWithoutUserRolesInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutUserRolesInput = {
@@ -1033,6 +1111,9 @@ export type UserUncheckedUpdateWithoutUserRolesInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutActivityLogsInput = {
@@ -1062,6 +1143,9 @@ export type UserCreateWithoutActivityLogsInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutActivityLogsInput = {
@@ -1092,6 +1176,9 @@ export type UserUncheckedCreateWithoutActivityLogsInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutActivityLogsInput = {
@@ -1137,6 +1224,9 @@ export type UserUpdateWithoutActivityLogsInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivityLogsInput = {
@@ -1167,6 +1257,9 @@ export type UserUncheckedUpdateWithoutActivityLogsInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutRbacAuditEntriesInput = {
@@ -1196,6 +1289,9 @@ export type UserCreateWithoutRbacAuditEntriesInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutRbacAuditEntriesInput = {
@@ -1226,6 +1322,9 @@ export type UserUncheckedCreateWithoutRbacAuditEntriesInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutRbacAuditEntriesInput = {
@@ -1271,6 +1370,9 @@ export type UserUpdateWithoutRbacAuditEntriesInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRbacAuditEntriesInput = {
@@ -1301,6 +1403,9 @@ export type UserUncheckedUpdateWithoutRbacAuditEntriesInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutPurchasesCreatedInput = {
@@ -1330,6 +1435,9 @@ export type UserCreateWithoutPurchasesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutPurchasesCreatedInput = {
@@ -1360,6 +1468,9 @@ export type UserUncheckedCreateWithoutPurchasesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutPurchasesCreatedInput = {
@@ -1394,6 +1505,9 @@ export type UserCreateWithoutPurchasesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutPurchasesUpdatedInput = {
@@ -1424,6 +1538,9 @@ export type UserUncheckedCreateWithoutPurchasesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutPurchasesUpdatedInput = {
@@ -1469,6 +1586,9 @@ export type UserUpdateWithoutPurchasesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchasesCreatedInput = {
@@ -1499,6 +1619,9 @@ export type UserUncheckedUpdateWithoutPurchasesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutPurchasesUpdatedInput = {
@@ -1539,6 +1662,9 @@ export type UserUpdateWithoutPurchasesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPurchasesUpdatedInput = {
@@ -1569,6 +1695,9 @@ export type UserUncheckedUpdateWithoutPurchasesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutPriceCorrectionsInput = {
@@ -1598,6 +1727,9 @@ export type UserCreateWithoutPriceCorrectionsInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutPriceCorrectionsInput = {
@@ -1628,6 +1760,9 @@ export type UserUncheckedCreateWithoutPriceCorrectionsInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutPriceCorrectionsInput = {
@@ -1673,6 +1808,9 @@ export type UserUpdateWithoutPriceCorrectionsInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPriceCorrectionsInput = {
@@ -1703,6 +1841,9 @@ export type UserUncheckedUpdateWithoutPriceCorrectionsInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutAdjustmentsCreatedInput = {
@@ -1732,6 +1873,9 @@ export type UserCreateWithoutAdjustmentsCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutAdjustmentsCreatedInput = {
@@ -1762,6 +1906,9 @@ export type UserUncheckedCreateWithoutAdjustmentsCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutAdjustmentsCreatedInput = {
@@ -1807,6 +1954,9 @@ export type UserUpdateWithoutAdjustmentsCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAdjustmentsCreatedInput = {
@@ -1837,6 +1987,9 @@ export type UserUncheckedUpdateWithoutAdjustmentsCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutDomSalesAsFieldStaffInput = {
@@ -1866,6 +2019,9 @@ export type UserCreateWithoutDomSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutDomSalesAsFieldStaffInput = {
@@ -1896,6 +2052,9 @@ export type UserUncheckedCreateWithoutDomSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutDomSalesAsFieldStaffInput = {
@@ -1930,6 +2089,9 @@ export type UserCreateWithoutDomSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutDomSalesCreatedInput = {
@@ -1960,6 +2122,9 @@ export type UserUncheckedCreateWithoutDomSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutDomSalesCreatedInput = {
@@ -1994,6 +2159,9 @@ export type UserCreateWithoutDomSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutDomSalesUpdatedInput = {
@@ -2024,6 +2192,9 @@ export type UserUncheckedCreateWithoutDomSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutDomSalesUpdatedInput = {
@@ -2069,6 +2240,9 @@ export type UserUpdateWithoutDomSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomSalesAsFieldStaffInput = {
@@ -2099,6 +2273,9 @@ export type UserUncheckedUpdateWithoutDomSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutDomSalesCreatedInput = {
@@ -2139,6 +2316,9 @@ export type UserUpdateWithoutDomSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomSalesCreatedInput = {
@@ -2169,6 +2349,9 @@ export type UserUncheckedUpdateWithoutDomSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutDomSalesUpdatedInput = {
@@ -2209,6 +2392,9 @@ export type UserUpdateWithoutDomSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDomSalesUpdatedInput = {
@@ -2239,6 +2425,9 @@ export type UserUncheckedUpdateWithoutDomSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutArbSalesCreatedInput = {
@@ -2268,6 +2457,9 @@ export type UserCreateWithoutArbSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutArbSalesCreatedInput = {
@@ -2298,6 +2490,9 @@ export type UserUncheckedCreateWithoutArbSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutArbSalesCreatedInput = {
@@ -2332,6 +2527,9 @@ export type UserCreateWithoutArbSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutArbSalesUpdatedInput = {
@@ -2362,6 +2560,9 @@ export type UserUncheckedCreateWithoutArbSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutArbSalesUpdatedInput = {
@@ -2407,6 +2608,9 @@ export type UserUpdateWithoutArbSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArbSalesCreatedInput = {
@@ -2437,6 +2641,9 @@ export type UserUncheckedUpdateWithoutArbSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutArbSalesUpdatedInput = {
@@ -2477,6 +2684,9 @@ export type UserUpdateWithoutArbSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutArbSalesUpdatedInput = {
@@ -2507,6 +2717,9 @@ export type UserUncheckedUpdateWithoutArbSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutCommercialSalesCreatedInput = {
@@ -2536,6 +2749,9 @@ export type UserCreateWithoutCommercialSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutCommercialSalesCreatedInput = {
@@ -2566,6 +2782,9 @@ export type UserUncheckedCreateWithoutCommercialSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutCommercialSalesCreatedInput = {
@@ -2600,6 +2819,9 @@ export type UserCreateWithoutCommercialSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput = {
@@ -2630,6 +2852,9 @@ export type UserUncheckedCreateWithoutCommercialSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutCommercialSalesAsFieldStaffInput = {
@@ -2664,6 +2889,9 @@ export type UserCreateWithoutCommercialSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutCommercialSalesUpdatedInput = {
@@ -2694,6 +2922,9 @@ export type UserUncheckedCreateWithoutCommercialSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutCommercialSalesUpdatedInput = {
@@ -2739,6 +2970,9 @@ export type UserUpdateWithoutCommercialSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommercialSalesCreatedInput = {
@@ -2769,6 +3003,9 @@ export type UserUncheckedUpdateWithoutCommercialSalesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutCommercialSalesAsFieldStaffInput = {
@@ -2809,6 +3046,9 @@ export type UserUpdateWithoutCommercialSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput = {
@@ -2839,6 +3079,9 @@ export type UserUncheckedUpdateWithoutCommercialSalesAsFieldStaffInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUpsertWithoutCommercialSalesUpdatedInput = {
@@ -2879,6 +3122,9 @@ export type UserUpdateWithoutCommercialSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommercialSalesUpdatedInput = {
@@ -2909,6 +3155,447 @@ export type UserUncheckedUpdateWithoutCommercialSalesUpdatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
+}
+
+export type UserCreateWithoutDepositRefundsAsFieldStaffInput = {
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
+}
+
+export type UserUncheckedCreateWithoutDepositRefundsAsFieldStaffInput = {
+  id?: number
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
+}
+
+export type UserCreateOrConnectWithoutDepositRefundsAsFieldStaffInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutDepositRefundsAsFieldStaffInput>
+}
+
+export type UserCreateWithoutDepositRefundsCreatedInput = {
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
+}
+
+export type UserUncheckedCreateWithoutDepositRefundsCreatedInput = {
+  id?: number
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
+}
+
+export type UserCreateOrConnectWithoutDepositRefundsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsCreatedInput>
+}
+
+export type UserCreateWithoutDepositRefundsReversedInput = {
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutDepositRefundsReversedInput = {
+  id?: number
+  uuid?: string
+  username: string
+  name?: string | null
+  password: string
+  isActive?: boolean
+  email?: string | null
+  mobile?: string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  userRoles?: Prisma.UserRoleUncheckedCreateNestedManyWithoutUserInput
+  domSalesCreated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutCreatedByInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutFieldStaffInput
+  activityLogs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutActorInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedCreateNestedManyWithoutUpdatedByInput
+  purchasesCreated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutCreatedByInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedCreateNestedManyWithoutUpdatedByInput
+  expensesCreated?: Prisma.ExpenseUncheckedCreateNestedManyWithoutCreatedByInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutDepositRefundsReversedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsReversedInput>
+}
+
+export type UserUpsertWithoutDepositRefundsAsFieldStaffInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsAsFieldStaffInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedCreateWithoutDepositRefundsAsFieldStaffInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDepositRefundsAsFieldStaffInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsAsFieldStaffInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsAsFieldStaffInput>
+}
+
+export type UserUpdateWithoutDepositRefundsAsFieldStaffInput = {
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDepositRefundsAsFieldStaffInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
+}
+
+export type UserUpsertWithoutDepositRefundsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDepositRefundsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsCreatedInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsCreatedInput>
+}
+
+export type UserUpdateWithoutDepositRefundsCreatedInput = {
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDepositRefundsCreatedInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
+}
+
+export type UserUpsertWithoutDepositRefundsReversedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsReversedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedCreateWithoutDepositRefundsReversedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDepositRefundsReversedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDepositRefundsReversedInput, Prisma.UserUncheckedUpdateWithoutDepositRefundsReversedInput>
+}
+
+export type UserUpdateWithoutDepositRefundsReversedInput = {
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDepositRefundsReversedInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  uuid?: Prisma.StringFieldUpdateOperationsInput | string
+  username?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  mobile?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  userRoles?: Prisma.UserRoleUncheckedUpdateManyWithoutUserNestedInput
+  domSalesCreated?: Prisma.DomSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  domSalesUpdated?: Prisma.DomSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  domSalesAsFieldStaff?: Prisma.DomSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  arbSalesCreated?: Prisma.ArbSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  arbSalesUpdated?: Prisma.ArbSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  commercialSalesCreated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutCreatedByNestedInput
+  commercialSalesAsFieldStaff?: Prisma.CommercialSaleUncheckedUpdateManyWithoutFieldStaffNestedInput
+  activityLogs?: Prisma.ActivityLogUncheckedUpdateManyWithoutActorNestedInput
+  commercialSalesUpdated?: Prisma.CommercialSaleUncheckedUpdateManyWithoutUpdatedByNestedInput
+  purchasesCreated?: Prisma.PurchaseUncheckedUpdateManyWithoutCreatedByNestedInput
+  purchasesUpdated?: Prisma.PurchaseUncheckedUpdateManyWithoutUpdatedByNestedInput
+  expensesCreated?: Prisma.ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput
+  adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
+  paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
+  rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutExpensesCreatedInput = {
@@ -2938,6 +3625,9 @@ export type UserCreateWithoutExpensesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutExpensesCreatedInput = {
@@ -2968,6 +3658,9 @@ export type UserUncheckedCreateWithoutExpensesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutExpensesCreatedInput = {
@@ -3013,6 +3706,9 @@ export type UserUpdateWithoutExpensesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutExpensesCreatedInput = {
@@ -3043,6 +3739,9 @@ export type UserUncheckedUpdateWithoutExpensesCreatedInput = {
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   paymentsCreated?: Prisma.CustomerPaymentLedgerUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserCreateWithoutPaymentsCreatedInput = {
@@ -3072,6 +3771,9 @@ export type UserCreateWithoutPaymentsCreatedInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentCreateNestedManyWithoutCreatedByInput
   priceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundCreateNestedManyWithoutReversedByInput
 }
 
 export type UserUncheckedCreateWithoutPaymentsCreatedInput = {
@@ -3102,6 +3804,9 @@ export type UserUncheckedCreateWithoutPaymentsCreatedInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutCreatedByInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutCreatedByInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedCreateNestedManyWithoutActorInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutFieldStaffInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutCreatedByInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutReversedByInput
 }
 
 export type UserCreateOrConnectWithoutPaymentsCreatedInput = {
@@ -3147,6 +3852,9 @@ export type UserUpdateWithoutPaymentsCreatedInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUpdateManyWithoutCreatedByNestedInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUpdateManyWithoutReversedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentsCreatedInput = {
@@ -3177,6 +3885,9 @@ export type UserUncheckedUpdateWithoutPaymentsCreatedInput = {
   adjustmentsCreated?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutCreatedByNestedInput
   priceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutCreatedByNestedInput
   rbacAuditEntries?: Prisma.RbacAuditLogUncheckedUpdateManyWithoutActorNestedInput
+  depositRefundsAsFieldStaff?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutFieldStaffNestedInput
+  depositRefundsCreated?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutCreatedByNestedInput
+  depositRefundsReversed?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutReversedByNestedInput
 }
 
 
@@ -3202,6 +3913,9 @@ export type UserCountOutputType = {
   priceCorrections: number
   paymentsCreated: number
   rbacAuditEntries: number
+  depositRefundsAsFieldStaff: number
+  depositRefundsCreated: number
+  depositRefundsReversed: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3222,6 +3936,9 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   priceCorrections?: boolean | UserCountOutputTypeCountPriceCorrectionsArgs
   paymentsCreated?: boolean | UserCountOutputTypeCountPaymentsCreatedArgs
   rbacAuditEntries?: boolean | UserCountOutputTypeCountRbacAuditEntriesArgs
+  depositRefundsAsFieldStaff?: boolean | UserCountOutputTypeCountDepositRefundsAsFieldStaffArgs
+  depositRefundsCreated?: boolean | UserCountOutputTypeCountDepositRefundsCreatedArgs
+  depositRefundsReversed?: boolean | UserCountOutputTypeCountDepositRefundsReversedArgs
 }
 
 /**
@@ -3353,6 +4070,27 @@ export type UserCountOutputTypeCountRbacAuditEntriesArgs<ExtArgs extends runtime
   where?: Prisma.RbacAuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDepositRefundsAsFieldStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityDepositRefundWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDepositRefundsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityDepositRefundWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDepositRefundsReversedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityDepositRefundWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3383,6 +4121,9 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   priceCorrections?: boolean | Prisma.User$priceCorrectionsArgs<ExtArgs>
   paymentsCreated?: boolean | Prisma.User$paymentsCreatedArgs<ExtArgs>
   rbacAuditEntries?: boolean | Prisma.User$rbacAuditEntriesArgs<ExtArgs>
+  depositRefundsAsFieldStaff?: boolean | Prisma.User$depositRefundsAsFieldStaffArgs<ExtArgs>
+  depositRefundsCreated?: boolean | Prisma.User$depositRefundsCreatedArgs<ExtArgs>
+  depositRefundsReversed?: boolean | Prisma.User$depositRefundsReversedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3447,6 +4188,9 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   priceCorrections?: boolean | Prisma.User$priceCorrectionsArgs<ExtArgs>
   paymentsCreated?: boolean | Prisma.User$paymentsCreatedArgs<ExtArgs>
   rbacAuditEntries?: boolean | Prisma.User$rbacAuditEntriesArgs<ExtArgs>
+  depositRefundsAsFieldStaff?: boolean | Prisma.User$depositRefundsAsFieldStaffArgs<ExtArgs>
+  depositRefundsCreated?: boolean | Prisma.User$depositRefundsCreatedArgs<ExtArgs>
+  depositRefundsReversed?: boolean | Prisma.User$depositRefundsReversedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3472,6 +4216,9 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     priceCorrections: Prisma.$PurchasePriceCorrectionPayload<ExtArgs>[]
     paymentsCreated: Prisma.$CustomerPaymentLedgerPayload<ExtArgs>[]
     rbacAuditEntries: Prisma.$RbacAuditLogPayload<ExtArgs>[]
+    depositRefundsAsFieldStaff: Prisma.$SecurityDepositRefundPayload<ExtArgs>[]
+    depositRefundsCreated: Prisma.$SecurityDepositRefundPayload<ExtArgs>[]
+    depositRefundsReversed: Prisma.$SecurityDepositRefundPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -3896,6 +4643,9 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   priceCorrections<T extends Prisma.User$priceCorrectionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$priceCorrectionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PurchasePriceCorrectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paymentsCreated<T extends Prisma.User$paymentsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPaymentLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   rbacAuditEntries<T extends Prisma.User$rbacAuditEntriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$rbacAuditEntriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RbacAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  depositRefundsAsFieldStaff<T extends Prisma.User$depositRefundsAsFieldStaffArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$depositRefundsAsFieldStaffArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityDepositRefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  depositRefundsCreated<T extends Prisma.User$depositRefundsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$depositRefundsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityDepositRefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  depositRefundsReversed<T extends Prisma.User$depositRefundsReversedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$depositRefundsReversedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityDepositRefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4734,6 +5484,78 @@ export type User$rbacAuditEntriesArgs<ExtArgs extends runtime.Types.Extensions.I
   take?: number
   skip?: number
   distinct?: Prisma.RbacAuditLogScalarFieldEnum | Prisma.RbacAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.depositRefundsAsFieldStaff
+ */
+export type User$depositRefundsAsFieldStaffArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SecurityDepositRefund
+   */
+  select?: Prisma.SecurityDepositRefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SecurityDepositRefund
+   */
+  omit?: Prisma.SecurityDepositRefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SecurityDepositRefundInclude<ExtArgs> | null
+  where?: Prisma.SecurityDepositRefundWhereInput
+  orderBy?: Prisma.SecurityDepositRefundOrderByWithRelationInput | Prisma.SecurityDepositRefundOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityDepositRefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SecurityDepositRefundScalarFieldEnum | Prisma.SecurityDepositRefundScalarFieldEnum[]
+}
+
+/**
+ * User.depositRefundsCreated
+ */
+export type User$depositRefundsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SecurityDepositRefund
+   */
+  select?: Prisma.SecurityDepositRefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SecurityDepositRefund
+   */
+  omit?: Prisma.SecurityDepositRefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SecurityDepositRefundInclude<ExtArgs> | null
+  where?: Prisma.SecurityDepositRefundWhereInput
+  orderBy?: Prisma.SecurityDepositRefundOrderByWithRelationInput | Prisma.SecurityDepositRefundOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityDepositRefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SecurityDepositRefundScalarFieldEnum | Prisma.SecurityDepositRefundScalarFieldEnum[]
+}
+
+/**
+ * User.depositRefundsReversed
+ */
+export type User$depositRefundsReversedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SecurityDepositRefund
+   */
+  select?: Prisma.SecurityDepositRefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SecurityDepositRefund
+   */
+  omit?: Prisma.SecurityDepositRefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SecurityDepositRefundInclude<ExtArgs> | null
+  where?: Prisma.SecurityDepositRefundWhereInput
+  orderBy?: Prisma.SecurityDepositRefundOrderByWithRelationInput | Prisma.SecurityDepositRefundOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityDepositRefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SecurityDepositRefundScalarFieldEnum | Prisma.SecurityDepositRefundScalarFieldEnum[]
 }
 
 /**

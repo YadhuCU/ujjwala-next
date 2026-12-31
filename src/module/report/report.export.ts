@@ -6,6 +6,10 @@ import { invoiceBalance } from "@/lib/invoice-balance";
 import { COLLECT_ONLY } from "@/lib/sale-empties";
 import { saleTypeLabel } from "@/lib/sale-types";
 import {
+  lineDeposit,
+  totalToPay,
+} from "@/module/security-deposit/security-deposit.rules";
+import {
   FIELD_STAFF_CATEGORY_LABEL,
   type FieldStaffDay,
 } from "./report.field-staff";
@@ -62,7 +66,10 @@ type Money = { toString(): string } | number | null;
 export type SaleExportRow = {
   trNo: string | null;
   createdAt: Date;
+  /** Gas only. */
   totalAmount: Money;
+  /** Dom and commercial: the security deposits, owed on top of the total. */
+  depositAmount?: Money;
   paidAmount: Money;
   discount: Money;
   paymentType: string;
@@ -74,6 +81,7 @@ export type SaleExportRow = {
     salePrice: Money;
     netTotal: Money;
     saleType?: string;
+    securityDeposit?: Money;
     productId?: number | null;
     cylindersDispatched?: number;
     cylindersReturned?: number;
@@ -106,6 +114,7 @@ export function saleExportColumns({
   withEmpties = false,
   withCustody = false,
   withFieldStaff = false,
+  withDeposit = false,
 }: {
   /** Dom and commercial lines have a sale type; ARB lines have none. */
   withType?: boolean;
@@ -115,9 +124,15 @@ export function saleExportColumns({
   withCustody?: boolean;
   /** Domestic: who made the round, in place of a customer. */
   withFieldStaff?: boolean;
+  /** Dom and commercial: the security deposit each line took. */
+  withDeposit?: boolean;
 } = {}): ExportColumn<SaleExportLine>[] {
   const invoiceMoney = (line: SaleExportLine, value: string) =>
     line.first ? value : "";
+  // What the invoice asked for: the total is the gas alone, and measured
+  // against that a paid deposit would read as money toward an earlier due
+  const balanceOf = (line: SaleExportLine) =>
+    invoiceBalance(totalToPay(line.sale), Number(line.sale.paidAmount ?? 0));
 
   const columns: ExportColumn<SaleExportLine>[] = [
     { header: "Tr No", value: (l) => l.sale.trNo ?? "" },
@@ -150,24 +165,25 @@ export function saleExportColumns({
       : []),
     { header: "Discount", value: (l) => invoiceMoney(l, money(l.sale.discount)) },
     { header: "Total Amount", value: (l) => invoiceMoney(l, money(l.sale.totalAmount)) },
+    // The line's own, so it is written on every line
+    ...(withDeposit
+      ? [
+          {
+            header: "Security Deposit",
+            value: (l: SaleExportLine) => lineDeposit(l.item ?? {}).toFixed(2),
+          },
+        ]
+      : []),
     { header: "Paid Amount", value: (l) => invoiceMoney(l, money(l.sale.paidAmount)) },
     // Never negative: a payment beyond the invoice went toward an earlier due,
     // and says so in its own column rather than as a negative balance
     {
       header: "Balance",
-      value: (l) =>
-        invoiceMoney(
-          l,
-          invoiceBalance(Number(l.sale.totalAmount ?? 0), Number(l.sale.paidAmount ?? 0)).balance.toFixed(2),
-        ),
+      value: (l) => invoiceMoney(l, balanceOf(l).balance.toFixed(2)),
     },
     {
       header: "Paid Toward Earlier Due",
-      value: (l) =>
-        invoiceMoney(
-          l,
-          invoiceBalance(Number(l.sale.totalAmount ?? 0), Number(l.sale.paidAmount ?? 0)).towardEarlierDue.toFixed(2),
-        ),
+      value: (l) => invoiceMoney(l, balanceOf(l).towardEarlierDue.toFixed(2)),
     },
     { header: "Payment Type", value: (l) => l.sale.paymentType ?? "" },
     { header: "Recorded By", value: (l) => l.sale.createdBy?.name ?? "" },
@@ -247,6 +263,7 @@ export function customerWiseExportColumns(): ExportColumn<CustomerWiseLine>[] {
     { header: "Balance Empty Cylinders", value: (l) => cylinders(l).balanceEmpty },
     { header: "Opening Balance", value: (l) => money(l, l.row.openingBalance.toFixed(2)) },
     { header: "Total Sales Amount", value: (l) => money(l, l.row.salesAmount.toFixed(2)) },
+    { header: "Security Deposits", value: (l) => money(l, l.row.deposits.toFixed(2)) },
     { header: "Receipt", value: (l) => money(l, l.row.receipts.toFixed(2)) },
     { header: "Receipt Type", value: (l) => money(l, receiptTypeLabel(l.row.receiptTypes)) },
     { header: "Outstanding Balance", value: (l) => money(l, l.row.outstanding.toFixed(2)) },
@@ -288,6 +305,8 @@ export function fieldStaffExportColumns(): ExportColumn<FieldStaffExportLine>[] 
     { header: "Refill", value: (l) => l.line?.refill ?? "" },
     { header: "Empties In", value: (l) => l.line?.emptiesIn ?? "" },
     { header: "Invoices", value: (l) => (l.first ? l.day.invoices : "") },
+    { header: "Deposits", value: (l) => onFirst(l, l.day.deposits) },
+    { header: "Refunds Paid", value: (l) => onFirst(l, l.day.refunds) },
     { header: "Cash", value: (l) => onFirst(l, l.day.cash) },
     { header: "Cheque", value: (l) => onFirst(l, l.day.cheque) },
     { header: "Total Collected", value: (l) => onFirst(l, l.day.total) },

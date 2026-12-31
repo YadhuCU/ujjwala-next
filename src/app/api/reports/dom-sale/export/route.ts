@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
         withType: true,
         withEmpties: true,
         withFieldStaff: true,
+        withDeposit: true,
       }),
       // One row per item sold or product collected, matching the screen
       rows: toSaleLinesWithEmpties(rows),

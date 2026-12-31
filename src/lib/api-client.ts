@@ -34,6 +34,11 @@ import { MovementResponse } from "@/module/godown/godown.serializer";
 import { RoleResponse } from "@/module/role/role.serializer";
 import { RbacAuditResponse } from "@/module/role/rbac-audit.serializer";
 import type { PermissionMeta } from "@/lib/permissions";
+import type { SecurityDepositSource } from "@/generated/enums";
+import type {
+  DepositHeldResponse,
+  RefundResponse,
+} from "@/module/security-deposit/security-deposit.serializer";
 
 /** Slim role record for the user form's picker. */
 export type RoleOption = {
@@ -133,6 +138,13 @@ export type ActivityLogParams = {
   action?: string;
   from?: string;
   to?: string;
+  page?: number;
+  limit?: number;
+};
+
+export type DepositRefundParams = {
+  source?: SecurityDepositSource;
+  customerId?: number;
   page?: number;
   limit?: number;
 };
@@ -291,6 +303,20 @@ export const api = {
       .get<
         ApiResponse<LedgerEntryResponse[]>
       >(`/api/customer-txn/${customerId}/transactions`, { params })
+      .then((r) => r.data),
+
+  getDepositsHeld: (source: SecurityDepositSource, customerId?: number) =>
+    apiClient
+      .get<ApiResponse<DepositHeldResponse[]>>("/api/security-deposits/held", {
+        params: { source, customerId },
+      })
+      .then((r) => r.data),
+
+  getDepositRefunds: (params: DepositRefundParams) =>
+    apiClient
+      .get<ApiResponse<RefundResponse[]>>("/api/security-deposits/refunds", {
+        params,
+      })
       .then((r) => r.data),
 
   getDashboard: (params: { view: string; from?: string; to?: string }) =>

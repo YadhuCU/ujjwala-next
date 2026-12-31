@@ -30,6 +30,11 @@ import { COLLECT_ONLY, emptiesOf, toSaleListLines } from "@/lib/sale-empties";
 import { saleLineColumns } from "@/components/sale-line-columns";
 import { saleTypeLabel } from "@/lib/sale-types";
 import { TwoLines } from "@/components/two-lines";
+import {
+  lineDeposit,
+  totalToPay,
+} from "@/module/security-deposit/security-deposit.rules";
+import { SaleTotal } from "@/components/sale-total";
 
 const invoiceDay = (sale: CommercialSaleResponse) =>
   new Date(sale.invoiceDate).toLocaleDateString("en-IN");
@@ -55,6 +60,7 @@ export function CommercialSalesViewComponent() {
       queryKeys.commercialSales.all,
       queryKeys.stocks.all,
       queryKeys.customerTxn.all,
+      queryKeys.securityDeposits.all,
     ],
     onSuccess: () => router.refresh(),
   });
@@ -91,9 +97,11 @@ export function CommercialSalesViewComponent() {
       cell: ({ row }) => `₹${Number(row.original.paidAmount).toFixed(2)}`,
     },
     {
-      accessorKey: "totalAmount",
+      id: "totalAmount",
       header: "Total amount",
-      cell: ({ row }) => `₹${Number(row.original.totalAmount).toFixed(2)}`,
+      // What the customer had to pay: the gas and any deposit
+      accessorFn: totalToPay,
+      cell: ({ row }) => <SaleTotal sale={row.original} />,
     },
   ];
 
@@ -170,7 +178,8 @@ export function CommercialSaleDetailsDialog({
 }: CommercialSaleDetailsDialogProps) {
   const totalQty = sale.items.reduce((sum, item) => sum + item.quantity, 0);
   const empties = emptiesOf(sale);
-  const balance = invoiceBalance(sale.totalAmount, sale.paidAmount);
+  const hasDeposit = sale.depositAmount > 0;
+  const balance = invoiceBalance(totalToPay(sale), sale.paidAmount);
 
   return (
     <Dialog>
@@ -201,9 +210,21 @@ export function CommercialSaleDetailsDialog({
               />
               <InfoField label="Payment Type" value={sale.paymentType} />
               <InfoField label="Total Quantity" value={String(totalQty)} />
+              {hasDeposit && (
+                <>
+                  <InfoField
+                    label="Gas"
+                    value={`₹${sale.totalAmount.toFixed(2)}`}
+                  />
+                  <InfoField
+                    label="Security deposit"
+                    value={`₹${sale.depositAmount.toFixed(2)}`}
+                  />
+                </>
+              )}
               <InfoField
-                label="Total Amount"
-                value={`₹${Number(sale.totalAmount).toFixed(2)}`}
+                label={hasDeposit ? "Total to pay" : "Total Amount"}
+                value={`₹${totalToPay(sale).toFixed(2)}`}
               />
               <InfoField
                 label="Paid Amount"
@@ -249,6 +270,9 @@ export function CommercialSaleDetailsDialog({
                     <th className="p-3 text-right">Rate</th>
                     <th className="p-3 text-right">Unit Disc.</th>
                     <th className="p-3 text-right">Net Total</th>
+                    {hasDeposit && (
+                      <th className="p-3 text-right">Deposit</th>
+                    )}
                   </tr>
                 </thead>
 
@@ -273,6 +297,7 @@ export function CommercialSaleDetailsDialog({
                       <td className="p-3 text-right font-medium">
                         ₹{Number(item.netTotal).toFixed(2)}
                       </td>
+                      {hasDeposit && <DepositCell item={item} />}
                     </tr>
                   ))}
                   {/* Collected without selling that product on this invoice */}
@@ -283,7 +308,7 @@ export function CommercialSaleDetailsDialog({
                       <td className="p-3">{COLLECT_ONLY}</td>
                       <td className="p-3 text-right">—</td>
                       <td className="p-3 text-right">{row.quantity}</td>
-                      <td colSpan={3} />
+                      <td colSpan={hasDeposit ? 4 : 3} />
                     </tr>
                   ))}
                 </tbody>
@@ -299,6 +324,11 @@ export function CommercialSaleDetailsDialog({
                     <td className="p-3 text-right">
                       ₹{Number(sale.totalAmount).toFixed(2)}
                     </td>
+                    {hasDeposit && (
+                      <td className="p-3 text-right">
+                        ₹{sale.depositAmount.toFixed(2)}
+                      </td>
+                    )}
                   </tr>
                 </tfoot>
               </table>
@@ -307,6 +337,30 @@ export function CommercialSaleDetailsDialog({
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** The line's deposit, with the rate it was taken at when there are several. */
+function DepositCell({
+  item,
+}: {
+  item: CommercialSaleResponse["items"][number];
+}) {
+  const deposit = lineDeposit(item);
+  return (
+    <td className="p-3 text-right">
+      {deposit > 0 ? (
+        <TwoLines
+          main={`₹${deposit.toFixed(2)}`}
+          sub={
+            item.quantity > 1 &&
+            `${item.quantity} × ₹${item.securityDeposit?.toFixed(2)}`
+          }
+        />
+      ) : (
+        "—"
+      )}
+    </td>
   );
 }
 

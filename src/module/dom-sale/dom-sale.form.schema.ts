@@ -1,5 +1,6 @@
 import { CommercialSaleType, PaymentType } from "@/generated/enums";
 import { z } from "zod";
+import { takesDeposit } from "@/module/security-deposit/security-deposit.rules";
 
 const emptyToUndefined = (value: string) =>
   value.trim() === "" ? undefined : value;
@@ -23,10 +24,22 @@ export const DomSaleItemFormSchema = z.object({
     .int()
     .min(0, "Cannot be negative")
     .default(0),
-}).refine((item) => item.emptiesCollected <= item.quantity, {
-  message: "More than were handed out",
-  path: ["emptiesCollected"],
-});
+
+  // Full (SALE) lines only: rupees taken per cylinder, on top of the gas
+  securityDeposit: z.preprocess(
+    (v) => (v === "" || v === null ? undefined : v),
+    z.coerce.number().min(0, "Cannot be negative").optional(),
+  ),
+})
+  .refine((item) => item.emptiesCollected <= item.quantity, {
+    message: "More than were handed out",
+    path: ["emptiesCollected"],
+  })
+  // Asked for every time, never assumed: a blank one is a deposit forgotten
+  .refine(
+    (item) => !takesDeposit(item.saleType) || item.securityDeposit !== undefined,
+    { message: "Enter the deposit, or 0 if none", path: ["securityDeposit"] },
+  );
 
 // A field staff member's round: no customer, and paid in full at each door.
 export const DomSaleFormSchema = z.object({

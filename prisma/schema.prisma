@@ -93,6 +93,7 @@ enum RefType {
   MANUAL // references StockAdjustment.id or CustomerPaymentLedger manual entry
   DOMESTIC_SALE // cylinder ledger: references DomSale.id
   COMMERCIAL_SALE // cylinder ledger: references CommercialSale.id
+  DEPOSIT_REFUND // both ledgers: references SecurityDepositRefund.id
 
   @@map("ref_type")
 }
@@ -121,6 +122,33 @@ enum LedgerEntryType {
   PAYMENT // credit: cash / cheque received from customer
   ADJUSTMENT // manual correction (admin only)
   OPENING // one-time opening balance during data migration
+  /// The security deposit on a Full sale: owed like the gas, but never a sale.
+  /// Always its own row, so nothing that reads SALE_CHARGE counts it as income.
+  DEPOSIT
+  /// A deposit given back (negative), whether in cash or off what is owed.
+  DEPOSIT_REFUND
+  /// The money of a cash / cheque refund going out (positive). Written beside
+  /// its DEPOSIT_REFUND row, so the two leave the balance as it was.
+  REFUND_PAID
+}
+
+/// Which sales a security deposit came from, and so whose it is: a customer's
+/// (commercial) or a field staff member's (domestic).
+enum SecurityDepositSource {
+  COMMERCIAL
+  DOMESTIC
+
+  @@map("security_deposit_source")
+}
+
+/// How a security deposit was given back.
+enum DepositSettlement {
+  CASH
+  CHEQUE
+  /// Taken off what the customer owes; no money changes hands. Commercial only.
+  DUES
+
+  @@map("deposit_settlement")
 }
 
 // =============================================================================
@@ -157,6 +185,9 @@ model User {
   priceCorrections            PurchasePriceCorrection[]
   paymentsCreated             CustomerPaymentLedger[]   @relation("PaymentsCreatedBy")
   rbacAuditEntries            RbacAuditLog[]            @relation("RbacAuditActor")
+  depositRefundsAsFieldStaff  SecurityDepositRefund[]   @relation("DepositRefundFieldStaff")
+  depositRefundsCreated       SecurityDepositRefund[]   @relation("DepositRefundCreatedBy")
+  depositRefundsReversed      SecurityDepositRefund[]   @relation("DepositRefundReversedBy")
 
   @@map("users")
 }
@@ -352,6 +383,7 @@ model Customer {
   customerPaymentLedger   CustomerPaymentLedger[]
   /// MATERIALIZED CACHE — source of truth is CylinderTransaction.
   customerCylinderLedgers CustomerCylinderLedger[]
+  securityDepositRefunds  SecurityDepositRefund[]
 
   @@map("customers")
 }
@@ -395,6 +427,7 @@ model Product {
   cylinderTransactions            CylinderTransaction[]
   customerCylinderLedgers         CustomerCylinderLedger[]
   customerInitialCylinderBalances CustomerInitialCylinderBalance[]
+  securityDepositRefunds          SecurityDepositRefund[]
 
   @@map("products")
 }
@@ -618,31 +651,36 @@ model StockAdjustment {
 // =============================================================================
 
 model DomSale {
-  id           Int         @id @default(autoincrement())
+  id            Int         @id @default(autoincrement())
   /// Human-readable transaction reference. Must be unique across all dom sales.
-  trNo         String?     @unique @map("tr_no") @db.VarChar(30)
+  trNo          String?     @unique @map("tr_no") @db.VarChar(30)
   /// Only sales from before domestic moved to field staff carry a customer.
   /// A new domestic sale belongs to the field staff member who made the round.
-  customerId   Int?        @map("customer_id")
+  customerId    Int?        @map("customer_id")
   /// Restrict: do not allow customer deletion if sales exist.
-  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  customer      Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   /// Who went door to door and collected the money. Not always the author: the
   /// office can record a sale for a field staff member. Older rows were
   /// backfilled with their author.
-  fieldStaffId Int?        @map("field_staff_id")
-  fieldStaff   User?       @relation("DomSalesFieldStaff", fields: [fieldStaffId], references: [id])
-  totalAmount  Decimal     @map("total_amount") @db.Decimal(10, 2)
-  paidAmount   Decimal     @default(0) @map("paid_amount") @db.Decimal(10, 2)
-  discount     Decimal?    @db.Decimal(10, 2)
-  paymentType  PaymentType @default(CASH) @map("payment_type")
-  notes        String?
-  isDeleted    Boolean     @default(false) @map("is_deleted")
-  createdById  Int?        @map("created_by_id")
-  createdBy    User?       @relation("DomSalesCreatedBy", fields: [createdById], references: [id])
-  updatedById  Int?        @map("updated_by_id")
-  updatedBy    User?       @relation("DomSalesUpdatedBy", fields: [updatedById], references: [id])
-  createdAt    DateTime    @default(now()) @map("created_at")
-  updatedAt    DateTime    @updatedAt @map("updated_at")
+  fieldStaffId  Int?        @map("field_staff_id")
+  fieldStaff    User?       @relation("DomSalesFieldStaff", fields: [fieldStaffId], references: [id])
+  /// Gas only, net of discount. Never includes the security deposit.
+  totalAmount   Decimal     @map("total_amount") @db.Decimal(10, 2)
+  /// Security deposits taken on this round: the sum of its lines' quantity ×
+  /// securityDeposit. Not income — it is held for the field staff member.
+  depositAmount Decimal     @default(0) @map("deposit_amount") @db.Decimal(10, 2)
+  /// totalAmount + depositAmount: paid in full at the door.
+  paidAmount    Decimal     @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  discount      Decimal?    @db.Decimal(10, 2)
+  paymentType   PaymentType @default(CASH) @map("payment_type")
+  notes         String?
+  isDeleted     Boolean     @default(false) @map("is_deleted")
+  createdById   Int?        @map("created_by_id")
+  createdBy     User?       @relation("DomSalesCreatedBy", fields: [createdById], references: [id])
+  updatedById   Int?        @map("updated_by_id")
+  updatedBy     User?       @relation("DomSalesUpdatedBy", fields: [updatedById], references: [id])
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
 
   items DomSaleItem[]
 
@@ -652,16 +690,19 @@ model DomSale {
 }
 
 model DomSaleItem {
-  id        Int      @id @default(autoincrement())
-  domSaleId Int      @map("dom_sale_id")
-  domSale   DomSale  @relation(fields: [domSaleId], references: [id], onDelete: Cascade)
-  productId Int      @map("product_id")
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
-  stockId   Int      @map("stock_id")
-  stock     Stock    @relation(fields: [stockId], references: [id], onDelete: Restrict)
-  quantity  Int      @default(0)
-  salePrice Decimal? @map("sale_price") @db.Decimal(10, 2)
-  netTotal  Decimal? @map("net_total") @db.Decimal(10, 2)
+  id              Int      @id @default(autoincrement())
+  domSaleId       Int      @map("dom_sale_id")
+  domSale         DomSale  @relation(fields: [domSaleId], references: [id], onDelete: Cascade)
+  productId       Int      @map("product_id")
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  stockId         Int      @map("stock_id")
+  stock           Stock    @relation(fields: [stockId], references: [id], onDelete: Restrict)
+  quantity        Int      @default(0)
+  salePrice       Decimal? @map("sale_price") @db.Decimal(10, 2)
+  netTotal        Decimal? @map("net_total") @db.Decimal(10, 2)
+  /// Rupees per cylinder taken as a security deposit, on SALE lines only.
+  /// Null where none was recorded.
+  securityDeposit Decimal? @map("security_deposit") @db.Decimal(10, 2)
 
   /// RENT is a refill: a full cylinder goes out and the customer's empty comes
   /// back. SALE is a cylinder sold outright. The enum is shared with commercial
@@ -732,35 +773,40 @@ model ArbSaleItem {
 // =============================================================================
 
 model CommercialSale {
-  id           Int         @id @default(autoincrement())
-  trNo         String?     @unique @map("tr_no") @db.VarChar(30)
-  customerId   Int?        @map("customer_id")
-  customer     Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
-  totalAmount  Decimal?    @map("total_amount") @db.Decimal(10, 2)
-  paidAmount   Decimal     @default(0) @map("paid_amount") @db.Decimal(10, 2)
+  id            Int         @id @default(autoincrement())
+  trNo          String?     @unique @map("tr_no") @db.VarChar(30)
+  customerId    Int?        @map("customer_id")
+  customer      Customer?   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// Gas only, net of discount. Never includes the security deposit.
+  totalAmount   Decimal?    @map("total_amount") @db.Decimal(10, 2)
+  /// Security deposits on this invoice: the sum of its lines' quantity ×
+  /// securityDeposit. The customer owes it, but it is not income. What they
+  /// have to pay is totalAmount + depositAmount.
+  depositAmount Decimal     @default(0) @map("deposit_amount") @db.Decimal(10, 2)
+  paidAmount    Decimal     @default(0) @map("paid_amount") @db.Decimal(10, 2)
   /// Superseded: the rate now lives on each line (CommercialSaleItem
   /// .unitDiscount), so one product can differ. Only invoices written on
   /// 2026-11-27 carry it; nothing writes it any more.
-  unitDiscount Decimal?    @map("unit_discount") @db.Decimal(10, 2)
+  unitDiscount  Decimal?    @map("unit_discount") @db.Decimal(10, 2)
   /// The rupees taken off this invoice's total — the sum of its lines'
   /// quantity × unitDiscount (a flat amount on invoices before 2026-11-27).
-  discount     Decimal?    @db.Decimal(10, 2)
-  paymentType  PaymentType @default(CASH) @map("payment_type")
-  invoiceDate  DateTime    @map("invoice_date") @db.Date
-  notes        String?
-  isDeleted    Boolean     @default(false) @map("is_deleted")
-  createdById  Int?        @map("created_by_id")
-  createdBy    User?       @relation("CommercialSalesCreatedBy", fields: [createdById], references: [id])
+  discount      Decimal?    @db.Decimal(10, 2)
+  paymentType   PaymentType @default(CASH) @map("payment_type")
+  invoiceDate   DateTime    @map("invoice_date") @db.Date
+  notes         String?
+  isDeleted     Boolean     @default(false) @map("is_deleted")
+  createdById   Int?        @map("created_by_id")
+  createdBy     User?       @relation("CommercialSalesCreatedBy", fields: [createdById], references: [id])
   /// Whose round it was — the field staff who delivered and collected. The
   /// office may enter it for them (`commercial_sale.record_for_others`);
   /// anyone else is recorded as themselves. Invoices before 2026-12-08 were
   /// backfilled with their author.
-  fieldStaffId Int?        @map("field_staff_id")
-  fieldStaff   User?       @relation("CommercialSalesFieldStaff", fields: [fieldStaffId], references: [id])
-  updatedById  Int?        @map("updated_by_id")
-  updatedBy    User?       @relation("CommercialSalesUpdatedBy", fields: [updatedById], references: [id])
-  createdAt    DateTime    @default(now()) @map("created_at")
-  updatedAt    DateTime    @updatedAt @map("updated_at")
+  fieldStaffId  Int?        @map("field_staff_id")
+  fieldStaff    User?       @relation("CommercialSalesFieldStaff", fields: [fieldStaffId], references: [id])
+  updatedById   Int?        @map("updated_by_id")
+  updatedBy     User?       @relation("CommercialSalesUpdatedBy", fields: [updatedById], references: [id])
+  createdAt     DateTime    @default(now()) @map("created_at")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
 
   items   CommercialSaleItem[]
   returns CommercialSaleReturn[]
@@ -810,6 +856,9 @@ model CommercialSaleItem {
   /// quantity × (salePrice − unitDiscount): what this line sold for. Lines
   /// written before 2026-11-28 hold quantity × salePrice, before discount.
   netTotal            Decimal?           @map("net_total") @db.Decimal(10, 2)
+  /// Rupees per cylinder taken as a security deposit, on SALE lines only. No
+  /// discount applies to it. Null where none was recorded.
+  securityDeposit     Decimal?           @map("security_deposit") @db.Decimal(10, 2)
   /// For RENT lines: how many cylinders left the godown on this invoice.
   cylindersDispatched Int                @default(0) @map("cylinders_dispatched")
   /// For RENT lines: how many cylinders were returned by the customer (may be updated later).
@@ -818,6 +867,53 @@ model CommercialSaleItem {
   updatedAt           DateTime           @updatedAt @map("updated_at")
 
   @@map("commercial_sale_items")
+}
+
+// =============================================================================
+// SECURITY DEPOSIT REFUNDS
+// =============================================================================
+
+/// A security deposit given back when a Full cylinder is returned. The deposit
+/// itself lives on the sale line (`securityDeposit`); what is still held is
+/// always the deposits on live sales less the refunds here that stand.
+///
+/// Never deleted: a mistake is reversed (`reversedAt`), which puts the empty,
+/// the money and the deposit back.
+///
+/// The database checks that a commercial refund names a customer and no field
+/// staff, and a domestic one the other way round.
+model SecurityDepositRefund {
+  id           Int                   @id @default(autoincrement())
+  /// SDR-{yyyymmdd}-{00001}, India date.
+  refundNo     String?               @unique @map("refund_no") @db.VarChar(30)
+  source       SecurityDepositSource
+  customerId   Int?                  @map("customer_id")
+  customer     Customer?             @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  /// Domestic: the field staff member who gave the money back and brought the
+  /// cylinder in.
+  fieldStaffId Int?                  @map("field_staff_id")
+  fieldStaff   User?                 @relation("DepositRefundFieldStaff", fields: [fieldStaffId], references: [id], onDelete: Restrict)
+  productId    Int                   @map("product_id")
+  product      Product               @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity     Int
+  unitAmount   Decimal               @map("unit_amount") @db.Decimal(10, 2)
+  /// quantity × unitAmount, computed by the service.
+  amount       Decimal               @db.Decimal(10, 2)
+  settlement   DepositSettlement
+  /// Domestic: the house or customer name.
+  notes        String?
+  createdById  Int?                  @map("created_by_id")
+  createdBy    User?                 @relation("DepositRefundCreatedBy", fields: [createdById], references: [id])
+  createdAt    DateTime              @default(now()) @map("created_at")
+  /// Null while the refund stands.
+  reversedAt   DateTime?             @map("reversed_at")
+  reversedById Int?                  @map("reversed_by_id")
+  reversedBy   User?                 @relation("DepositRefundReversedBy", fields: [reversedById], references: [id])
+
+  @@index([customerId])
+  @@index([fieldStaffId, createdAt])
+  @@index([source, productId])
+  @@map("security_deposit_refunds")
 }
 
 // =============================================================================
@@ -855,6 +951,9 @@ model Expense {
 ///   • amount < 0 means the customer has paid / credit applied (credit).
 ///
 /// On every new sale:   append entryType=SALE_CHARGE, amount=totalAmount-paidAmount, refType=INVOICE, refId=<sale id>
+/// Security deposit:    append entryType=DEPOSIT,     amount=depositAmount,          refType=INVOICE, refId=<sale id>
+/// Deposit refund:      append entryType=DEPOSIT_REFUND, amount=-refund (and, paid in cash or by cheque,
+///                      REFUND_PAID, amount=+refund), refType=DEPOSIT_REFUND, refId=SecurityDepositRefund.id
 /// On every payment:    append entryType=PAYMENT,     amount=-paymentAmount,         refType=MANUAL,  refId=<payment record>
 /// On opening balance:  append entryType=OPENING,     amount=initialPendingAmount,   refType=MANUAL,  refId=Customer.id
 model CustomerPaymentLedger {
@@ -871,7 +970,8 @@ model CustomerPaymentLedger {
   voidedEntryId Int?                    @unique @map("voided_entry_id")
   voidedEntry   CustomerPaymentLedger?  @relation("LedgerVoidChain", fields: [voidedEntryId], references: [id])
   voidedBy      CustomerPaymentLedger[] @relation("LedgerVoidChain")
-  /// How a PAYMENT was received. Only payments carry one; older standalone
+  /// How a PAYMENT was received, or a REFUND_PAID handed over. Only those carry
+  /// one; older standalone
   /// payments recorded before 2026-11-18 lost it and stay null.
   paymentMethod PaymentType?            @map("payment_method")
   notes         String?

@@ -478,10 +478,6 @@ export type ExpenseUncheckedUpdateManyWithoutCreatedByNestedInput = {
   deleteMany?: Prisma.ExpenseScalarWhereInput | Prisma.ExpenseScalarWhereInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type ExpenseCreateWithoutCreatedByInput = {
   expense?: string | null
   date?: Date | string | null

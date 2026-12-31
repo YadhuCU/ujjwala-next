@@ -30,6 +30,7 @@ export type CommercialSaleAvgAggregateOutputType = {
   id: number | null
   customerId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
@@ -42,6 +43,7 @@ export type CommercialSaleSumAggregateOutputType = {
   id: number | null
   customerId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
@@ -55,6 +57,7 @@ export type CommercialSaleMinAggregateOutputType = {
   trNo: string | null
   customerId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
@@ -74,6 +77,7 @@ export type CommercialSaleMaxAggregateOutputType = {
   trNo: string | null
   customerId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal | null
   paidAmount: runtime.Decimal | null
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
@@ -93,6 +97,7 @@ export type CommercialSaleCountAggregateOutputType = {
   trNo: number
   customerId: number
   totalAmount: number
+  depositAmount: number
   paidAmount: number
   unitDiscount: number
   discount: number
@@ -113,6 +118,7 @@ export type CommercialSaleAvgAggregateInputType = {
   id?: true
   customerId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   unitDiscount?: true
   discount?: true
@@ -125,6 +131,7 @@ export type CommercialSaleSumAggregateInputType = {
   id?: true
   customerId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   unitDiscount?: true
   discount?: true
@@ -138,6 +145,7 @@ export type CommercialSaleMinAggregateInputType = {
   trNo?: true
   customerId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   unitDiscount?: true
   discount?: true
@@ -157,6 +165,7 @@ export type CommercialSaleMaxAggregateInputType = {
   trNo?: true
   customerId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   unitDiscount?: true
   discount?: true
@@ -176,6 +185,7 @@ export type CommercialSaleCountAggregateInputType = {
   trNo?: true
   customerId?: true
   totalAmount?: true
+  depositAmount?: true
   paidAmount?: true
   unitDiscount?: true
   discount?: true
@@ -282,6 +292,7 @@ export type CommercialSaleGroupByOutputType = {
   trNo: string | null
   customerId: number | null
   totalAmount: runtime.Decimal | null
+  depositAmount: runtime.Decimal
   paidAmount: runtime.Decimal
   unitDiscount: runtime.Decimal | null
   discount: runtime.Decimal | null
@@ -324,6 +335,7 @@ export type CommercialSaleWhereInput = {
   trNo?: Prisma.StringNullableFilter<"CommercialSale"> | string | null
   customerId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   totalAmount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -349,6 +361,7 @@ export type CommercialSaleOrderByWithRelationInput = {
   trNo?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -377,6 +390,7 @@ export type CommercialSaleWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CommercialSaleWhereInput | Prisma.CommercialSaleWhereInput[]
   customerId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   totalAmount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -402,6 +416,7 @@ export type CommercialSaleOrderByWithAggregationInput = {
   trNo?: Prisma.SortOrderInput | Prisma.SortOrder
   customerId?: Prisma.SortOrderInput | Prisma.SortOrder
   totalAmount?: Prisma.SortOrderInput | Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrderInput | Prisma.SortOrder
   discount?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -429,6 +444,7 @@ export type CommercialSaleScalarWhereWithAggregatesInput = {
   trNo?: Prisma.StringNullableWithAggregatesFilter<"CommercialSale"> | string | null
   customerId?: Prisma.IntNullableWithAggregatesFilter<"CommercialSale"> | number | null
   totalAmount?: Prisma.DecimalNullableWithAggregatesFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalWithAggregatesFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalWithAggregatesFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.DecimalNullableWithAggregatesFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.DecimalNullableWithAggregatesFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -446,6 +462,7 @@ export type CommercialSaleScalarWhereWithAggregatesInput = {
 export type CommercialSaleCreateInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -468,6 +485,7 @@ export type CommercialSaleUncheckedCreateInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -487,6 +505,7 @@ export type CommercialSaleUncheckedCreateInput = {
 export type CommercialSaleUpdateInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -509,6 +528,7 @@ export type CommercialSaleUncheckedUpdateInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -530,6 +550,7 @@ export type CommercialSaleCreateManyInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -547,6 +568,7 @@ export type CommercialSaleCreateManyInput = {
 export type CommercialSaleUpdateManyMutationInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -563,6 +585,7 @@ export type CommercialSaleUncheckedUpdateManyInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -592,6 +615,7 @@ export type CommercialSaleCountOrderByAggregateInput = {
   trNo?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -610,6 +634,7 @@ export type CommercialSaleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -623,6 +648,7 @@ export type CommercialSaleMaxOrderByAggregateInput = {
   trNo?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -642,6 +668,7 @@ export type CommercialSaleMinOrderByAggregateInput = {
   trNo?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -660,6 +687,7 @@ export type CommercialSaleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   customerId?: Prisma.SortOrder
   totalAmount?: Prisma.SortOrder
+  depositAmount?: Prisma.SortOrder
   paidAmount?: Prisma.SortOrder
   unitDiscount?: Prisma.SortOrder
   discount?: Prisma.SortOrder
@@ -872,6 +900,7 @@ export type CommercialSaleUpdateOneRequiredWithoutItemsNestedInput = {
 export type CommercialSaleCreateWithoutCreatedByInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -893,6 +922,7 @@ export type CommercialSaleUncheckedCreateWithoutCreatedByInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -921,6 +951,7 @@ export type CommercialSaleCreateManyCreatedByInputEnvelope = {
 export type CommercialSaleCreateWithoutFieldStaffInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -942,6 +973,7 @@ export type CommercialSaleUncheckedCreateWithoutFieldStaffInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -970,6 +1002,7 @@ export type CommercialSaleCreateManyFieldStaffInputEnvelope = {
 export type CommercialSaleCreateWithoutUpdatedByInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -991,6 +1024,7 @@ export type CommercialSaleUncheckedCreateWithoutUpdatedByInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1040,6 +1074,7 @@ export type CommercialSaleScalarWhereInput = {
   trNo?: Prisma.StringNullableFilter<"CommercialSale"> | string | null
   customerId?: Prisma.IntNullableFilter<"CommercialSale"> | number | null
   totalAmount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.DecimalNullableFilter<"CommercialSale"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1089,6 +1124,7 @@ export type CommercialSaleUpdateManyWithWhereWithoutUpdatedByInput = {
 export type CommercialSaleCreateWithoutCustomerInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1109,6 +1145,7 @@ export type CommercialSaleUncheckedCreateWithoutCustomerInput = {
   id?: number
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1154,6 +1191,7 @@ export type CommercialSaleUpdateManyWithWhereWithoutCustomerInput = {
 export type CommercialSaleCreateWithoutReturnsInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1175,6 +1213,7 @@ export type CommercialSaleUncheckedCreateWithoutReturnsInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1209,6 +1248,7 @@ export type CommercialSaleUpdateToOneWithWhereWithoutReturnsInput = {
 export type CommercialSaleUpdateWithoutReturnsInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1230,6 +1270,7 @@ export type CommercialSaleUncheckedUpdateWithoutReturnsInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1248,6 +1289,7 @@ export type CommercialSaleUncheckedUpdateWithoutReturnsInput = {
 export type CommercialSaleCreateWithoutItemsInput = {
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1269,6 +1311,7 @@ export type CommercialSaleUncheckedCreateWithoutItemsInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1303,6 +1346,7 @@ export type CommercialSaleUpdateToOneWithWhereWithoutItemsInput = {
 export type CommercialSaleUpdateWithoutItemsInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1324,6 +1368,7 @@ export type CommercialSaleUncheckedUpdateWithoutItemsInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1344,6 +1389,7 @@ export type CommercialSaleCreateManyCreatedByInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1362,6 +1408,7 @@ export type CommercialSaleCreateManyFieldStaffInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1380,6 +1427,7 @@ export type CommercialSaleCreateManyUpdatedByInput = {
   trNo?: string | null
   customerId?: number | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1396,6 +1444,7 @@ export type CommercialSaleCreateManyUpdatedByInput = {
 export type CommercialSaleUpdateWithoutCreatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1417,6 +1466,7 @@ export type CommercialSaleUncheckedUpdateWithoutCreatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1437,6 +1487,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutCreatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1453,6 +1504,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutCreatedByInput = {
 export type CommercialSaleUpdateWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1474,6 +1526,7 @@ export type CommercialSaleUncheckedUpdateWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1494,6 +1547,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutFieldStaffInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1510,6 +1564,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutFieldStaffInput = {
 export type CommercialSaleUpdateWithoutUpdatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1531,6 +1586,7 @@ export type CommercialSaleUncheckedUpdateWithoutUpdatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1551,6 +1607,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutUpdatedByInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   customerId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1568,6 +1625,7 @@ export type CommercialSaleCreateManyCustomerInput = {
   id?: number
   trNo?: string | null
   totalAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1585,6 +1643,7 @@ export type CommercialSaleCreateManyCustomerInput = {
 export type CommercialSaleUpdateWithoutCustomerInput = {
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1605,6 +1664,7 @@ export type CommercialSaleUncheckedUpdateWithoutCustomerInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1625,6 +1685,7 @@ export type CommercialSaleUncheckedUpdateManyWithoutCustomerInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
   trNo?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totalAmount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  depositAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   paidAmount?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   unitDiscount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   discount?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
@@ -1684,6 +1745,7 @@ export type CommercialSaleSelect<ExtArgs extends runtime.Types.Extensions.Intern
   trNo?: boolean
   customerId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   unitDiscount?: boolean
   discount?: boolean
@@ -1710,6 +1772,7 @@ export type CommercialSaleSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   trNo?: boolean
   customerId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   unitDiscount?: boolean
   discount?: boolean
@@ -1733,6 +1796,7 @@ export type CommercialSaleSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   trNo?: boolean
   customerId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   unitDiscount?: boolean
   discount?: boolean
@@ -1756,6 +1820,7 @@ export type CommercialSaleSelectScalar = {
   trNo?: boolean
   customerId?: boolean
   totalAmount?: boolean
+  depositAmount?: boolean
   paidAmount?: boolean
   unitDiscount?: boolean
   discount?: boolean
@@ -1770,7 +1835,7 @@ export type CommercialSaleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CommercialSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "totalAmount" | "paidAmount" | "unitDiscount" | "discount" | "paymentType" | "invoiceDate" | "notes" | "isDeleted" | "createdById" | "fieldStaffId" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commercialSale"]>
+export type CommercialSaleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "trNo" | "customerId" | "totalAmount" | "depositAmount" | "paidAmount" | "unitDiscount" | "discount" | "paymentType" | "invoiceDate" | "notes" | "isDeleted" | "createdById" | "fieldStaffId" | "updatedById" | "createdAt" | "updatedAt", ExtArgs["result"]["commercialSale"]>
 export type CommercialSaleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   customer?: boolean | Prisma.CommercialSale$customerArgs<ExtArgs>
   createdBy?: boolean | Prisma.CommercialSale$createdByArgs<ExtArgs>
@@ -1807,7 +1872,16 @@ export type $CommercialSalePayload<ExtArgs extends runtime.Types.Extensions.Inte
     id: number
     trNo: string | null
     customerId: number | null
+    /**
+     * Gas only, net of discount. Never includes the security deposit.
+     */
     totalAmount: runtime.Decimal | null
+    /**
+     * Security deposits on this invoice: the sum of its lines' quantity ×
+     * securityDeposit. The customer owes it, but it is not income. What they
+     * have to pay is totalAmount + depositAmount.
+     */
+    depositAmount: runtime.Decimal
     paidAmount: runtime.Decimal
     /**
      * Superseded: the rate now lives on each line (CommercialSaleItem
@@ -2268,6 +2342,7 @@ export interface CommercialSaleFieldRefs {
   readonly trNo: Prisma.FieldRef<"CommercialSale", 'String'>
   readonly customerId: Prisma.FieldRef<"CommercialSale", 'Int'>
   readonly totalAmount: Prisma.FieldRef<"CommercialSale", 'Decimal'>
+  readonly depositAmount: Prisma.FieldRef<"CommercialSale", 'Decimal'>
   readonly paidAmount: Prisma.FieldRef<"CommercialSale", 'Decimal'>
   readonly unitDiscount: Prisma.FieldRef<"CommercialSale", 'Decimal'>
   readonly discount: Prisma.FieldRef<"CommercialSale", 'Decimal'>

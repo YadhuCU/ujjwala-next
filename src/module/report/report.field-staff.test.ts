@@ -26,6 +26,43 @@ const sale = (
 const empty: FieldStaffInput = { sales: [], arbSales: [], payments: [] };
 
 describe("buildFieldStaffDays", () => {
+  it("takes refunds out of the way they were paid, and counts the cylinder in", () => {
+    const refund = {
+      category: "DOMESTIC" as const,
+      day: DAY,
+      ...ravi,
+      productId: 5,
+      productName: "14.2 kg",
+      quantity: 1,
+      amount: 2200,
+    };
+    const [day] = buildFieldStaffDays({
+      ...empty,
+      sales: [sale({ depositAmount: 4000, paidAmount: 9800 })],
+      refunds: [
+        { ...refund, paidBy: "CASH" },
+        { ...refund, paidBy: "CHEQUE" },
+        // Off a customer's dues: a cylinder, but no money
+        { ...refund, paidBy: null },
+      ],
+    });
+    expect(day).toMatchObject({
+      deposits: 4000,
+      refunds: 4400,
+      cash: 7600,
+      cheque: -2200,
+      total: 5400,
+      invoices: 1,
+    });
+    expect(day.lines).toMatchObject([{ category: "DOMESTIC", emptiesIn: 3, sale: 0 }]);
+    expect(summarizeFieldStaffDays([day])).toMatchObject({
+      deposits: 4000,
+      refunds: 4400,
+      total: 5400,
+      cylindersOut: 0,
+    });
+  });
+
   it("counts each sale type, and the empty a refill swap brings back", () => {
     const [day] = buildFieldStaffDays({
       ...empty,
@@ -138,6 +175,8 @@ describe("summarizeFieldStaffDays", () => {
       invoices: 2,
       cylindersOut: 3,
       emptiesIn: 2,
+      deposits: 0,
+      refunds: 0,
       cash: 100,
       cheque: 50,
       total: 150,

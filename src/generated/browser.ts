@@ -196,6 +196,19 @@ export type CommercialSaleReturn = Prisma.CommercialSaleReturnModel
  */
 export type CommercialSaleItem = Prisma.CommercialSaleItemModel
 /**
+ * Model SecurityDepositRefund
+ * A security deposit given back when a Full cylinder is returned. The deposit
+ * itself lives on the sale line (`securityDeposit`); what is still held is
+ * always the deposits on live sales less the refunds here that stand.
+ * 
+ * Never deleted: a mistake is reversed (`reversedAt`), which puts the empty,
+ * the money and the deposit back.
+ * 
+ * The database checks that a commercial refund names a customer and no field
+ * staff, and a domestic one the other way round.
+ */
+export type SecurityDepositRefund = Prisma.SecurityDepositRefundModel
+/**
  * Model Expense
  * 
  */
@@ -214,6 +227,9 @@ export type Expense = Prisma.ExpenseModel
  * • amount < 0 means the customer has paid / credit applied (credit).
  * 
  * On every new sale:   append entryType=SALE_CHARGE, amount=totalAmount-paidAmount, refType=INVOICE, refId=<sale id>
+ * Security deposit:    append entryType=DEPOSIT,     amount=depositAmount,          refType=INVOICE, refId=<sale id>
+ * Deposit refund:      append entryType=DEPOSIT_REFUND, amount=-refund (and, paid in cash or by cheque,
+ * REFUND_PAID, amount=+refund), refType=DEPOSIT_REFUND, refId=SecurityDepositRefund.id
  * On every payment:    append entryType=PAYMENT,     amount=-paymentAmount,         refType=MANUAL,  refId=<payment record>
  * On opening balance:  append entryType=OPENING,     amount=initialPendingAmount,   refType=MANUAL,  refId=Customer.id
  */

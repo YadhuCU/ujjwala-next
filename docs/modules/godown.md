@@ -24,6 +24,9 @@ batches and the godown drift legitimately on manual corrections.
 the ledger, newest first; reversal rows are badged in the UI (`from`/`to` are
 whole India days, `businessDayRange`).
 
+A Full cylinder returned for its deposit shows as a return with the reference
+"Deposit refund" (`refType DEPOSIT_REFUND`, since 2026-12-31).
+
 **UI.** The summary tiles (filled / empty / with customers / total) were
 **removed at the client's request** (2026-08-16) from both `/godown` and the
 dashboard panel. What remains: out-of-sync warning, per-product table, movements.

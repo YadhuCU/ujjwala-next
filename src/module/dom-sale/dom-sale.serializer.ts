@@ -21,7 +21,10 @@ export function serializeDomSale(sale: DomSaleWithRelations) {
 
     discount: sale.discount?.toNumber(),
 
+    // Gas only; what was collected is this plus the deposit
     totalAmount: sale.totalAmount.toNumber(),
+
+    depositAmount: sale.depositAmount.toNumber(),
 
     paidAmount: sale.paidAmount.toNumber(),
 
@@ -42,6 +45,9 @@ export function serializeDomSale(sale: DomSaleWithRelations) {
       salePrice: item.salePrice?.toNumber(),
 
       netTotal: item.netTotal?.toNumber(),
+
+      // Rupees per cylinder, SALE lines only
+      securityDeposit: item.securityDeposit?.toNumber(),
 
       product: item.product ?? undefined,
 

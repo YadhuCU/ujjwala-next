@@ -58,6 +58,7 @@ Legend: **View / Add / Edit / Delete** are the four codes for that module.
 | **Domestic sale** | `/dom-sales` | `domestic_sale.read` + a scope, `domestic_sale.create/update/delete` | **Yes** | Scoped on the **field staff** a sale belongs to, not its author. "Every field staff's sales" (`domestic_sale.read.all`) is also what shows the Field staff dropdown — give it to the office; field staff get "Own sales only". |
 | **ARB sale** | `/arb-sales` | `arb_sale.*` | No | |
 | **Commercial sale** | `/commercial-sales` | `commercial_sale.*`, `commercial_sale.record_for_others` | No | Recording a cylinder return needs `commercial_sale.update`. "Record for other field staff" (`commercial_sale.record_for_others`) shows the Field staff picker — give it to the office; without it an invoice is always recorded as its author's round. |
+| **Security deposits** | `/customer-txn/[id]`, `/dom-sales` | `security_deposit.read`, `security_deposit.refund` | No | Deposits held on Full cylinders, and giving them back. Refunding needs both. Owner and office only: a refund hands out money, so field staff should not hold it. Taking a deposit is part of making the sale and needs nothing extra. |
 | **Customers** | `/customers` | `customer.*` | No | |
 | **Customer transactions** | `/customer-txn/[id]` | View: `customer.read`, Payments: `customer.update` | No | Recording and reversing payments both need `customer.update`. |
 | **Expenses** | `/expenses` | `expense.read` + a scope, `expense.create/update/delete` | **Yes** | Editing and deleting are limited to what the user can see. |
@@ -164,7 +165,7 @@ seed will not undo your changes to them.
 
 | | Owner | Office staff | Field staff |
 |---|---|---|---|
-| Permissions held | all 74 | 26 | 20 |
+| Permissions held | all 76 | 28 | 20 |
 | Record sales (all three kinds) | ✅ | ✅ | ✅ |
 | Record expenses | ✅ | ✅ | ✅ |
 | See others' expenses | ✅ | ❌ own only | ❌ own only |
@@ -173,6 +174,7 @@ seed will not undo your changes to them.
 | View vendors | ✅ | ✅ | ❌ |
 | Purchases | ✅ | ❌ | ❌ |
 | Cylinder returns, payments, stock adjustments | ✅ | ❌ | ❌ |
+| Refund a security deposit, or reverse a refund | ✅ | ✅ | ❌ |
 | Edit or delete anything posted | ✅ | ❌ | ❌ |
 | Reports | ✅ whole agency | ⚠️ own records only | ❌ |
 | Field staff report | ✅ everyone | ✅ everyone, can export | ⚠️ own day only |

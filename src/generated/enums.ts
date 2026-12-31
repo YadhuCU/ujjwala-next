@@ -45,7 +45,8 @@ export const RefType = {
   INVOICE: 'INVOICE',
   MANUAL: 'MANUAL',
   DOMESTIC_SALE: 'DOMESTIC_SALE',
-  COMMERCIAL_SALE: 'COMMERCIAL_SALE'
+  COMMERCIAL_SALE: 'COMMERCIAL_SALE',
+  DEPOSIT_REFUND: 'DEPOSIT_REFUND'
 } as const
 
 export type RefType = (typeof RefType)[keyof typeof RefType]
@@ -72,10 +73,30 @@ export const LedgerEntryType = {
   SALE_CHARGE: 'SALE_CHARGE',
   PAYMENT: 'PAYMENT',
   ADJUSTMENT: 'ADJUSTMENT',
-  OPENING: 'OPENING'
+  OPENING: 'OPENING',
+  DEPOSIT: 'DEPOSIT',
+  DEPOSIT_REFUND: 'DEPOSIT_REFUND',
+  REFUND_PAID: 'REFUND_PAID'
 } as const
 
 export type LedgerEntryType = (typeof LedgerEntryType)[keyof typeof LedgerEntryType]
+
+
+export const SecurityDepositSource = {
+  COMMERCIAL: 'COMMERCIAL',
+  DOMESTIC: 'DOMESTIC'
+} as const
+
+export type SecurityDepositSource = (typeof SecurityDepositSource)[keyof typeof SecurityDepositSource]
+
+
+export const DepositSettlement = {
+  CASH: 'CASH',
+  CHEQUE: 'CHEQUE',
+  DUES: 'DUES'
+} as const
+
+export type DepositSettlement = (typeof DepositSettlement)[keyof typeof DepositSettlement]
 
 
 export const RbacAuditAction = {

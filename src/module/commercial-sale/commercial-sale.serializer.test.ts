@@ -16,6 +16,7 @@ function buildSale(
     trNo: "COM-20260814-00001",
     customerId: 7,
     totalAmount: decimal(1250.5),
+    depositAmount: decimal(2050.5),
     paidAmount: decimal(250.25),
     discount: null,
     paymentType: "CASH",
@@ -53,6 +54,7 @@ describe("serializeCommercialSale", () => {
     const result = serializeCommercialSale(buildSale([{}]));
 
     expect(result.totalAmount).toBe(1250.5);
+    expect(result.depositAmount).toBe(2050.5);
     expect(result.paidAmount).toBe(250.25);
     expect(result.items[0].salePrice).toBe(100);
   });

@@ -47,6 +47,12 @@ import {
   DomSaleFormValues,
 } from "@/module/dom-sale/dom-sale.form.schema";
 import { CommercialSaleType, PaymentType, ProductType } from "@/generated/enums";
+import { DepositLabel, LineDeposit } from "@/components/line-deposit";
+import {
+  depositTotal,
+  lineDeposit,
+  takesDeposit,
+} from "@/module/security-deposit/security-deposit.rules";
 
 interface DomSaleFormProps {
   defaultValues?: DomSaleFormValues;
@@ -100,6 +106,7 @@ export function DomSaleForm({
           stockId: "",
           saleType: DEFAULT_DOMESTIC_SALE_TYPE,
           emptiesCollected: 0,
+          securityDeposit: "",
         } as never,
       ],
       paymentType: PaymentType.CASH,
@@ -129,9 +136,12 @@ export function DomSaleForm({
     const cost = Number(item.salePrice) || 0;
     return sum + qty * cost;
   }, 0);
-  // What the field staff collects — the whole amount, less any discount. The
-  // server recomputes it; this is for display.
-  const grandTotal = Math.max(subtotal - watchedDiscount, 0);
+  const gasTotal = Math.max(subtotal - watchedDiscount, 0);
+  // Taken for the cylinders of the Full lines; the discount never touches it
+  const depositAmount = depositTotal(watchedItems ?? []);
+  // What the field staff collects — the gas less any discount, and the
+  // deposit. The server recomputes it; this is for display.
+  const toPay = gasTotal + depositAmount;
 
   const handleSubmit = (values: DomSaleFormValues) => {
     if (canPickStaff && !values.fieldStaffId) {
@@ -297,6 +307,7 @@ export function DomSaleForm({
                       salePrice: "",
                       saleType: DEFAULT_DOMESTIC_SALE_TYPE,
                       emptiesCollected: 0,
+                      securityDeposit: "",
                     } as never)
                   }
                 >
@@ -320,6 +331,8 @@ export function DomSaleForm({
                 // RENT counts the empties handed back; REFILL is an even swap
                 const isRent = lineType === CommercialSaleType.RENT;
                 const isRefill = lineType === CommercialSaleType.REFILL;
+                // A Full line takes a deposit in the place of the empties
+                const isFull = takesDeposit(lineType);
 
                 return (
                   <Card key={field.id} className="p-3 sm:p-4">
@@ -403,6 +416,11 @@ export function DomSaleForm({
                                     : 0,
                                   { shouldValidate: true },
                                 );
+                                if (!takesDeposit(value))
+                                  form.setValue(
+                                    `items.${index}.securityDeposit`,
+                                    "" as never,
+                                  );
                               }}
                             >
                               <FormControl>
@@ -483,8 +501,38 @@ export function DomSaleForm({
                             {qty} swapped
                           </p>
                         </div>
+                      ) : isFull ? (
+                        <FormField
+                          control={form.control}
+                          name={`items.${index}.securityDeposit`}
+                          render={({ field: f }) => (
+                            <FormItem className="max-md:col-span-2">
+                              <FormLabel><DepositLabel /></FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  step="0.01"
+                                  min={0}
+                                  inputMode="decimal"
+                                  {...f}
+                                  value={f.value ?? ""}
+                                  onChange={(e) =>
+                                    f.onChange(
+                                      Number.isNaN(e.target.valueAsNumber)
+                                        ? ""
+                                        : e.target.valueAsNumber,
+                                    )
+                                  }
+                                  placeholder="Per cylinder"
+                                  aria-label="Security deposit (₹ each)"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
                       ) : (
-                        // Keeps the columns aligned with RENT lines
+                        // No type picked yet: keeps the columns aligned
                         <div aria-hidden className="hidden md:block" />
                       )}
 
@@ -495,7 +543,11 @@ export function DomSaleForm({
                         render={({ field: formField }) => (
                           // Alone on its row on a phone unless empties sit beside it
                           <FormItem className={isRent || isRefill ? undefined : "max-md:col-span-2"}>
-                            <FormLabel>Sale Price (₹)</FormLabel>
+                            {/* A cylinder's full price typed here would count
+                                the deposit as a sale */}
+                            <FormLabel>
+                              {isFull ? "Rate (₹, gas only)" : "Sale Price (₹)"}
+                            </FormLabel>
                             <FormControl>
                               <Input
                                 type="number"
@@ -523,6 +575,7 @@ export function DomSaleForm({
                           <p className="text-sm font-medium h-9 flex items-center">
                             ₹{lineTotal.toFixed(2)}
                           </p>
+                          <LineDeposit amount={lineDeposit(watchedItems[index] ?? {})} />
                         </div>
                         <Button
                           type="button"
@@ -540,10 +593,16 @@ export function DomSaleForm({
             </div>
 
             <FormSummary
-              label="Sale total"
-              amount={grandTotal}
+              label={depositAmount > 0 ? "Total to pay" : "Sale total"}
+              amount={toPay}
               detail={
                 <>
+                  {depositAmount > 0 && (
+                    <p className="tabular-nums">
+                      Gas ₹{gasTotal.toFixed(2)} + Deposit ₹
+                      {depositAmount.toFixed(2)}
+                    </p>
+                  )}
                   {watchedDiscount > 0 && (
                     <span className="tabular-nums">
                       Subtotal ₹{subtotal.toFixed(2)} · Discount ₹

@@ -21,17 +21,33 @@ import { DeleteAlert } from "@/components/delete-alert";
 import { ColumnDef } from "@tanstack/react-table";
 import { useApiMutation } from "@/hooks/use-api";
 import { usePermission } from "@/hooks/use-permissions";
+import { cn } from "@/lib/utils";
 import { PERMISSIONS } from "@/lib/permissions";
 import { queryKeys } from "@/lib/query-keys";
 import {
   customerTransactionsOptions,
   customerTxnOptions,
+  depositsHeldOptions,
 } from "@/lib/query-options";
-import { LedgerEntryType } from "@/generated/enums";
+import {
+  LedgerEntryType,
+  RefType,
+  SecurityDepositSource,
+} from "@/generated/enums";
 import { LedgerEntryResponse } from "@/module/customer-txn/customer-txn.serializer";
+import { DepositRefundDialog } from "../../../_components/deposit-refund-dialog";
+import { ReverseRefundAlert } from "../../../_components/reverse-refund-alert";
 import { RecordPaymentDialog } from "./record-payment-dialog";
 
 const ALL = "all";
+
+/** Plain names for the deposit entries; the older types show as they were. */
+const ENTRY_LABELS: Partial<Record<LedgerEntryType, string>> = {
+  DEPOSIT: "Security deposit",
+  DEPOSIT_REFUND: "Deposit refund",
+  REFUND_PAID: "Refund paid",
+};
+const entryLabel = (type: LedgerEntryType) => ENTRY_LABELS[type] ?? type;
 
 export function CustomerTxnViewComponent() {
   const params = useParams();
@@ -39,9 +55,13 @@ export function CustomerTxnViewComponent() {
 
   const { hasPermission } = usePermission();
   const canManagePayments = hasPermission(PERMISSIONS.CUSTOMER_UPDATE);
+  const canSeeDeposits = hasPermission(PERMISSIONS.SECURITY_DEPOSIT_READ);
+  const canRefund =
+    canSeeDeposits && hasPermission(PERMISSIONS.SECURITY_DEPOSIT_REFUND);
 
   const [entryType, setEntryType] = useState<string>(ALL);
   const [reverseId, setReverseId] = useState<number | null>(null);
+  const [reverseRefundId, setReverseRefundId] = useState<number | null>(null);
 
   const { data: summary } = useSuspenseQuery(customerTxnOptions(customerId));
 
@@ -52,6 +72,17 @@ export function CustomerTxnViewComponent() {
     }),
     select: (res) => res.data,
   });
+
+  const { data: depositsHeld } = useQuery({
+    ...depositsHeldOptions(SecurityDepositSource.COMMERCIAL, Number(customerId)),
+    enabled: canSeeDeposits,
+  });
+
+  // A reversal is always newer than what it reverses, and the list is newest
+  // first, so whenever the refund is on screen its reversal is too
+  const reversedEntryIds = new Set(
+    (transactions ?? []).map((entry) => entry.voidedEntryId),
+  );
 
   const reverseMutation = useApiMutation({
     url: `/api/customer-txn/${customerId}/payments/${reverseId}`,
@@ -74,7 +105,7 @@ export function CustomerTxnViewComponent() {
       accessorKey: "entryType",
       header: "Type",
       cell: ({ row }) => (
-        <Badge variant="outline">{row.original.entryType}</Badge>
+        <Badge variant="outline">{entryLabel(row.original.entryType)}</Badge>
       ),
     },
     {
@@ -93,7 +124,10 @@ export function CustomerTxnViewComponent() {
     {
       accessorKey: "refType",
       header: "Reference",
-      cell: ({ row }) => `${row.original.refType} #${row.original.refId}`,
+      cell: ({ row }) => {
+        const { refType, refId } = row.original;
+        return `${refType === RefType.DEPOSIT_REFUND ? "Deposit refund" : refType} #${refId}`;
+      },
     },
     {
       accessorKey: "notes",
@@ -107,16 +141,37 @@ export function CustomerTxnViewComponent() {
     },
   ];
 
-  if (canManagePayments) {
+  if (canManagePayments || canRefund) {
     columns.push({
       id: "actions",
       header: () => <div className="text-right">Actions</div>,
       cell: ({ row }) => {
         const entry = row.original;
 
+        // A refund is reversed whole, from its deposit row
+        if (
+          canRefund &&
+          entry.entryType === LedgerEntryType.DEPOSIT_REFUND &&
+          !entry.voidedEntryId &&
+          !reversedEntryIds.has(entry.id)
+        )
+          return (
+            <div className="text-right">
+              <Button
+                variant="ghost"
+                size="icon"
+                title="Reverse this refund"
+                onClick={() => setReverseRefundId(entry.refId)}
+              >
+                <Undo2 className="w-4 h-4 text-destructive" />
+              </Button>
+            </div>
+          );
+
         // Only payments can be reversed — charges are undone by editing the
         // invoice they came from.
-        if (entry.entryType !== LedgerEntryType.PAYMENT) return null;
+        if (!canManagePayments || entry.entryType !== LedgerEntryType.PAYMENT)
+          return null;
 
         return (
           <div className="text-right">
@@ -138,7 +193,12 @@ export function CustomerTxnViewComponent() {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2",
+          canSeeDeposits && "lg:grid-cols-3",
+        )}
+      >
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Pending Amount</CardTitle>
@@ -180,25 +240,66 @@ export function CustomerTxnViewComponent() {
             )}
           </CardContent>
         </Card>
+
+        {canSeeDeposits && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-base">Deposit Held</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {!depositsHeld ? (
+                <Skeleton className="h-5 w-40" />
+              ) : depositsHeld.length === 0 ? (
+                <p className="text-muted-foreground text-sm">
+                  No security deposit held.
+                </p>
+              ) : (
+                <ul className="space-y-1 text-sm">
+                  {depositsHeld.map((held) => (
+                    <li key={held.productId}>
+                      <span className="font-medium">{held.productName}</span>
+                      {" • "}
+                      {held.quantity} cylinder{held.quantity > 1 ? "s" : ""}
+                      {" • "}
+                      <span className="tabular-nums">
+                        ₹{held.amount.toFixed(2)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="text-muted-foreground mt-1 text-xs">
+                For Full cylinders they may still bring back.
+              </p>
+            </CardContent>
+          </Card>
+        )}
       </div>
 
       <Card>
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           <CardTitle>Transaction History</CardTitle>
-          <div className="flex w-full items-center gap-2 sm:w-auto sm:gap-3">
+          <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
             <Select value={entryType} onValueChange={setEntryType}>
-              <SelectTrigger className="min-w-0 flex-1 sm:w-[180px] sm:flex-none">
+              <SelectTrigger className="min-w-0 flex-1 max-sm:basis-full sm:w-[180px] sm:flex-none">
                 <SelectValue placeholder="All types" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>All types</SelectItem>
                 {Object.values(LedgerEntryType).map((type) => (
                   <SelectItem key={type} value={type}>
-                    {type}
+                    {entryLabel(type)}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            {canRefund && (
+              <DepositRefundDialog
+                source={SecurityDepositSource.COMMERCIAL}
+                customerId={Number(customerId)}
+                pendingAmount={summary.pendingAmount}
+              />
+            )}
             {canManagePayments && (
               <RecordPaymentDialog customerId={customerId} />
             )}
@@ -231,6 +332,11 @@ export function CustomerTxnViewComponent() {
         }}
         onConfirm={() => reverseMutation.mutate({})}
         isPending={reverseMutation.isPending}
+      />
+
+      <ReverseRefundAlert
+        refundId={reverseRefundId}
+        onClose={() => setReverseRefundId(null)}
       />
     </div>
   );

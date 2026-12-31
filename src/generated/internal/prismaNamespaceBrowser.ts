@@ -77,6 +77,7 @@ export const ModelName = {
   CommercialSale: 'CommercialSale',
   CommercialSaleReturn: 'CommercialSaleReturn',
   CommercialSaleItem: 'CommercialSaleItem',
+  SecurityDepositRefund: 'SecurityDepositRefund',
   Expense: 'Expense',
   CustomerPaymentLedger: 'CustomerPaymentLedger',
   CustomerBalance: 'CustomerBalance',
@@ -376,6 +377,7 @@ export const DomSaleScalarFieldEnum = {
   customerId: 'customerId',
   fieldStaffId: 'fieldStaffId',
   totalAmount: 'totalAmount',
+  depositAmount: 'depositAmount',
   paidAmount: 'paidAmount',
   discount: 'discount',
   paymentType: 'paymentType',
@@ -398,6 +400,7 @@ export const DomSaleItemScalarFieldEnum = {
   quantity: 'quantity',
   salePrice: 'salePrice',
   netTotal: 'netTotal',
+  securityDeposit: 'securityDeposit',
   saleType: 'saleType',
   cylindersDispatched: 'cylindersDispatched',
   emptiesCollected: 'emptiesCollected',
@@ -447,6 +450,7 @@ export const CommercialSaleScalarFieldEnum = {
   trNo: 'trNo',
   customerId: 'customerId',
   totalAmount: 'totalAmount',
+  depositAmount: 'depositAmount',
   paidAmount: 'paidAmount',
   unitDiscount: 'unitDiscount',
   discount: 'discount',
@@ -485,6 +489,7 @@ export const CommercialSaleItemScalarFieldEnum = {
   salePrice: 'salePrice',
   unitDiscount: 'unitDiscount',
   netTotal: 'netTotal',
+  securityDeposit: 'securityDeposit',
   cylindersDispatched: 'cylindersDispatched',
   cylindersReturned: 'cylindersReturned',
   createdAt: 'createdAt',
@@ -492,6 +497,27 @@ export const CommercialSaleItemScalarFieldEnum = {
 } as const
 
 export type CommercialSaleItemScalarFieldEnum = (typeof CommercialSaleItemScalarFieldEnum)[keyof typeof CommercialSaleItemScalarFieldEnum]
+
+
+export const SecurityDepositRefundScalarFieldEnum = {
+  id: 'id',
+  refundNo: 'refundNo',
+  source: 'source',
+  customerId: 'customerId',
+  fieldStaffId: 'fieldStaffId',
+  productId: 'productId',
+  quantity: 'quantity',
+  unitAmount: 'unitAmount',
+  amount: 'amount',
+  settlement: 'settlement',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  reversedAt: 'reversedAt',
+  reversedById: 'reversedById'
+} as const
+
+export type SecurityDepositRefundScalarFieldEnum = (typeof SecurityDepositRefundScalarFieldEnum)[keyof typeof SecurityDepositRefundScalarFieldEnum]
 
 
 export const ExpenseScalarFieldEnum = {

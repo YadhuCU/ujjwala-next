@@ -410,6 +410,7 @@ export const ModelName = {
   CommercialSale: 'CommercialSale',
   CommercialSaleReturn: 'CommercialSaleReturn',
   CommercialSaleItem: 'CommercialSaleItem',
+  SecurityDepositRefund: 'SecurityDepositRefund',
   Expense: 'Expense',
   CustomerPaymentLedger: 'CustomerPaymentLedger',
   CustomerBalance: 'CustomerBalance',
@@ -429,7 +430,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "userRole" | "role" | "permission" | "activityLog" | "rbacAuditLog" | "rolePermission" | "location" | "customer" | "customerInitialCylinderBalance" | "product" | "vendor" | "godownInventory" | "cylinderTransaction" | "stock" | "purchase" | "purchasePriceCorrection" | "purchaseItem" | "stockAdjustment" | "domSale" | "domSaleItem" | "arbSale" | "arbSaleItem" | "commercialSale" | "commercialSaleReturn" | "commercialSaleItem" | "expense" | "customerPaymentLedger" | "customerBalance" | "customerCylinderLedger"
+    modelProps: "user" | "userRole" | "role" | "permission" | "activityLog" | "rbacAuditLog" | "rolePermission" | "location" | "customer" | "customerInitialCylinderBalance" | "product" | "vendor" | "godownInventory" | "cylinderTransaction" | "stock" | "purchase" | "purchasePriceCorrection" | "purchaseItem" | "stockAdjustment" | "domSale" | "domSaleItem" | "arbSale" | "arbSaleItem" | "commercialSale" | "commercialSaleReturn" | "commercialSaleItem" | "securityDepositRefund" | "expense" | "customerPaymentLedger" | "customerBalance" | "customerCylinderLedger"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2357,6 +2358,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SecurityDepositRefund: {
+      payload: Prisma.$SecurityDepositRefundPayload<ExtArgs>
+      fields: Prisma.SecurityDepositRefundFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SecurityDepositRefundFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SecurityDepositRefundFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        findFirst: {
+          args: Prisma.SecurityDepositRefundFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SecurityDepositRefundFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        findMany: {
+          args: Prisma.SecurityDepositRefundFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>[]
+        }
+        create: {
+          args: Prisma.SecurityDepositRefundCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        createMany: {
+          args: Prisma.SecurityDepositRefundCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SecurityDepositRefundCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>[]
+        }
+        delete: {
+          args: Prisma.SecurityDepositRefundDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        update: {
+          args: Prisma.SecurityDepositRefundUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        deleteMany: {
+          args: Prisma.SecurityDepositRefundDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SecurityDepositRefundUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SecurityDepositRefundUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>[]
+        }
+        upsert: {
+          args: Prisma.SecurityDepositRefundUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SecurityDepositRefundPayload>
+        }
+        aggregate: {
+          args: Prisma.SecurityDepositRefundAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSecurityDepositRefund>
+        }
+        groupBy: {
+          args: Prisma.SecurityDepositRefundGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecurityDepositRefundGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SecurityDepositRefundCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SecurityDepositRefundCountAggregateOutputType> | number
+        }
+      }
+    }
     Expense: {
       payload: Prisma.$ExpensePayload<ExtArgs>
       fields: Prisma.ExpenseFieldRefs
@@ -2969,6 +3044,7 @@ export const DomSaleScalarFieldEnum = {
   customerId: 'customerId',
   fieldStaffId: 'fieldStaffId',
   totalAmount: 'totalAmount',
+  depositAmount: 'depositAmount',
   paidAmount: 'paidAmount',
   discount: 'discount',
   paymentType: 'paymentType',
@@ -2991,6 +3067,7 @@ export const DomSaleItemScalarFieldEnum = {
   quantity: 'quantity',
   salePrice: 'salePrice',
   netTotal: 'netTotal',
+  securityDeposit: 'securityDeposit',
   saleType: 'saleType',
   cylindersDispatched: 'cylindersDispatched',
   emptiesCollected: 'emptiesCollected',
@@ -3040,6 +3117,7 @@ export const CommercialSaleScalarFieldEnum = {
   trNo: 'trNo',
   customerId: 'customerId',
   totalAmount: 'totalAmount',
+  depositAmount: 'depositAmount',
   paidAmount: 'paidAmount',
   unitDiscount: 'unitDiscount',
   discount: 'discount',
@@ -3078,6 +3156,7 @@ export const CommercialSaleItemScalarFieldEnum = {
   salePrice: 'salePrice',
   unitDiscount: 'unitDiscount',
   netTotal: 'netTotal',
+  securityDeposit: 'securityDeposit',
   cylindersDispatched: 'cylindersDispatched',
   cylindersReturned: 'cylindersReturned',
   createdAt: 'createdAt',
@@ -3085,6 +3164,27 @@ export const CommercialSaleItemScalarFieldEnum = {
 } as const
 
 export type CommercialSaleItemScalarFieldEnum = (typeof CommercialSaleItemScalarFieldEnum)[keyof typeof CommercialSaleItemScalarFieldEnum]
+
+
+export const SecurityDepositRefundScalarFieldEnum = {
+  id: 'id',
+  refundNo: 'refundNo',
+  source: 'source',
+  customerId: 'customerId',
+  fieldStaffId: 'fieldStaffId',
+  productId: 'productId',
+  quantity: 'quantity',
+  unitAmount: 'unitAmount',
+  amount: 'amount',
+  settlement: 'settlement',
+  notes: 'notes',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  reversedAt: 'reversedAt',
+  reversedById: 'reversedById'
+} as const
+
+export type SecurityDepositRefundScalarFieldEnum = (typeof SecurityDepositRefundScalarFieldEnum)[keyof typeof SecurityDepositRefundScalarFieldEnum]
 
 
 export const ExpenseScalarFieldEnum = {
@@ -3347,6 +3447,34 @@ export type ListEnumCommercialSaleTypeFieldRefInput<$PrismaModel> = FieldRefInpu
 
 
 /**
+ * Reference to a field of type 'SecurityDepositSource'
+ */
+export type EnumSecurityDepositSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SecurityDepositSource'>
+    
+
+
+/**
+ * Reference to a field of type 'SecurityDepositSource[]'
+ */
+export type ListEnumSecurityDepositSourceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'SecurityDepositSource[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DepositSettlement'
+ */
+export type EnumDepositSettlementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositSettlement'>
+    
+
+
+/**
+ * Reference to a field of type 'DepositSettlement[]'
+ */
+export type ListEnumDepositSettlementFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositSettlement[]'>
+    
+
+
+/**
  * Reference to a field of type 'LedgerEntryType'
  */
 export type EnumLedgerEntryTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LedgerEntryType'>
@@ -3509,6 +3637,7 @@ export type GlobalOmitConfig = {
   commercialSale?: Prisma.CommercialSaleOmit
   commercialSaleReturn?: Prisma.CommercialSaleReturnOmit
   commercialSaleItem?: Prisma.CommercialSaleItemOmit
+  securityDepositRefund?: Prisma.SecurityDepositRefundOmit
   expense?: Prisma.ExpenseOmit
   customerPaymentLedger?: Prisma.CustomerPaymentLedgerOmit
   customerBalance?: Prisma.CustomerBalanceOmit

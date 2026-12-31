@@ -6,11 +6,18 @@
 //   - commercial invoices and domestic rounds: `fieldStaffId`, whoever typed
 //     them in (the office may enter them on the staff member's behalf);
 //   - ARB invoices and payments taken on a customer's account: their author,
-//     since neither names a field staff.
+//     since neither names a field staff;
+//   - security deposits given back: a domestic one belongs to the field staff
+//     who handed it over, a commercial one to whoever recorded it, like the
+//     account payments.
 //
 // "Empties in" is every empty that came back to the godown with them:
-// collected on a commercial invoice, the empty side of a refill swap, and the
-// empties a domestic rent line collected.
+// collected on a commercial invoice, the empty side of a refill swap, the
+// empties a domestic rent line collected, and a Full cylinder returned for its
+// deposit.
+//
+// Cash, cheque and total are what is left after refunds were paid out of them,
+// so a day of nothing but a refund is below zero.
 
 import type { CommercialSaleType, PaymentType } from "@/generated/enums";
 
@@ -33,6 +40,10 @@ export type FieldStaffDay = {
   staffName: string;
   lines: FieldStaffLine[];
   invoices: number;
+  /** Security deposits on the day's sales. Part of cash / cheque once paid. */
+  deposits: number;
+  /** Deposits handed back in cash or by cheque; already off the figures below. */
+  refunds: number;
   cash: number;
   cheque: number;
   total: number;
@@ -45,6 +56,8 @@ export type FieldStaffInput = {
     day: string;
     staffId: number;
     staffName: string;
+    /** Security deposits on the sale; `paidAmount` covers them too. */
+    depositAmount?: number;
     paidAmount: number;
     paymentType: PaymentType;
     items: {
@@ -74,6 +87,19 @@ export type FieldStaffInput = {
     amount: number;
     paymentMethod: PaymentType | null;
   }[];
+  /** Security deposits given back, reversed ones left out */
+  refunds?: {
+    category: FieldStaffCategory;
+    day: string;
+    staffId: number;
+    staffName: string;
+    productId: number;
+    productName: string;
+    quantity: number;
+    amount: number;
+    /** Null when it came off what the customer owes: no money moved */
+    paidBy: PaymentType | null;
+  }[];
 };
 
 const round2 = (value: number) => Math.round(value * 100) / 100;
@@ -86,7 +112,18 @@ export function buildFieldStaffDays(input: FieldStaffInput): FieldStaffDay[] {
     const key = `${day}|${staffId}`;
     let entry = days.get(key);
     if (!entry) {
-      entry = { day, staffId, staffName, lines: [], invoices: 0, cash: 0, cheque: 0, total: 0 };
+      entry = {
+        day,
+        staffId,
+        staffName,
+        lines: [],
+        invoices: 0,
+        deposits: 0,
+        refunds: 0,
+        cash: 0,
+        cheque: 0,
+        total: 0,
+      };
       days.set(key, entry);
       lineMaps.set(key, new Map());
     }
@@ -118,6 +155,7 @@ export function buildFieldStaffDays(input: FieldStaffInput): FieldStaffDay[] {
   for (const sale of input.sales) {
     const { entry, lines } = dayOf(sale.day, sale.staffId, sale.staffName);
     entry.invoices += 1;
+    entry.deposits += sale.depositAmount ?? 0;
     collect(entry, sale.paidAmount, sale.paymentType);
 
     for (const item of sale.items) {
@@ -149,6 +187,17 @@ export function buildFieldStaffDays(input: FieldStaffInput): FieldStaffDay[] {
     collect(entry, payment.amount, payment.paymentMethod);
   }
 
+  for (const refund of input.refunds ?? []) {
+    const { entry, lines } = dayOf(refund.day, refund.staffId, refund.staffName);
+    lineOf(lines, refund.category, refund.productId, refund.productName).emptiesIn +=
+      refund.quantity;
+
+    if (refund.paidBy === null) continue;
+    entry.refunds += refund.amount;
+    if (refund.paidBy === "CHEQUE") entry.cheque -= refund.amount;
+    else entry.cash -= refund.amount;
+  }
+
   return [...days.entries()]
     .map(([key, entry]) => ({
       ...entry,
@@ -157,6 +206,8 @@ export function buildFieldStaffDays(input: FieldStaffInput): FieldStaffDay[] {
           a.category.localeCompare(b.category) ||
           a.productName.localeCompare(b.productName),
       ),
+      deposits: round2(entry.deposits),
+      refunds: round2(entry.refunds),
       cash: round2(entry.cash),
       cheque: round2(entry.cheque),
       total: round2(entry.cash + entry.cheque),
@@ -173,6 +224,8 @@ export function summarizeFieldStaffDays(days: FieldStaffDay[]) {
     invoices: days.reduce((sum, d) => sum + d.invoices, 0),
     cylindersOut: lines.reduce((sum, l) => sum + l.rent + l.sale + l.refill, 0),
     emptiesIn: lines.reduce((sum, l) => sum + l.emptiesIn, 0),
+    deposits: round2(days.reduce((sum, d) => sum + d.deposits, 0)),
+    refunds: round2(days.reduce((sum, d) => sum + d.refunds, 0)),
     cash: round2(days.reduce((sum, d) => sum + d.cash, 0)),
     cheque: round2(days.reduce((sum, d) => sum + d.cheque, 0)),
     total: round2(days.reduce((sum, d) => sum + d.total, 0)),

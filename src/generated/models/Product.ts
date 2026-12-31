@@ -256,6 +256,7 @@ export type ProductWhereInput = {
   cylinderTransactions?: Prisma.CylinderTransactionListRelationFilter
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerListRelationFilter
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceListRelationFilter
+  securityDepositRefunds?: Prisma.SecurityDepositRefundListRelationFilter
 }
 
 export type ProductOrderByWithRelationInput = {
@@ -279,6 +280,7 @@ export type ProductOrderByWithRelationInput = {
   cylinderTransactions?: Prisma.CylinderTransactionOrderByRelationAggregateInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerOrderByRelationAggregateInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceOrderByRelationAggregateInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundOrderByRelationAggregateInput
 }
 
 export type ProductWhereUniqueInput = Prisma.AtLeast<{
@@ -305,6 +307,7 @@ export type ProductWhereUniqueInput = Prisma.AtLeast<{
   cylinderTransactions?: Prisma.CylinderTransactionListRelationFilter
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerListRelationFilter
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceListRelationFilter
+  securityDepositRefunds?: Prisma.SecurityDepositRefundListRelationFilter
 }, "id" | "name">
 
 export type ProductOrderByWithAggregationInput = {
@@ -357,6 +360,7 @@ export type ProductCreateInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateInput = {
@@ -380,6 +384,7 @@ export type ProductUncheckedCreateInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductUpdateInput = {
@@ -402,6 +407,7 @@ export type ProductUpdateInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateInput = {
@@ -425,6 +431,7 @@ export type ProductUncheckedUpdateInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateManyInput = {
@@ -674,6 +681,20 @@ export type ProductUpdateOneWithoutCommercialSaleItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutCommercialSaleItemsInput, Prisma.ProductUpdateWithoutCommercialSaleItemsInput>, Prisma.ProductUncheckedUpdateWithoutCommercialSaleItemsInput>
 }
 
+export type ProductCreateNestedOneWithoutSecurityDepositRefundsInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedCreateWithoutSecurityDepositRefundsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSecurityDepositRefundsInput
+  connect?: Prisma.ProductWhereUniqueInput
+}
+
+export type ProductUpdateOneRequiredWithoutSecurityDepositRefundsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductCreateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedCreateWithoutSecurityDepositRefundsInput>
+  connectOrCreate?: Prisma.ProductCreateOrConnectWithoutSecurityDepositRefundsInput
+  upsert?: Prisma.ProductUpsertWithoutSecurityDepositRefundsInput
+  connect?: Prisma.ProductWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductUpdateToOneWithWhereWithoutSecurityDepositRefundsInput, Prisma.ProductUpdateWithoutSecurityDepositRefundsInput>, Prisma.ProductUncheckedUpdateWithoutSecurityDepositRefundsInput>
+}
+
 export type ProductCreateNestedOneWithoutCustomerCylinderLedgersInput = {
   create?: Prisma.XOR<Prisma.ProductCreateWithoutCustomerCylinderLedgersInput, Prisma.ProductUncheckedCreateWithoutCustomerCylinderLedgersInput>
   connectOrCreate?: Prisma.ProductCreateOrConnectWithoutCustomerCylinderLedgersInput
@@ -707,6 +728,7 @@ export type ProductCreateWithoutCustomerInitialCylinderBalancesInput = {
   godownInventory?: Prisma.GodownInventoryCreateNestedOneWithoutProductInput
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCustomerInitialCylinderBalancesInput = {
@@ -729,6 +751,7 @@ export type ProductUncheckedCreateWithoutCustomerInitialCylinderBalancesInput = 
   godownInventory?: Prisma.GodownInventoryUncheckedCreateNestedOneWithoutProductInput
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCustomerInitialCylinderBalancesInput = {
@@ -766,6 +789,7 @@ export type ProductUpdateWithoutCustomerInitialCylinderBalancesInput = {
   godownInventory?: Prisma.GodownInventoryUpdateOneWithoutProductNestedInput
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCustomerInitialCylinderBalancesInput = {
@@ -788,6 +812,7 @@ export type ProductUncheckedUpdateWithoutCustomerInitialCylinderBalancesInput = 
   godownInventory?: Prisma.GodownInventoryUncheckedUpdateOneWithoutProductNestedInput
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutGodownInventoryInput = {
@@ -809,6 +834,7 @@ export type ProductCreateWithoutGodownInventoryInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutGodownInventoryInput = {
@@ -831,6 +857,7 @@ export type ProductUncheckedCreateWithoutGodownInventoryInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutGodownInventoryInput = {
@@ -868,6 +895,7 @@ export type ProductUpdateWithoutGodownInventoryInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutGodownInventoryInput = {
@@ -890,6 +918,7 @@ export type ProductUncheckedUpdateWithoutGodownInventoryInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutCylinderTransactionsInput = {
@@ -911,6 +940,7 @@ export type ProductCreateWithoutCylinderTransactionsInput = {
   godownInventory?: Prisma.GodownInventoryCreateNestedOneWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCylinderTransactionsInput = {
@@ -933,6 +963,7 @@ export type ProductUncheckedCreateWithoutCylinderTransactionsInput = {
   godownInventory?: Prisma.GodownInventoryUncheckedCreateNestedOneWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCylinderTransactionsInput = {
@@ -970,6 +1001,7 @@ export type ProductUpdateWithoutCylinderTransactionsInput = {
   godownInventory?: Prisma.GodownInventoryUpdateOneWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCylinderTransactionsInput = {
@@ -992,6 +1024,7 @@ export type ProductUncheckedUpdateWithoutCylinderTransactionsInput = {
   godownInventory?: Prisma.GodownInventoryUncheckedUpdateOneWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutStocksInput = {
@@ -1013,6 +1046,7 @@ export type ProductCreateWithoutStocksInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutStocksInput = {
@@ -1035,6 +1069,7 @@ export type ProductUncheckedCreateWithoutStocksInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutStocksInput = {
@@ -1072,6 +1107,7 @@ export type ProductUpdateWithoutStocksInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutStocksInput = {
@@ -1094,6 +1130,7 @@ export type ProductUncheckedUpdateWithoutStocksInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutPurchasePriceCorrectionsInput = {
@@ -1115,6 +1152,7 @@ export type ProductCreateWithoutPurchasePriceCorrectionsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutPurchasePriceCorrectionsInput = {
@@ -1137,6 +1175,7 @@ export type ProductUncheckedCreateWithoutPurchasePriceCorrectionsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutPurchasePriceCorrectionsInput = {
@@ -1174,6 +1213,7 @@ export type ProductUpdateWithoutPurchasePriceCorrectionsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutPurchasePriceCorrectionsInput = {
@@ -1196,6 +1236,7 @@ export type ProductUncheckedUpdateWithoutPurchasePriceCorrectionsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutPurchaseItemsInput = {
@@ -1217,6 +1258,7 @@ export type ProductCreateWithoutPurchaseItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutPurchaseItemsInput = {
@@ -1239,6 +1281,7 @@ export type ProductUncheckedCreateWithoutPurchaseItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutPurchaseItemsInput = {
@@ -1276,6 +1319,7 @@ export type ProductUpdateWithoutPurchaseItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutPurchaseItemsInput = {
@@ -1298,6 +1342,7 @@ export type ProductUncheckedUpdateWithoutPurchaseItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutStockAdjustmentsInput = {
@@ -1319,6 +1364,7 @@ export type ProductCreateWithoutStockAdjustmentsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutStockAdjustmentsInput = {
@@ -1341,6 +1387,7 @@ export type ProductUncheckedCreateWithoutStockAdjustmentsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutStockAdjustmentsInput = {
@@ -1378,6 +1425,7 @@ export type ProductUpdateWithoutStockAdjustmentsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutStockAdjustmentsInput = {
@@ -1400,6 +1448,7 @@ export type ProductUncheckedUpdateWithoutStockAdjustmentsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutDomSaleItemsInput = {
@@ -1421,6 +1470,7 @@ export type ProductCreateWithoutDomSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutDomSaleItemsInput = {
@@ -1443,6 +1493,7 @@ export type ProductUncheckedCreateWithoutDomSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutDomSaleItemsInput = {
@@ -1480,6 +1531,7 @@ export type ProductUpdateWithoutDomSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutDomSaleItemsInput = {
@@ -1502,6 +1554,7 @@ export type ProductUncheckedUpdateWithoutDomSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutArbSaleItemsInput = {
@@ -1523,6 +1576,7 @@ export type ProductCreateWithoutArbSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutArbSaleItemsInput = {
@@ -1545,6 +1599,7 @@ export type ProductUncheckedCreateWithoutArbSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutArbSaleItemsInput = {
@@ -1582,6 +1637,7 @@ export type ProductUpdateWithoutArbSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutArbSaleItemsInput = {
@@ -1604,6 +1660,7 @@ export type ProductUncheckedUpdateWithoutArbSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutCommercialSaleReturnsInput = {
@@ -1625,6 +1682,7 @@ export type ProductCreateWithoutCommercialSaleReturnsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCommercialSaleReturnsInput = {
@@ -1647,6 +1705,7 @@ export type ProductUncheckedCreateWithoutCommercialSaleReturnsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCommercialSaleReturnsInput = {
@@ -1684,6 +1743,7 @@ export type ProductUpdateWithoutCommercialSaleReturnsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCommercialSaleReturnsInput = {
@@ -1706,6 +1766,7 @@ export type ProductUncheckedUpdateWithoutCommercialSaleReturnsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 export type ProductCreateWithoutCommercialSaleItemsInput = {
@@ -1727,6 +1788,7 @@ export type ProductCreateWithoutCommercialSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCommercialSaleItemsInput = {
@@ -1749,6 +1811,7 @@ export type ProductUncheckedCreateWithoutCommercialSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCommercialSaleItemsInput = {
@@ -1786,6 +1849,7 @@ export type ProductUpdateWithoutCommercialSaleItemsInput = {
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCommercialSaleItemsInput = {
@@ -1800,6 +1864,113 @@ export type ProductUncheckedUpdateWithoutCommercialSaleItemsInput = {
   stocks?: Prisma.StockUncheckedUpdateManyWithoutProductNestedInput
   domSaleItems?: Prisma.DomSaleItemUncheckedUpdateManyWithoutProductNestedInput
   arbSaleItems?: Prisma.ArbSaleItemUncheckedUpdateManyWithoutProductNestedInput
+  commercialSaleReturns?: Prisma.CommercialSaleReturnUncheckedUpdateManyWithoutProductNestedInput
+  purchaseItems?: Prisma.PurchaseItemUncheckedUpdateManyWithoutProductNestedInput
+  purchasePriceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutProductNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedUpdateManyWithoutProductNestedInput
+  godownInventory?: Prisma.GodownInventoryUncheckedUpdateOneWithoutProductNestedInput
+  cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
+  customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedUpdateManyWithoutProductNestedInput
+  customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
+}
+
+export type ProductCreateWithoutSecurityDepositRefundsInput = {
+  name: string
+  type: $Enums.ProductType
+  weight?: string | null
+  salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocks?: Prisma.StockCreateNestedManyWithoutProductInput
+  domSaleItems?: Prisma.DomSaleItemCreateNestedManyWithoutProductInput
+  arbSaleItems?: Prisma.ArbSaleItemCreateNestedManyWithoutProductInput
+  commercialSaleItems?: Prisma.CommercialSaleItemCreateNestedManyWithoutProductInput
+  commercialSaleReturns?: Prisma.CommercialSaleReturnCreateNestedManyWithoutProductInput
+  purchaseItems?: Prisma.PurchaseItemCreateNestedManyWithoutProductInput
+  purchasePriceCorrections?: Prisma.PurchasePriceCorrectionCreateNestedManyWithoutProductInput
+  stockAdjustments?: Prisma.StockAdjustmentCreateNestedManyWithoutProductInput
+  godownInventory?: Prisma.GodownInventoryCreateNestedOneWithoutProductInput
+  cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
+  customerCylinderLedgers?: Prisma.CustomerCylinderLedgerCreateNestedManyWithoutProductInput
+  customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+}
+
+export type ProductUncheckedCreateWithoutSecurityDepositRefundsInput = {
+  id?: number
+  name: string
+  type: $Enums.ProductType
+  weight?: string | null
+  salePrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isDeleted?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  stocks?: Prisma.StockUncheckedCreateNestedManyWithoutProductInput
+  domSaleItems?: Prisma.DomSaleItemUncheckedCreateNestedManyWithoutProductInput
+  arbSaleItems?: Prisma.ArbSaleItemUncheckedCreateNestedManyWithoutProductInput
+  commercialSaleItems?: Prisma.CommercialSaleItemUncheckedCreateNestedManyWithoutProductInput
+  commercialSaleReturns?: Prisma.CommercialSaleReturnUncheckedCreateNestedManyWithoutProductInput
+  purchaseItems?: Prisma.PurchaseItemUncheckedCreateNestedManyWithoutProductInput
+  purchasePriceCorrections?: Prisma.PurchasePriceCorrectionUncheckedCreateNestedManyWithoutProductInput
+  stockAdjustments?: Prisma.StockAdjustmentUncheckedCreateNestedManyWithoutProductInput
+  godownInventory?: Prisma.GodownInventoryUncheckedCreateNestedOneWithoutProductInput
+  cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
+  customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUncheckedCreateNestedManyWithoutProductInput
+  customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+}
+
+export type ProductCreateOrConnectWithoutSecurityDepositRefundsInput = {
+  where: Prisma.ProductWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedCreateWithoutSecurityDepositRefundsInput>
+}
+
+export type ProductUpsertWithoutSecurityDepositRefundsInput = {
+  update: Prisma.XOR<Prisma.ProductUpdateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedUpdateWithoutSecurityDepositRefundsInput>
+  create: Prisma.XOR<Prisma.ProductCreateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedCreateWithoutSecurityDepositRefundsInput>
+  where?: Prisma.ProductWhereInput
+}
+
+export type ProductUpdateToOneWithWhereWithoutSecurityDepositRefundsInput = {
+  where?: Prisma.ProductWhereInput
+  data: Prisma.XOR<Prisma.ProductUpdateWithoutSecurityDepositRefundsInput, Prisma.ProductUncheckedUpdateWithoutSecurityDepositRefundsInput>
+}
+
+export type ProductUpdateWithoutSecurityDepositRefundsInput = {
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProductTypeFieldUpdateOperationsInput | $Enums.ProductType
+  weight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocks?: Prisma.StockUpdateManyWithoutProductNestedInput
+  domSaleItems?: Prisma.DomSaleItemUpdateManyWithoutProductNestedInput
+  arbSaleItems?: Prisma.ArbSaleItemUpdateManyWithoutProductNestedInput
+  commercialSaleItems?: Prisma.CommercialSaleItemUpdateManyWithoutProductNestedInput
+  commercialSaleReturns?: Prisma.CommercialSaleReturnUpdateManyWithoutProductNestedInput
+  purchaseItems?: Prisma.PurchaseItemUpdateManyWithoutProductNestedInput
+  purchasePriceCorrections?: Prisma.PurchasePriceCorrectionUpdateManyWithoutProductNestedInput
+  stockAdjustments?: Prisma.StockAdjustmentUpdateManyWithoutProductNestedInput
+  godownInventory?: Prisma.GodownInventoryUpdateOneWithoutProductNestedInput
+  cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
+  customerCylinderLedgers?: Prisma.CustomerCylinderLedgerUpdateManyWithoutProductNestedInput
+  customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+}
+
+export type ProductUncheckedUpdateWithoutSecurityDepositRefundsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.EnumProductTypeFieldUpdateOperationsInput | $Enums.ProductType
+  weight?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  salePrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isDeleted?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  stocks?: Prisma.StockUncheckedUpdateManyWithoutProductNestedInput
+  domSaleItems?: Prisma.DomSaleItemUncheckedUpdateManyWithoutProductNestedInput
+  arbSaleItems?: Prisma.ArbSaleItemUncheckedUpdateManyWithoutProductNestedInput
+  commercialSaleItems?: Prisma.CommercialSaleItemUncheckedUpdateManyWithoutProductNestedInput
   commercialSaleReturns?: Prisma.CommercialSaleReturnUncheckedUpdateManyWithoutProductNestedInput
   purchaseItems?: Prisma.PurchaseItemUncheckedUpdateManyWithoutProductNestedInput
   purchasePriceCorrections?: Prisma.PurchasePriceCorrectionUncheckedUpdateManyWithoutProductNestedInput
@@ -1829,6 +2000,7 @@ export type ProductCreateWithoutCustomerCylinderLedgersInput = {
   godownInventory?: Prisma.GodownInventoryCreateNestedOneWithoutProductInput
   cylinderTransactions?: Prisma.CylinderTransactionCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundCreateNestedManyWithoutProductInput
 }
 
 export type ProductUncheckedCreateWithoutCustomerCylinderLedgersInput = {
@@ -1851,6 +2023,7 @@ export type ProductUncheckedCreateWithoutCustomerCylinderLedgersInput = {
   godownInventory?: Prisma.GodownInventoryUncheckedCreateNestedOneWithoutProductInput
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedCreateNestedManyWithoutProductInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedCreateNestedManyWithoutProductInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedCreateNestedManyWithoutProductInput
 }
 
 export type ProductCreateOrConnectWithoutCustomerCylinderLedgersInput = {
@@ -1888,6 +2061,7 @@ export type ProductUpdateWithoutCustomerCylinderLedgersInput = {
   godownInventory?: Prisma.GodownInventoryUpdateOneWithoutProductNestedInput
   cylinderTransactions?: Prisma.CylinderTransactionUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUpdateManyWithoutProductNestedInput
 }
 
 export type ProductUncheckedUpdateWithoutCustomerCylinderLedgersInput = {
@@ -1910,6 +2084,7 @@ export type ProductUncheckedUpdateWithoutCustomerCylinderLedgersInput = {
   godownInventory?: Prisma.GodownInventoryUncheckedUpdateOneWithoutProductNestedInput
   cylinderTransactions?: Prisma.CylinderTransactionUncheckedUpdateManyWithoutProductNestedInput
   customerInitialCylinderBalances?: Prisma.CustomerInitialCylinderBalanceUncheckedUpdateManyWithoutProductNestedInput
+  securityDepositRefunds?: Prisma.SecurityDepositRefundUncheckedUpdateManyWithoutProductNestedInput
 }
 
 
@@ -1929,6 +2104,7 @@ export type ProductCountOutputType = {
   cylinderTransactions: number
   customerCylinderLedgers: number
   customerInitialCylinderBalances: number
+  securityDepositRefunds: number
 }
 
 export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1943,6 +2119,7 @@ export type ProductCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   cylinderTransactions?: boolean | ProductCountOutputTypeCountCylinderTransactionsArgs
   customerCylinderLedgers?: boolean | ProductCountOutputTypeCountCustomerCylinderLedgersArgs
   customerInitialCylinderBalances?: boolean | ProductCountOutputTypeCountCustomerInitialCylinderBalancesArgs
+  securityDepositRefunds?: boolean | ProductCountOutputTypeCountSecurityDepositRefundsArgs
 }
 
 /**
@@ -2032,6 +2209,13 @@ export type ProductCountOutputTypeCountCustomerInitialCylinderBalancesArgs<ExtAr
   where?: Prisma.CustomerInitialCylinderBalanceWhereInput
 }
 
+/**
+ * ProductCountOutputType without action
+ */
+export type ProductCountOutputTypeCountSecurityDepositRefundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.SecurityDepositRefundWhereInput
+}
+
 
 export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2054,6 +2238,7 @@ export type ProductSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   cylinderTransactions?: boolean | Prisma.Product$cylinderTransactionsArgs<ExtArgs>
   customerCylinderLedgers?: boolean | Prisma.Product$customerCylinderLedgersArgs<ExtArgs>
   customerInitialCylinderBalances?: boolean | Prisma.Product$customerInitialCylinderBalancesArgs<ExtArgs>
+  securityDepositRefunds?: boolean | Prisma.Product$securityDepositRefundsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["product"]>
 
@@ -2104,6 +2289,7 @@ export type ProductInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   cylinderTransactions?: boolean | Prisma.Product$cylinderTransactionsArgs<ExtArgs>
   customerCylinderLedgers?: boolean | Prisma.Product$customerCylinderLedgersArgs<ExtArgs>
   customerInitialCylinderBalances?: boolean | Prisma.Product$customerInitialCylinderBalancesArgs<ExtArgs>
+  securityDepositRefunds?: boolean | Prisma.Product$securityDepositRefundsArgs<ExtArgs>
   _count?: boolean | Prisma.ProductCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2127,6 +2313,7 @@ export type $ProductPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     cylinderTransactions: Prisma.$CylinderTransactionPayload<ExtArgs>[]
     customerCylinderLedgers: Prisma.$CustomerCylinderLedgerPayload<ExtArgs>[]
     customerInitialCylinderBalances: Prisma.$CustomerInitialCylinderBalancePayload<ExtArgs>[]
+    securityDepositRefunds: Prisma.$SecurityDepositRefundPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -2549,6 +2736,7 @@ export interface Prisma__ProductClient<T, Null = never, ExtArgs extends runtime.
   cylinderTransactions<T extends Prisma.Product$cylinderTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$cylinderTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CylinderTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerCylinderLedgers<T extends Prisma.Product$customerCylinderLedgersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$customerCylinderLedgersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerCylinderLedgerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   customerInitialCylinderBalances<T extends Prisma.Product$customerInitialCylinderBalancesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$customerInitialCylinderBalancesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerInitialCylinderBalancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  securityDepositRefunds<T extends Prisma.Product$securityDepositRefundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Product$securityDepositRefundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SecurityDepositRefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3259,6 +3447,30 @@ export type Product$customerInitialCylinderBalancesArgs<ExtArgs extends runtime.
   take?: number
   skip?: number
   distinct?: Prisma.CustomerInitialCylinderBalanceScalarFieldEnum | Prisma.CustomerInitialCylinderBalanceScalarFieldEnum[]
+}
+
+/**
+ * Product.securityDepositRefunds
+ */
+export type Product$securityDepositRefundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the SecurityDepositRefund
+   */
+  select?: Prisma.SecurityDepositRefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the SecurityDepositRefund
+   */
+  omit?: Prisma.SecurityDepositRefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SecurityDepositRefundInclude<ExtArgs> | null
+  where?: Prisma.SecurityDepositRefundWhereInput
+  orderBy?: Prisma.SecurityDepositRefundOrderByWithRelationInput | Prisma.SecurityDepositRefundOrderByWithRelationInput[]
+  cursor?: Prisma.SecurityDepositRefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.SecurityDepositRefundScalarFieldEnum | Prisma.SecurityDepositRefundScalarFieldEnum[]
 }
 
 /**
