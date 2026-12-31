@@ -6,6 +6,7 @@ import {
   DepositSettlement,
   LedgerEntryType,
   ProductType,
+  RefType,
 } from "@/generated/client";
 import { getGodownStatus } from "@/module/godown/godown.service";
 import { standingRefundsWhere } from "@/module/security-deposit/security-deposit.service";
@@ -202,13 +203,16 @@ export async function getDashboard(
           select: { amount: true, date: true },
         })
       : [],
-    // Collections = every credit on the money ledger, invoice-linked or not.
-    // Scoped like the sales above: staff see what they collected, not the
-    // agency's whole intake.
+    // Payments taken on a customer's account, one since reversed left out.
+    // What was paid on an invoice is read off the invoice below, never here:
+    // each edit posts its payment to this append-only ledger again. Scoped like
+    // the sales above: staff see what they collected, not the agency's intake.
     needsSales
       ? prisma.customerPaymentLedger.findMany({
           where: {
             entryType: LedgerEntryType.PAYMENT,
+            refType: RefType.MANUAL,
+            voidedBy: { none: {} },
             createdAt: range,
             ...scope,
           },
@@ -324,11 +328,9 @@ export async function getDashboard(
     if (bucket) bucket.collections += amount;
   }
 
-  // A domestic round is paid in full at the door and has no customer, so its
-  // cash never reaches the money ledger above. Older domestic sales were
-  // charged to a customer and their payments are already counted there.
-  for (const sale of domSales) {
-    if (sale.customerId) continue;
+  // What was paid on each sale, on the sale's own day like its revenue — a
+  // correction made later corrects that day, not the day it was made
+  for (const sale of [...domSales, ...arbSales, ...comSales]) {
     const amount = Number(sale.paidAmount ?? 0);
     totalCollections += amount;
     const bucket = trend.get(bucketOf(view, sale.createdAt));
@@ -512,14 +514,44 @@ export async function getCommercialAlerts(query: DashboardAlertsQuery = {}) {
   // who has never paid — since the first charge that started the debt.
   // Counting "no payment" as 0 days hid exactly the customers who owe longest.
   const balanceCustomerIds = balances.map((b) => b.customerId);
-  const [lastPayments, firstCharges] = await Promise.all([
+  // A payment on an invoice is dated by the invoice: the ledger dates it again
+  // each time the invoice is edited, which made an old debt look freshly paid.
+  const paidInvoices = {
+    isDeleted: false,
+    paidAmount: { gt: 0 },
+    customerId: { in: balanceCustomerIds },
+  };
+  const [
+    accountPayments,
+    commercialPayments,
+    arbPayments,
+    domesticPayments,
+    firstCharges,
+  ] = await Promise.all([
     prisma.customerPaymentLedger.groupBy({
       by: ["customerId"],
       where: {
         entryType: LedgerEntryType.PAYMENT,
+        refType: RefType.MANUAL,
         customerId: { in: balanceCustomerIds },
         voidedBy: { none: {} },
       },
+      _max: { createdAt: true },
+    }),
+    prisma.commercialSale.groupBy({
+      by: ["customerId"],
+      where: paidInvoices,
+      _max: { createdAt: true },
+    }),
+    prisma.arbSale.groupBy({
+      by: ["customerId"],
+      where: paidInvoices,
+      _max: { createdAt: true },
+    }),
+    // Only those from when a domestic sale still had a customer
+    prisma.domSale.groupBy({
+      by: ["customerId"],
+      where: paidInvoices,
       _max: { createdAt: true },
     }),
     prisma.customerPaymentLedger.groupBy({
@@ -532,9 +564,18 @@ export async function getCommercialAlerts(query: DashboardAlertsQuery = {}) {
     }),
   ]);
 
-  const lastPaymentByCustomer = new Map(
-    lastPayments.map((p) => [p.customerId, p._max.createdAt]),
-  );
+  const lastPaymentByCustomer = new Map<number, Date>();
+  for (const { customerId, _max } of [
+    ...accountPayments,
+    ...commercialPayments,
+    ...arbPayments,
+    ...domesticPayments,
+  ]) {
+    if (customerId === null || !_max.createdAt) continue;
+    const latest = lastPaymentByCustomer.get(customerId);
+    if (!latest || _max.createdAt > latest)
+      lastPaymentByCustomer.set(customerId, _max.createdAt);
+  }
   const firstChargeByCustomer = new Map(
     firstCharges.map((c) => [c.customerId, c._min.createdAt]),
   );

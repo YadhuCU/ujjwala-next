@@ -23,6 +23,7 @@ import type {
 } from "./commercial-sale.payload.schema";
 import { businessDayKey, calendarDayRange } from "@/lib/business-day";
 import { writeActivity } from "@/module/activity/activity.service";
+import { chargeNote } from "@/module/customer-txn/customer-txn.postings";
 import {
   depositTotal,
   takesDeposit,
@@ -679,6 +680,8 @@ async function applyCustomerLedger(
       amount: totalAmount,
       refType: RefType.INVOICE,
       refId: commercialSaleId,
+      // Commercial and ARB share these numbers: say which this is
+      notes: chargeNote("COM", commercialSaleId),
       createdById: userId,
     },
   });

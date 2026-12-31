@@ -87,7 +87,14 @@ export function CustomerTxnViewComponent() {
   const reverseMutation = useApiMutation({
     url: `/api/customer-txn/${customerId}/payments/${reverseId}`,
     method: "DELETE",
-    invalidateKeys: [queryKeys.customerTxn.all, queryKeys.customers.all],
+    // A payment made on an invoice comes off that invoice too
+    invalidateKeys: [
+      queryKeys.customerTxn.all,
+      queryKeys.customers.all,
+      queryKeys.commercialSales.all,
+      queryKeys.arbSales.all,
+      queryKeys.domSales.all,
+    ],
     onSuccess: () => {
       toast.success("Payment reversed");
       setReverseId(null);
@@ -170,7 +177,11 @@ export function CustomerTxnViewComponent() {
 
         // Only payments can be reversed — charges are undone by editing the
         // invoice they came from.
-        if (!canManagePayments || entry.entryType !== LedgerEntryType.PAYMENT)
+        if (
+          !canManagePayments ||
+          entry.entryType !== LedgerEntryType.PAYMENT ||
+          reversedEntryIds.has(entry.id)
+        )
           return null;
 
         return (
@@ -332,6 +343,10 @@ export function CustomerTxnViewComponent() {
         }}
         onConfirm={() => reverseMutation.mutate({})}
         isPending={reverseMutation.isPending}
+        title="Reverse this payment?"
+        description="The customer owes this amount again. If it was paid on an invoice, that invoice's paid amount goes down to zero. Both the payment and its reversal stay on record."
+        confirmLabel="Reverse"
+        pendingLabel="Reversing..."
       />
 
       <ReverseRefundAlert

@@ -51,9 +51,12 @@ role), audited as `ROLE_UPDATED` by "Migration: dashboard card permissions".
 - Scope `SCOPES.DASHBOARD` applied to sales, expenses and payment-ledger
   collections; **not** to customer count or low stock. Domestic sales scope on
   `fieldStaffId` (whose round), the rest on `createdById`.
-- **Collections** = PAYMENT rows on the money ledger **plus** `paidAmount` of
-  every domestic sale with no customer — a field staff round is paid in full
-  but writes nothing to the ledger. Both include security deposits (2026-12-31),
+- **Collections** = `paidAmount` of every live sale, on the sale's own day,
+  **plus** payments taken on a customer's account (`PAYMENT`, `refType MANUAL`,
+  not reversed). Until 2026-12-31 it added up every PAYMENT row, which counted a
+  payment again each time its invoice was edited and kept a reversed one
+  (`customer-txn.md`). A payment corrected later corrects the invoice's day, as
+  revenue does; money that arrives later belongs in Record Payment. Both include security deposits (2026-12-31),
   so refunds handed back in cash or by cheque come off, in the KPI and the trend;
   one taken off a customer's dues moved no money. Revenue, profit and Sales by
   type never see a deposit.
@@ -77,7 +80,9 @@ shows to holders of `stock.read`.
 Both thresholds default to 30, are typed into each card's header, debounced,
 and remembered per browser in `localStorage`. High balance accounts has no
 threshold (top 5). Pending payments times a balance from the customer's last
-payment that still stands (a reversed one does not count); a customer who
+payment that still stands (a reversed one does not count; one on an invoice is
+dated by the invoice, so editing an old invoice does not make its debt look
+freshly paid); a customer who
 has never paid is timed from the first charge that started the debt and comes
 back with `neverPaid: true` — never as 0 days, which once hid exactly the
 longest debts. Pending empty cylinders works the same way

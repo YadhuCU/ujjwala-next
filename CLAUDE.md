@@ -383,7 +383,11 @@ Other module-specific rules:
 - **Customer txn** — `GET :id/balance`, `GET :id/transactions`,
   `POST :id/payments`, `DELETE :id/payments/:paymentId`. A payment reversal is an
   `ADJUSTMENT` row, never a delete, and it carries `voidedEntryId` back to the
-  entry it undoes — `@unique`, so an entry can only ever be reversed once.
+  entry it undoes — `@unique`, so an entry can only ever be reversed once. One
+  made on an invoice also sets that invoice's `paidAmount` to 0. **Never add up
+  invoice `PAYMENT` rows**: each edit posts the payment again. Read `paidAmount`
+  off live invoices, or pair the rows with `pairInvoicePostings`
+  (`customer-txn.postings.ts`).
 - **Expense** — private to its author unless the role holds `expense.read.all`
   (see RBAC below). The service takes an `Actor { userId, permissions }` and both
   filters lists and gates single-record access on it.
